@@ -108,7 +108,7 @@ Do these in order. All are official download paths.
 | 1 | **ASL-LEX 2.0 CSVs** | OSF: https://osf.io/zpha4/ (files on OSF, CC BY 4.0, decided 2026-10-24, #33; website database says BY-NC; **videos are ©, permission required** — see “Do this first”) | 2,723 EntryIDs / 2,663 LemmaIDs: onset-coded features (selected fingers, flexion, spread, thumb, Battison type, path movement, major/minor/second-minor location). `SignDesc` **feature** seed for ASL. Named `Handshape.2.0` is secondary. | fetch (CSVs done) |
 | 1b | **ASL-LEX 2.0 videos** | Authors’ permission only. Do not scrape asl-lex.org. | Onset-aligned isolated clips for E2. One signer, fixed background. Without this, E2 is synthetic. | **blocked on email** |
 | 2 | **SignPuddle ASL** | `sgn4.spml` | Gloss + FSW as a phonological/notation prior, not as video | fetch |
-| 3 | **Global Signbank NGT** | Register → CSV export of public signs | Gloss, translations, phonetic fields; video URLs only if the dataset page still says BY | later (CSV only) |
+| 3 | **Global Signbank NGT** | The dataset's package (no login) and the public gloss pages, read once at 1 req/s (the user's decision, 2026-11-29: movement is on no export we can get) | Gloss, translations, phonetic fields; no videos | `scripts/ingest_signbank.py` |
 | 4 | **3D-LEX v1.0** | OSF: https://osf.io/cv276/ (CC BY 4.0). FBX + GLB | 1,000 ASL + 1,000 NGT mocap signs; closest VRM-ready clips | **deferred** |
 | 5 | **Wikisigns** | Polite crawl of `/list/{lang}/{dict}` only if no dump exists | Isolated citation-form videos for languages with no Signbank | **deferred** |
 
@@ -136,7 +136,7 @@ Compiler constraint: the v0 expertise library only solves fingerspelling handsha
 
 - **Wikisigns** list pages (BY-SA, small).
 - **SignWiki** instances (Iceland, Finland, Namibia, Tanzania, Georgia): MediaWiki API, not wget. Check each wiki’s licence footer first.
-- Never: SpreadTheSign, Signbank HTML viewers, search boxes, infinite scroll.
+- Never: SpreadTheSign, Signbank HTML viewers, search boxes, infinite scroll. One exception, the user's decision of 2026-11-29: Global Signbank's public NGT gloss pages (CC BY 4.0), read once, one at a time, 1 s apart, for the movement no export without an account gives (`scripts/ingest_signbank.py fetch`, which stops on 403 or 429).
 
 If a crawl is ever justified: 1 req/s, identifiable user-agent, honor robots.txt, stop on 429, store `source_url` + `license` + `retrieved_at` on every object. Cap total media at 20 MB until the budget is raised.
 
