@@ -18,13 +18,18 @@ out of the learning and are what the conversion is scored on.
   python3 scripts/fsw_signdesc.py convert --spml data/raw/sgn53.spml --language gsg --gloss-lang deu \
       --out data/signs/gsg/signpuddle.json [--also eng]
   python3 scripts/fsw_signdesc.py png --pack data/signs/gsg/signpuddle.json --ids gsg/signpuddle/haus --out DIR
+  python3 scripts/fsw_signdesc.py convert-all [--only kvk,sgg] [--at-least 300]
+                                                        every language of the registry, its puddles together
 
 Converting a dictionary of another sign language: one sign per headword (the medoid of its
 variants), named by the dictionary's word for it (`spoken`, in `gloss_lang`) and given the English
 that word leads to in glottosphere, which approves it as converted (published, labelled unchecked).
+`words` lists the words it is published under, each with its English, or null for a word with none
+that its language's words make up or its own dictionary defines (published defined in that language).
 The tables of English are glottosphere's, not in git: from the glottosphere checkout,
   python3 scripts/build/export_gloss_meanings.py deu spa por … --out ../marionet/data/sources/glosses
-writes data/sources/glosses/{iso}.json and reach.json (how many languages share each meaning, by which
+writes data/sources/glosses/{iso}.json, {iso}.forms.json, {iso}.words.json (the words only the
+language's own dictionaries define) and reach.json (how many languages share each meaning, by which
 render_videos.mjs --videos picks the signs that get a video). --also names other languages the
 dictionary mixes in: Maltese's "Hobz / Bread", Paraguay's "Jueves (Thursday)". Which SignPuddle
 dictionary is which language, and what it is glossed in, is in glottosphere's
@@ -324,6 +329,8 @@ def convert(fsw: str, gloss: str, language: str, learnt: dict) -> dict | None:
     if not sign:
         return None
     syms = sign["symbols"]
+    if not syms:
+        return None
     if max(s["x"] + s["w"] for s in syms) - min(s["x"] for s in syms) > 250:
         return None  # a phrase or a mouthed sentence written as one sign
     f = features(sign)
@@ -558,34 +565,314 @@ def headword(gloss: str) -> tuple[str, str | None]:
     return clean_gloss(g[:m.start()]), m.group(1).strip() or None
 
 
-def meaning_tables(gloss_lang: str, also: list[str]) -> list[tuple[str, dict, dict]]:
-    """The English of the gloss language's words, then of the languages a dictionary mixes in
-    (Maltese's "Hobz / Bread"), from glottosphere's scripts/build/export_gloss_meanings.py."""
+# Letters a dictionary may have lost: SignPuddle's Swiss German dictionary (sgn48) has 11 terms with
+# a letter outside ASCII in 12,679, DGS's 7%, and writes GEFHL for Gefühl, BERWINDEN for überwinden
+DROPPED = {"deu": "äöü"}
+DROPPED_SHARE = 0.005  # under this share of glosses with one of the letters, the dictionary lost them
+
+
+def dropped_letters(entries: list[dict], gloss_lang: str) -> str:
+    letters = DROPPED.get(gloss_lang, "")
+    terms = [g for e in entries for g in e["glosses"]]
+    if not letters or not terms:
+        return ""
+    have = sum(1 for g in terms if any(c in g.lower() for c in letters))
+    return letters if have / len(terms) < DROPPED_SHARE else ""
+
+
+def restore(word: str, letters: str, known: tuple[set, set]) -> str:
+    """A word with the letters its dictionary dropped put back (one, else two), where exactly one way
+    of doing so gives a word of the language, an entry before a form: GEFHL is GEFÜHL, RCKEN RÜCKEN
+    (Rücken, not röcken, a form of Rock). Else the word as it is. `known`: (entries, forms)."""
+    entries, forms = known
+    if len(word) < 2 or word.lower() in entries or word.lower() in forms:
+        return word
+
+    def put(w: str, i: int, c: str) -> str:
+        upper = w[i - 1: i].isupper() and (i == len(w) or w[i:i + 1].isupper() or i == 1 and len(w) > 1 and w[1:2].isupper())
+        upper = upper or (i == 0 and w[:2].isupper())
+        return w[:i] + (c.upper() if upper else c) + w[i:]
+
+    tried = {word}
+    for _ in range(2):
+        found = {}
+        for w in list(tried):
+            for i in range(len(w) + 1):
+                for c in letters:
+                    candidate = put(w, i, c)
+                    tried.add(candidate)
+                    if candidate.lower() in entries or candidate.lower() in forms:
+                        found[candidate.lower()] = candidate
+        for kind in (entries, forms):
+            one = [w for k, w in found.items() if k in kind]
+            if len(one) == 1:
+                return one[0]
+            if one:
+                return word
+    return word
+
+
+def restore_gloss(gloss: str, letters: str, known) -> str:
+    return re.sub(r"[^\W\d_]+", lambda m: restore(m.group(0), letters, known), gloss)
+
+
+# Words of a nearby language that a dictionary's words are looked up in where its own language has
+# none: the Slovene of the Yugoslav dictionary (dobrota, recepcija) in Croatian and Serbian, Norwegian in Danish
+SIBLINGS = {"slv": ["hrv", "srp"], "nor": ["dan"]}
+
+
+def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) -> list[tuple[str, str, dict, dict, dict]]:
+    """The English of the gloss language's words, then of its SIBLINGS', then of the languages a
+    dictionary mixes in (Maltese's "Hobz / Bread"), from glottosphere's scripts/build/export_gloss_meanings.py:
+    per language (code, kind, its words' English, the same by folded spelling, its inflected forms'
+    entries ({iso}.forms.json: estrellas, estrella)), so that a sign named by a form has its word's
+    English. English mixed into another language's dictionary counts only for the words a concept is
+    named by (`reach`): "woman", "elephant", not "tst" or "bh"."""
     tables = []
-    for code in [gloss_lang, *also]:
+    kinds = [(gloss_lang, "own")] + [(c, "sibling") for c in SIBLINGS.get(gloss_lang, [])] + [(c, "also") for c in also]
+    for code, kind in kinds:
         path = GLOSSES / f"{code}.json"
-        if path.exists():
-            english = json.loads(path.read_text())
-            folded = {}
-            for word, meanings in english.items():
-                folded.setdefault(fold(word), meanings)
-            tables.append((code, english, folded))
+        if not path.exists():
+            continue
+        english = json.loads(path.read_text())
+        forms_path = GLOSSES / f"{code}.forms.json"
+        forms = json.loads(forms_path.read_text()) if forms_path.exists() else {}
+        if kind == "also" and code == "eng":
+            english = {w: m for w, m in english.items() if len(w) >= 3 and (reach is None or w in reach)}
+            forms = {}
+        folded = {}
+        for word, meanings in english.items():
+            folded.setdefault(fold(word), meanings)
+        tables.append((code, kind, english, folded, forms))
     return tables
 
 
-def english_of(words: list[str], tables: list[tuple[str, dict, dict]]) -> str | None:
-    for code, english, folded in tables:  # every word in the gloss language before any in another
-        for w in words:
-            for form in (w, *(w + e for e in ENDINGS.get(code, ()))):
+# What a dictionary writes besides its words: ".LSC vocab Alfabeto" (a note), "#fysikk" (a tag),
+# "liste: ADJECTIF", "S3-05007-K" (a catalogue number), "EAP_targa", "22-6006-359516"
+# "성폭행1_보류": a KSL sign the dictionary holds back (보류, on hold)
+NOT_A_WORD = re.compile(r"^(?:[.#]|[Ll]iste\s*:|[A-Z]\d-\d|[A-Z]{2}_\d)|^[\d\s\-_.:/]+$|_보류$")
+# LSC and others mark a sign's grammar on its word: cuánto-INT, alumno-PL, chico-PL
+GRAMMAR_TAG = re.compile(r"-(?:INT|PL|NEG|POS|LOC|CL|IMP|DIR|INTERR|QU)\b")
+# The side a Spanish-glossed sign is made on: "apoyar-izq", "río-der"
+SIDE = re.compile(r"[-_](?:izq|der|izda|dcha|esq|dir)$")
+# A Korean sign named as a variant of another: 탄핵의 변이형 (the variant of 탄핵), 물고기1의 변이형
+KOREAN_VARIANT = re.compile(r"\d*[A-Z]?\s*의\s*변이형\s*\d*[A-Z]?$")
+HANGUL = re.compile(r"[\uac00-\ud7a3]")
+REFLEXIVE = {"ces": (" se", " si"), "slk": (" sa", " si"), "pol": (" się",), "slv": (" se", " si"), "hrv": (" se",),
+             "srp": (" se",), "deu": (" sich",)}
+SPLIT = re.compile(r"\s*(?:/|;|,|\s\|\s|\s-\s)\s*")
+# Languages that write a compound as one word: Norwegian's dictionary writes "vill-svin" for villsvin
+CLOSED_COMPOUNDS = {"nor", "dan", "swe", "isl", "deu", "nld", "fin", "epo"}
+# How a keyboard without a language's letters spells them: Norwegian "noeyaktig" (nøyaktig), German
+# "kraeftig" (kräftig), Esperanto's h-system "vengh" (venĝ), International Sign's roots
+ASCII_SPELLINGS = {
+    "nor": (("oe", "ø"), ("ae", "æ"), ("aa", "å")), "dan": (("oe", "ø"), ("ae", "æ"), ("aa", "å")),
+    "swe": (("ae", "ä"), ("oe", "ö"), ("aa", "å")), "deu": (("ae", "ä"), ("oe", "ö"), ("ue", "ü")),
+    "epo": (("ch", "ĉ"), ("gh", "ĝ"), ("hh", "ĥ"), ("jh", "ĵ"), ("sh", "ŝ")),
+}
+
+
+def readings(word: str, code: str | None = None) -> list[str]:
+    """The spellings a dictionary's word may be looked up by, as written first: "brosse_à_dents" is
+    "brosse à dents", "cuánto-INT" "cuánto", "1.없다" "없다", "물고기1의 변이형" "물고기", "Tu!!" "Tu";
+    in a language of CLOSED_COMPOUNDS "vill-svin" is villsvin, and ASCII_SPELLINGS undoes a keyboard's."""
+    w = re.sub(r"^\d+(?:-\d+)?\s*[.)]\s*", "", word.strip())
+    w = KOREAN_VARIANT.sub("", w.replace("(동의어)", ""))
+    w = GRAMMAR_TAG.sub("", w)
+    if HANGUL.search(w):
+        # KSL's "(최지혜)진하다": a signer's name before the word; "입1+심심": a compound's parts
+        w = re.sub(r"^\([^)]*\)\s*", "", w)
+        w = re.sub(r"\d+[A-Z]?", "", w.replace("[", "").replace("]", "")).replace("+", " ")
+    # a variant's letter or number, as Czech's "výborný B", LSQ's "rappeler-b", "bylo^"
+    w = re.sub(r"(?<=[a-zà-ÿ\u0100-\u024f])(?:\s+[A-Z]|-[a-z])$", "", w)
+    w = SIDE.sub("", w)
+    # a catalogue number or a variant's number: DSGS's "SPORT-05062-V", "WACHSEN-C-S3-00190-V",
+    # "MILCH-2V", "LANGWEILIG-2-", the international sign of a country ("Venezuela-int"), Maltese "NESA_1"
+    w = w.rstrip("-")
+    w = re.sub(r"[-_](?:[A-Z]-)?(?:S\d-)?\d{3,}(?:-[A-Z])?$|(?<=[^\W\d_]{2})(?:_\d{1,2}|-\d{1,2}[A-Za-z]?)$|-int$", "", w, flags=re.I)
+    # a word and the name of the story's character it was signed by: "ERDBEERE--BABU-"
+    w = re.sub(r"^([^\W\d_]+)--[^\W\d_]+-?$", r"\1", w)
+    w = w.strip(" !?¿¡.:;'\"^*-")
+    out = [w]
+    spaced = re.sub(r"\s+", " ", re.sub(r"[_\-‐]+", " ", w)).strip()
+    if spaced != w:
+        out.append(spaced)
+    if code in CLOSED_COMPOUNDS and re.search(r"[_\-‐]", w):
+        out.append(re.sub(r"[_\-‐\s]+", "", w))
+    for old, new in ASCII_SPELLINGS.get(code, ()):
+        out += [r.replace(old, new) for r in out if old in r]
+    return [r for r in dict.fromkeys(out) if r]
+
+
+def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
+    """(language, English) of one word, in the gloss language before any other: as written, by its
+    folded spelling, as a form of its entry, without a reflexive pronoun (Czech mýt se: mýt). `only`
+    names the tables to look in: a code, or a set of kinds ("own", "sibling", "also")."""
+    for code, kind, english, folded, forms in tables:
+        if only and code != only and not (isinstance(only, (set, frozenset)) and kind in only):
+            continue
+        for reading in readings(word, code):
+            for form in (reading, *(reading + e for e in ENDINGS.get(code, ()))):
                 hit = english.get(form.lower()) or folded.get(fold(form))
+                lemma = None
+                # a form of two letters is too often another word's: Slovene "ok" is a form of oko, "eye", and OK is okay
+                if not hit and len(form) > 2 and form.lower() in forms:
+                    lemma = forms[form.lower()]
+                    hit = english.get(lemma)
                 if hit:
-                    return hit[0]
+                    # a dictionary glossed in English names its sign by what it means: CUDDLE is "cuddle",
+                    # whatever concept the word is filed under first, and "makers" "maker"
+                    word = lemma or (form if len(form) == 1 else form.lower())
+                    return code, ([word, *hit] if code == "eng" else hit)
+            for pronoun in REFLEXIVE.get(code, ()):
+                if reading.lower().endswith(pronoun):
+                    bare = reading[: -len(pronoun)].lower()
+                    hit = english.get(bare) or english.get(forms.get(bare, ""))
+                    if hit:
+                        return code, hit
     return None
 
 
-def convert_puddle(spml: Path, language: str, gloss_lang: str, dataset: str, learnt: dict,
-                   tables: list[tuple[str, dict, dict]] | None = None, reach: dict | None = None) -> list[dict]:
+OWN = frozenset({"own", "sibling"})
+
+
+def english_of(words: list[str], tables: list) -> str | None:
+    for code, *_ in tables:  # every word in the gloss language before any in another
+        for w in words:
+            hit = look_up(w, tables, only=code)
+            if hit:
+                return hit[1][0]
+    return None
+
+
+def gloss_words(glosses: list[str]) -> tuple[list[str], list[str]]:
+    """A dictionary entry's words and its notes in brackets: each gloss without its numbering, split at
+    "/", ";", "," and " - ": "dimanche / sunday", "gros / grand", "négligences, carences". Notes, tags,
+    catalogue numbers and sentences (more than four words: KSL's usage examples) are left out."""
+    words, notes = [], []
+    if any(g.strip() == "수형" for g in glosses):  # KSL's handshapes ("I형", "칼1+닫는 형태"), not signs of a word
+        return [], []
+    for g in glosses:
+        if NOT_A_WORD.search(g.strip()):
+            continue
+        w, note = headword(g)
+        for part in [w, *SPLIT.split(w)] if SPLIT.search(w) else [w]:
+            part = part.strip()
+            if part and len(part.split()) <= 4 and not part.isdigit() and not NOT_A_WORD.search(part):
+                words.append(part)
+        if note and len(note.split()) <= 4:
+            notes.append(note)
+    return list(dict.fromkeys(words)), list(dict.fromkeys(notes))
+
+
+def shown_as(word: str, tables: list, code: str) -> str:
+    """How a word goes on the page: its first reading that has English, else its spelling with spaces."""
+    rs = readings(word, code)
+    if not rs:
+        return ""
+    return next((r for r in rs[1:] if look_up(r, tables, only=OWN)), rs[1] if len(rs) > 1 and " " in rs[1] else rs[0])
+
+
+def sign_words(words: list[str], notes: list[str], tables: list, gloss_lang: str) -> list[list]:
+    """[word, English] for each word of the gloss language that has English, as the dictionary writes it
+    (cleaned: "brosse à dents"): the headwords the sign is published under. A word of a phrase split at
+    a slash ("gros / grand") counts on its own; the phrase whole only where its parts have no English.
+    Forms of one word side by side ("accepter, accepte, acceptes") are one headword, the first."""
+    found = []
+    for w in words:
+        hit = look_up(w, tables, only=OWN)
+        if hit:
+            found.append([shown_as(w, tables, gloss_lang), hit[1][0]])
+    whole = [w for w in words if SPLIT.search(w)]
+    if whole and len(found) > len(whole):
+        found = [f for f in found if not SPLIT.search(f[0])]
+    out = []
+    for word, meaning in found:
+        if not any(word.casefold() == kept.casefold() or inflected(word, kept) for kept, _ in out):
+            out.append([word, meaning])
+    return out
+
+
+def inflected(word: str, other: str) -> bool:
+    """Whether two of a sign's words are forms of one word, as a dictionary lists them side by side:
+    LSQ's "accepter, accepte, acceptes, acceptons", "épice, épices", "lesbien, lesbienne". They
+    share the start of the shorter, all but its last two letters at most and four at least."""
+    a, b = word.casefold(), other.casefold()
+    n = 0
+    while n < min(len(a), len(b)) and a[n] == b[n]:
+        n += 1
+    return n >= 4 and n >= min(len(a), len(b)) - 2 and " " not in a + b
+
+
+# The commonest Korean family names: a name of three syllables that starts with one (조미주, 안재현) is a
+# person, whatever words its pieces make (미주, the Americas), and is not split
+KOREAN_SURNAMES = frozenset("김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용")
+
+
+def korean_pieces(word: str, known, english) -> list[str] | None:
+    """A Korean word written without its space, as KSL's dictionary writes its glosses, split into the
+    two words it is made of: 키크다 is 키 크다 ("be tall"), 돈보내다 돈 보내다, 부부싸움 부부 싸움. The
+    second ends a verb or an adjective (…다), or both pieces have two syllables at least. Of several
+    splits, the one with the most pieces that have English, the commoner words, if one has the most:
+    안통하다 is 안 통하다 ("not get through"), not 안통 ("eye pain") 하다. A name (KOREAN_SURNAMES) and a
+    grammatical ending ("~하자") are not split."""
+    if not re.fullmatch(r"[\uac00-\ud7a3]{3,8}", word) or (len(word) == 3 and word[0] in KOREAN_SURNAMES):
+        return None
+    splits = [[word[:i], word[i:]] for i in range(1, len(word))
+              if known(word[:i]) and known(word[i:]) and (word.endswith("다") or min(i, len(word) - i) >= 2)]
+    if len(splits) > 1:
+        scores = [sum(map(english, split)) for split in splits]
+        splits = [split for split, score in zip(splits, scores) if score == max(scores)]
+    return splits[0] if len(splits) == 1 else None
+
+
+_DEFINED: dict[str, frozenset] = {}
+
+
+def defined_only(code: str) -> frozenset:
+    """The words a dictionary of the language itself defines and no table gives English for
+    (export_gloss_meanings.py's {code}.words.json): 억울하다, natančno."""
+    if code not in _DEFINED:
+        path = GLOSSES / f"{code}.words.json"
+        _DEFINED[code] = frozenset(json.loads(path.read_text())) if path.exists() else frozenset()
+    return _DEFINED[code]
+
+
+def named_phrase(words: list[str], tables: list, gloss_lang: str) -> str | None:
+    """A sign's name where it has no English, if it is made of the gloss language's words: LSQ's
+    "marcher-rapidement" is "marcher rapidement", Honduras' "mirar-lejos" "mirar lejos", each word one
+    the language has. Such a sign is published defined in that language. A name (capitalised, where
+    the language does not capitalise its nouns), a number, a word nobody defines, or more than three
+    words ("person left hand" describes a classifier), is not. A word a dictionary of the language
+    defines counts, with no English (Korean 억울하다, defined by 표준국어대사전)."""
+    defined = defined_only(gloss_lang)
+    for w in words[:1]:
+        phrase = shown_as(w, tables, gloss_lang)
+        tokens = phrase.split()
+        if not 1 <= len(tokens) <= 3 or re.search(r"\d", phrase) or not re.fullmatch(r"[\w' ]+", phrase):
+            continue
+        if phrase[:1].isupper() and gloss_lang != "deu" and not HANGUL.search(phrase):
+            continue
+        def english(t):
+            return bool(look_up(t, tables, only=OWN))
+
+        def known(t):
+            return english(t) or t.lower() in defined
+
+        if all(known(t) for t in tokens):
+            return phrase
+        if len(tokens) == 1 and gloss_lang == "kor":
+            pieces = korean_pieces(phrase, known, english)
+            if pieces:
+                return " ".join(pieces)
+    return None
+
+
+def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, dataset: str | None, learnt: dict,
+                   tables: list[tuple[str, dict, dict, dict]] | None = None, reach: dict | None = None) -> list[dict]:
     """One SignDesc per headword (an entry's first gloss): of its variants, the one most like the others.
+    A language with several dictionaries (ASL's five, Libras' two) reads them in order, the first's
+    signs keeping their ids; each sign names the dictionary its SignWriting is from.
 
     With `tables` (meaning_tables(): {word: [English, ...]}) a sign whose words
     lead to English takes the first as its meaning and is approved as converted: published, and
@@ -594,7 +881,15 @@ def convert_puddle(spml: Path, language: str, gloss_lang: str, dataset: str, lea
     commonest signs first.
     """
     groups: dict[str, list[dict]] = collections.defaultdict(list)
-    for e in read_spml(spml):
+    spmls = spml if isinstance(spml, list) else [spml]
+    entries = [dict(e, dataset=dataset if dataset and len(spmls) == 1 else f"signpuddle-{path.stem}")
+               for path in spmls for e in read_spml(path)]
+    letters = dropped_letters(entries, gloss_lang) if tables else ""
+    if letters:
+        known = (set(tables[0][2]), set(tables[0][4]))
+        entries = [dict(e, glosses=[restore_gloss(g, letters, known) for g in e["glosses"]]) for e in entries]
+        print(f"  {language}: glosses with {', '.join(letters)} put back where one way gives a word", flush=True)
+    for e in entries:
         head = clean_gloss(e["glosses"][0])
         if not head or head.startswith("용례"):  # KSL's usage examples are sentences, not signs
             continue
@@ -611,18 +906,25 @@ def convert_puddle(spml: Path, language: str, gloss_lang: str, dataset: str, lea
         while sid in seen:
             sid, n = f"{language}/signpuddle/{slug(key)}-{n}", n + 1
         seen.add(sid)
-        heads = [headword(g) for g in entry["glosses"]]
-        words = list(dict.fromkeys(w for w, _ in heads if w and len(w.split()) <= 4 and not w.isdigit()))
-        notes = [n for _, n in heads if n and len(n.split()) <= 4]
+        words, notes = gloss_words(entry["glosses"])
         meaning = english_of(words + notes, tables) if tables else None
+        named = sign_words(words, notes, tables, gloss_lang) if tables else []
+        if tables and not meaning:
+            phrase = named_phrase(words, tables, gloss_lang)
+            if phrase and gloss_lang == "eng":
+                meaning, named = phrase, [[phrase, phrase]]
+            elif phrase:
+                named = [[phrase, None]]
         review = ({"status": "approved", "reviewer_kind": "converter", "date": TODAY,
-                   "reviewer": "scripts/fsw_signdesc.py: converted from SignWriting; not checked by a signer"}
-                  if meaning else {"status": "draft", "reviewer_kind": "converter"})
+                   "reviewer": "scripts/fsw_signdesc.py: converted from SignWriting; not checked by a signer"
+                               + ("" if meaning else f"; named in {gloss_lang} only, with no English")}
+                  if meaning or named else {"status": "draft", "reviewer_kind": "converter"})
         signs.append({"schema": chosen["schema"], "id": sid, "language": language, "gloss": chosen["gloss"],
                       "gloss_lang": gloss_lang, "spoken": words,
-                      **({"meanings": [{"text": meaning}]} if meaning else {}), "handed": chosen["handed"],
+                      **({"meanings": [{"text": meaning}]} if meaning else {}),
+                      **({"words": named} if named else {}), "handed": chosen["handed"],
                       "dominant": chosen["dominant"], **({"nondominant": chosen["nondominant"]} if "nondominant" in chosen else {}),
-                      "review": review, "source": {"dataset": dataset, "fsw": entry["fsw"], "variants": len(pairs),
+                      "review": review, "source": {"dataset": entry["dataset"], "fsw": entry["fsw"], "variants": len(pairs),
                                                    **({"reach": reach.get(meaning, 0)} if meaning and reach else {})}})
     return signs
 
@@ -654,9 +956,93 @@ def fsw_png(fsw: str, path: Path, size: int = 200) -> None:
     sq.resize((size, size), Image.LANCZOS).save(path)
 
 
+REGISTRY = ROOT.parent / "glottosphere" / "data" / "sign_languages.json"
+INDEX = ROOT / "data/signs/index.json"
+# The SPML dumps, newest first: data/raw/fresh/ (fetched again), then data/raw/
+RAW_DIRS = [ROOT / "data/raw/fresh", ROOT / "data/raw"]
+# Puddles of these kinds are dictionaries of single signs; literature and encyclopedias are texts
+LEXICAL = ("dictionary", "signs")
+
+
+def raw_spml(puddle: int) -> Path | None:
+    return next((d / f"sgn{puddle}.spml" for d in RAW_DIRS if (d / f"sgn{puddle}.spml").exists()), None)
+
+
+def authored_words(iso: str, index: dict) -> set[str]:
+    """The words (casefolded) the approved signs of a language's other packs mean: its signs filled out
+    by hand, fingerspelling, ILY."""
+    words = set()
+    for pack in index["packs"]:
+        if pack["language"] != iso or pack.get("defer") or pack.get("clips"):
+            continue
+        data = json.loads((ROOT / pack["path"]).read_text())
+        for sign in data.get("signs") or [data]:
+            if (sign.get("review") or {}).get("status", "approved") != "approved":
+                continue
+            for m in sign.get("meanings") or sign.get("spoken") or []:
+                text = m.get("text") if isinstance(m, dict) else m
+                if text:
+                    words.add(text.casefold())
+    return words
+
+
+def convert_all(registry: Path, at_least: int, only: set[str] | None, also: list[str]) -> None:
+    """Every sign language of glottosphere's registry with `at_least` entries in its SignPuddle
+    dictionaries, converted into data/signs/{iso}/signpuddle.json and listed in data/signs/index.json:
+    its dictionaries in the registry's order (the largest of each kind first), named in its
+    `gloss_language`, with `also` (English) for the words a dictionary writes in it beside its own."""
+    learnt = json.loads(LEARNT.read_text())
+    reach = json.loads((GLOSSES / "reach.json").read_text()) if (GLOSSES / "reach.json").exists() else None
+    languages = json.loads(registry.read_text())["languages"]
+    index = json.loads(INDEX.read_text())
+    listed = {(p["language"], p["path"]) for p in index["packs"]}
+    for iso, lang in languages.items():
+        if only and iso not in only:
+            continue
+        puddles = [p for p in lang.get("puddles") or [] if p["type"] in LEXICAL]
+        puddles.sort(key=lambda p: (p["type"] != "dictionary", -p["entries"]))
+        if sum(p["entries"] for p in puddles) < at_least or not lang.get("gloss_language"):
+            continue
+        spmls = [path for path in (raw_spml(p["id"]) for p in puddles) if path]
+        if not spmls:
+            print(f"{iso}: no SPML in {', '.join(str(d) for d in RAW_DIRS)}")
+            continue
+        gloss_lang = lang["gloss_language"]
+        tables = meaning_tables(gloss_lang, [a for a in also if a != gloss_lang], reach)
+        signs = convert_puddle(spmls, iso, gloss_lang, None, learnt, tables, reach)
+        # A word a sign filled out by hand already shows (ASL's core) is not given a converted one too
+        authored = authored_words(iso, index)
+        if authored:
+            for x in signs:
+                if x["review"]["status"] == "approved" and all(w.casefold() in authored for w, _ in x.get("words") or [["", None]]):
+                    x["review"] = {"status": "draft", "reviewer_kind": "converter", "note": "a sign filled out by hand has this word"}
+        out = ROOT / "data/signs" / iso / "signpuddle.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        pack = {"dataset": "+".join(f"signpuddle-{p.stem}" for p in spmls),
+                "source": ", ".join(f"https://www.signbank.org/signpuddle2.0/data/spml/{p.name}" for p in spmls),
+                "license": "CC BY-SA (SignPuddle)", "note": "Converted from SignWriting by scripts/fsw_signdesc.py; drafts.",
+                "n": len(signs), "signs": signs}
+        out.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + "\n")
+        path = f"./data/signs/{iso}/signpuddle.json"
+        if (iso, path) not in listed:
+            index["packs"].append({"language": iso, "path": path, "kind": "lexicon", "clips": "data/clips/converted"})
+            listed.add((iso, path))
+        approved = [x for x in signs if x["review"]["status"] == "approved"]
+        english = {w.casefold() for x in approved for w, m in x.get("words") or [] if m}
+        heads = {w.casefold() for x in approved for w, _ in x.get("words") or []}
+        print(f"{iso} ({gloss_lang}, {'+'.join(p.stem for p in spmls)}): {len(signs)} signs, {len(approved)} published, "
+              f"{len(english)} words with English, {len(heads)} words in all", flush=True)
+    rows = ",\n".join("    { " + ", ".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in pack.items()) + " }"
+                      for pack in index["packs"])
+    INDEX.write_text('{\n  "packs": [\n' + rows + "\n  ]\n}\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["score", "learn", "convert", "png"])
+    ap.add_argument("command", choices=["score", "learn", "convert", "convert-all", "png"])
+    ap.add_argument("--registry", type=Path, default=REGISTRY, help="convert-all: glottosphere's data/sign_languages.json")
+    ap.add_argument("--at-least", type=int, default=300, help="convert-all: entries a language's SignPuddle dictionaries need")
+    ap.add_argument("--only", help="convert-all: comma-separated ISO codes")
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--spml", type=Path)
     ap.add_argument("--language")
@@ -671,8 +1057,8 @@ def main() -> None:
     elif a.command == "convert":
         learnt = json.loads(LEARNT.read_text())
         dataset = f"signpuddle-{a.spml.stem}"
-        tables = meaning_tables(a.gloss_lang, a.also.split(",") if a.also else [])
         reach = json.loads((GLOSSES / "reach.json").read_text()) if (GLOSSES / "reach.json").exists() else None
+        tables = meaning_tables(a.gloss_lang, a.also.split(",") if a.also else [], reach)
         signs = convert_puddle(a.spml, a.language, a.gloss_lang, dataset, learnt, tables, reach)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         pack = {"dataset": dataset, "source": f"https://www.signbank.org/signpuddle2.0/data/spml/{a.spml.name}",
@@ -680,6 +1066,8 @@ def main() -> None:
                 "n": len(signs), "signs": signs}
         a.out.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + "\n")
         print(f"{len(signs)} signs from {a.spml.name} → {a.out}; {sum('meanings' in s for s in signs)} with an English meaning")
+    elif a.command == "convert-all":
+        convert_all(a.registry, a.at_least, set(a.only.split(",")) if a.only else None, a.also.split(",") if a.also else ["eng"])
     elif a.command == "png":
         want = set(a.ids.split(","))
         a.out.mkdir(parents=True, exist_ok=True)

@@ -217,9 +217,17 @@ export const FITTED = {
   "path|cheek|contra+down:up+contra|2h|linear:out": [
     { UpperArm: [0.092, 0.162, 0.058], LowerArm: [0, -0.305, 0], Hand: [0.177, 0.289, 0.042] },
   ],
+  // worst point 0.01 cm off, palm 1.3°, fingers 0.8°
+  "path|cheek|contra+down:up+contra|2h|linear:out+contra": [
+    { UpperArm: [0.169, 0.378, 0.156], LowerArm: [0, -0.185, 0], Hand: [0.38, 0.185, -0.109] },
+  ],
   // worst point 0.07 cm off, palm 5.5°, fingers 4.9°
   "path|cheek|contra+down:up+contra|2h|linear:up": [
     { UpperArm: [-0.291, 0.226, 0.057], LowerArm: [0, -0.235, 0], Hand: [0.089, -0.152, -0.124] },
+  ],
+  // worst point 0.01 cm off, palm 0.5°, fingers 0.7°
+  "path|cheek|contra+down:up+contra|2h|linear:up+contra": [
+    { UpperArm: [-0.174, 0.454, 0.128], LowerArm: [0, -0.166, 0], Hand: [0.289, -0.143, -0.196] },
   ],
   // worst point 0 cm off, palm 0.7°, fingers 1°
   "path|cheek|contra+down:up+contra|2h|linear:up+ipsi": [
@@ -424,9 +432,21 @@ export const FITTED = {
   "path|cheek|contra:up|2h|linear:up+contra": [
     { UpperArm: [-0.393, 0.218, 0.231], LowerArm: [0, -0.246, 0], Hand: [0.227, -0.167, 0.001] },
   ],
+  // worst point 0.01 cm off, palm 1.2°, fingers 1.4°
+  "path|cheek|contra:up|2h|linear:up+ipsi": [
+    { UpperArm: [-0.427, -0.302, -0.095], LowerArm: [0, -0.097, 0], Hand: [-0.362, -0.228, 0.112] },
+  ],
   // worst point 0.04 cm off, palm 0.7°, fingers 2.2°
   "path|cheek|contra:up|2h|tap": [
     { UpperArm: [-0.03, -0.173, -0.112], LowerArm: [0, 0.027, 0], Hand: [-0.215, 0.036, -0.001] },
+  ],
+  // worst point 0.01 cm off, palm 1.1°, fingers 0.7°
+  "path|cheek|down+contra:contra+up|1h|linear:down": [
+    { UpperArm: [0.582, -0.134, 0.143], LowerArm: [0, -0.018, 0], Hand: [-0.007, 0.515, 0.182] },
+  ],
+  // worst point 0 cm off, palm 0.9°, fingers 1°
+  "path|cheek|down+contra:contra+up|1h|linear:out": [
+    { UpperArm: [0.092, 0.162, 0.058], LowerArm: [0, -0.305, 0], Hand: [0.177, 0.289, 0.042] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.6°
   "path|cheek|down+contra:contra+up|1h|linear:out+ipsi": [
@@ -467,6 +487,14 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.4°, fingers 0.4°
   "path|cheek|down:contra+in|1h|tap": [
     { UpperArm: [-0.038, -0.088, -0.05], LowerArm: [0, -0.024, 0], Hand: [-0.071, -0.042, 0.057] },
+  ],
+  // worst point 0.03 cm off, palm 3.8°, fingers 3.7°
+  "path|cheek|down:contra+in|2h|linear:out": [
+    { UpperArm: [0.018, 0.009, 0.061], LowerArm: [0, -0.312, 0], Hand: [0.096, 0.147, 0.194] },
+  ],
+  // worst point 0.01 cm off, palm 0.6°, fingers 0.6°
+  "path|cheek|down:contra+out|1h|linear:out+contra": [
+    { UpperArm: [0.36, 0.352, 0.182], LowerArm: [0, -0.094, 0], Hand: [0.288, 0.261, -0.212] },
   ],
   // worst point 0 cm off, palm 0.6°, fingers 0.3°
   "path|cheek|down:contra|1h|linear:contra": [
@@ -557,6 +585,14 @@ export const FITTED = {
   "path|cheek|down:ipsi+out|1h|linear:out+ipsi": [
     { UpperArm: [0.215, -0.18, -0.251], LowerArm: [0, 0.101, 0], Hand: [-0.239, -0.095, -0.126] },
   ],
+  // worst point 0.01 cm off, palm 0.2°, fingers 0.7°
+  "path|cheek|down:ipsi+out|2h|linear:ipsi": [
+    { UpperArm: [0.183, -0.171, -0.168], LowerArm: [0, 0.257, 0], Hand: [-0.152, 0.023, -0.279] },
+  ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.1°
+  "path|cheek|down:ipsi+out|2h|linear:out": [
+    { UpperArm: [0.163, -0.131, -0.195], LowerArm: [0, -0.148, 0], Hand: [-0.172, -0.227, 0.055] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.4°
   "path|cheek|down:ipsi+out|2h|linear:out+ipsi": [
     { UpperArm: [0.215, -0.18, -0.251], LowerArm: [0, 0.101, 0], Hand: [-0.239, -0.095, -0.126] },
@@ -572,6 +608,10 @@ export const FITTED = {
   // worst point 0.38 cm off, palm 32.5°, fingers 29.7°
   "path|cheek|down:ipsi|1h|linear:up": [
     { UpperArm: [0.003, -0.019, 0.003], LowerArm: [0, -0.022, 0], Hand: [-0.146, -0.224, -0.531] },
+  ],
+  // worst point 0.02 cm off, palm 1°, fingers 1.4°
+  "path|cheek|down:ipsi|2h|linear:ipsi": [
+    { UpperArm: [0.099, -0.139, -0.202], LowerArm: [0, 0.245, 0], Hand: [-0.245, 0.036, -0.255] },
   ],
   // worst point 0.01 cm off, palm 1.4°, fingers 2.1°
   "path|cheek|down:out+contra|1h|linear:contra": [
@@ -609,9 +649,17 @@ export const FITTED = {
   "path|cheek|down:out|1h|linear:down": [
     { UpperArm: [0.872, -0.331, 0.425], LowerArm: [0, -0.036, 0], Hand: [-0.275, 0.699, 0.128] },
   ],
+  // worst point 0.14 cm off, palm 3.9°, fingers 7.5°
+  "path|cheek|down:out|1h|linear:down+contra": [
+    { UpperArm: [0.878, 0.204, 0.364], LowerArm: [0, 0.128, 0], Hand: [0.133, 0.489, -0.239] },
+  ],
   // worst point 0.02 cm off, palm 1.4°, fingers 2°
   "path|cheek|down:out|1h|linear:down+ipsi": [
     { UpperArm: [0.029, -0.496, -0.152], LowerArm: [0, -0.13, 0], Hand: [-0.262, 0.41, 0.284] },
+  ],
+  // worst point 0.07 cm off, palm 3.4°, fingers 2.8°
+  "path|cheek|down:out|1h|linear:ipsi": [
+    { UpperArm: [-0.247, -0.246, -0.188], LowerArm: [0, -0.267, 0], Hand: [-0.085, 0.197, 0.236] },
   ],
   // worst point 0.01 cm off, palm 1.3°, fingers 1.6°
   "path|cheek|down:out|1h|linear:out": [
@@ -740,6 +788,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.5°, fingers 0.1°
   "path|cheek|in:down|1h|linear:down": [
     { UpperArm: [0.196, 0.245, -0.305], LowerArm: [0, 0.114, 0], Hand: [-0.054, 0.248, -0.078] },
+  ],
+  // worst point 0.02 cm off, palm 0.6°, fingers 2.3°
+  "path|cheek|in:down|1h|linear:ipsi": [
+    { UpperArm: [0.111, -0.129, -0.186], LowerArm: [0, 0.255, 0], Hand: [-0.077, -0.282, -0.162] },
   ],
   // worst point 0.01 cm off, palm 0.2°, fingers 1.4°
   "path|cheek|in:down|1h|tap": [
@@ -973,6 +1025,10 @@ export const FITTED = {
   "path|cheek|ipsi:down|1h|linear:out": [
     { UpperArm: [0.015, -0.02, 0.019], LowerArm: [0, -0.299, 0], Hand: [0.27, 0.057, 0.311] },
   ],
+  // worst point 2.13 cm off, palm 31.3°, fingers 34.9°
+  "path|cheek|ipsi:down|1h|linear:up": [
+    { UpperArm: [-0.077, -0.173, 0.182], LowerArm: [0, -0.022, 0], Hand: [1.235, -1.188, 1.163] },
+  ],
   // worst point 0 cm off, palm 0.1°, fingers 0.4°
   "path|cheek|ipsi:down|1h|tap": [
     { UpperArm: [0.005, -0.097, -0.036], LowerArm: [0, 0.024, 0], Hand: [-0.036, -0.081, 0.028] },
@@ -988,6 +1044,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.9°, fingers 2°
   "path|cheek|ipsi:in|1h|linear:down+ipsi": [
     { UpperArm: [0.257, -0.205, -0.126], LowerArm: [0, 0.074, 0], Hand: [0.218, -0.097, 0.358] },
+  ],
+  // worst point 0.02 cm off, palm 1°, fingers 5.6°
+  "path|cheek|ipsi:in|1h|linear:out": [
+    { UpperArm: [-0.025, -0.044, 0.068], LowerArm: [0, -0.322, 0], Hand: [0.322, -0.066, 0.352] },
   ],
   // worst point 0.29 cm off, palm 10.4°, fingers 25°
   "path|cheek|ipsi:in|1h|linear:up": [
@@ -1076,6 +1136,14 @@ export const FITTED = {
   // worst point 0 cm off, palm 1.2°, fingers 0.7°
   "path|cheek|out:ipsi|1h|linear:out": [
     { UpperArm: [0.145, -0.228, -0.078], LowerArm: [0, -0.19, 0], Hand: [-0.175, 0.25, -0.086] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.3°
+  "path|cheek|out:ipsi|1h|linear:out+ipsi": [
+    { UpperArm: [0.122, -0.208, -0.243], LowerArm: [0, 0.062, 0], Hand: [-0.157, 0.087, 0.157] },
+  ],
+  // worst point 0.01 cm off, palm 2°, fingers 1.3°
+  "path|cheek|out:ipsi|2h|linear:ipsi": [
+    { UpperArm: [0.014, -0.124, -0.352], LowerArm: [0, 0.224, 0], Hand: [-0.054, -0.124, 0.353] },
   ],
   // worst point 0.02 cm off, palm 2.3°, fingers 4.8°
   "path|cheek|out:up+contra|1h|linear:contra": [
@@ -1293,6 +1361,10 @@ export const FITTED = {
   "path|cheek|up:contra|2h|linear:ipsi": [
     { UpperArm: [-0.205, -0.253, -0.145], LowerArm: [0, -0.229, 0], Hand: [0.09, 0.218, -0.263] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.4°
+  "path|cheek|up:in|1h|linear:down": [
+    { UpperArm: [0.31, -0.054, -0.005], LowerArm: [0, 0.028, 0], Hand: [0.048, 0.01, -0.262] },
+  ],
   // worst point 0.01 cm off, palm 1.5°, fingers 1.3°
   "path|cheek|up:in|1h|linear:out": [
     { UpperArm: [-0.082, -0.131, 0.206], LowerArm: [0, -0.373, 0], Hand: [0.111, 0.2, -0.262] },
@@ -1301,6 +1373,10 @@ export const FITTED = {
   "path|cheek|up:in|2h|tap": [
     { UpperArm: [0.001, -0.136, 0.009], LowerArm: [0, 0.02, 0], Hand: [-0.037, 0.119, -0.013] },
   ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.2°
+  "path|cheek|up:ipsi+out|1h|linear:down": [
+    { UpperArm: [0.361, 0.25, -0.283], LowerArm: [0, 0.094, 0], Hand: [0.03, 0.187, -0.192] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|cheek|up:ipsi+out|1h|linear:out+ipsi": [
     { UpperArm: [0.239, -0.201, -0.279], LowerArm: [0, 0.101, 0], Hand: [-0.272, 0.07, 0.135] },
@@ -1308,6 +1384,14 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.2°, fingers 0.2°
   "path|cheek|up:ipsi+out|1h|tap": [
     { UpperArm: [0.051, -0.035, -0.056], LowerArm: [0, 0.109, 0], Hand: [-0.048, -0.054, 0.079] },
+  ],
+  // worst point 0 cm off, palm 0.9°, fingers 0.3°
+  "path|cheek|up:ipsi+out|2h|linear:out": [
+    { UpperArm: [0.173, -0.132, -0.225], LowerArm: [0, -0.144, 0], Hand: [-0.181, 0.231, -0.01] },
+  ],
+  // worst point 0.02 cm off, palm 1.9°, fingers 1.9°
+  "path|cheek|up:ipsi|1h|linear:contra": [
+    { UpperArm: [-0.113, 0, 0.068], LowerArm: [0, -0.364, 0], Hand: [0.094, 0.064, -0.26] },
   ],
   // worst point 0 cm off, palm 0.2°, fingers 0.1°
   "path|cheek|up:ipsi|1h|linear:down": [
@@ -1428,6 +1512,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.9°, fingers 3°
   "path|chest-front|contra+down:up+contra|2h|linear:ipsi": [
     { UpperArm: [-0.091, -0.222, -0.168], LowerArm: [0, -0.04, 0], Hand: [-0.404, -0.008, 0.266] },
+  ],
+  // worst point 0.01 cm off, palm 3.3°, fingers 1.4°
+  "path|chest-front|contra+down:up+contra|2h|linear:out+contra": [
+    { UpperArm: [-0.211, 0.294, -0.017], LowerArm: [0, -0.296, 0], Hand: [0.309, 0.008, -0.359] },
   ],
   // worst point 0.01 cm off, palm 1.4°, fingers 1.6°
   "path|chest-front|contra+down:up+contra|2h|linear:up+contra": [
@@ -1650,6 +1738,14 @@ export const FITTED = {
   "path|chest-front|down+ipsi:contra+down|2h|tap": [
     { UpperArm: [-0.086, 0.03, 0.005], LowerArm: [0, -0.133, 0], Hand: [0.008, 0.039, 0] },
   ],
+  // worst point 0.01 cm off, palm 0.9°, fingers 1.8°
+  "path|chest-front|down:contra+in|1h|linear:out": [
+    { UpperArm: [-0.244, 0.133, -0.026], LowerArm: [0, -0.411, 0], Hand: [-0.18, 0.136, 0.113] },
+  ],
+  // worst point 0 cm off, palm 0.2°, fingers 0.4°
+  "path|chest-front|down:contra+in|1h|tap": [
+    { UpperArm: [-0.088, 0.036, -0.009], LowerArm: [0, -0.137, 0], Hand: [-0.056, 0.041, 0.035] },
+  ],
   // worst point 0.01 cm off, palm 0.7°, fingers 1.4°
   "path|chest-front|down:contra|1h|linear:contra": [
     { UpperArm: [-0.084, 0.29, 0.117], LowerArm: [0, -0.125, 0], Hand: [0.248, -0.15, -0.181] },
@@ -1733,6 +1829,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 1.2°, fingers 0.3°
   "path|chest-front|down:ipsi+out|2h|linear:down": [
     { UpperArm: [0.152, -0.086, 0.118], LowerArm: [0, -0.208, 0], Hand: [0.119, -0.333, -0.057] },
+  ],
+  // worst point 0.01 cm off, palm 2.7°, fingers 2.8°
+  "path|chest-front|down:ipsi+out|2h|linear:down+contra": [
+    { UpperArm: [0.048, 0.165, 0.13], LowerArm: [0, -0.23, 0], Hand: [0.373, -0.123, 0.227] },
   ],
   // worst point 0.02 cm off, palm 0.7°, fingers 4.5°
   "path|chest-front|down:ipsi+out|2h|linear:out+ipsi": [
@@ -1943,6 +2043,10 @@ export const FITTED = {
   "path|chest-front|in:contra+down|1h|linear:out": [
     { UpperArm: [-0.242, 0.031, 0.044], LowerArm: [0, -0.388, 0], Hand: [-0.023, 0.151, -0.016] },
   ],
+  // worst point 0.01 cm off, palm 1.1°, fingers 1.4°
+  "path|chest-front|in:contra+down|1h|linear:up": [
+    { UpperArm: [-0.276, 0.026, -0.017], LowerArm: [0, 0.065, 0], Hand: [0.031, -0.257, 0.22] },
+  ],
   // worst point 0.01 cm off, palm 1°, fingers 2°
   "path|chest-front|in:contra+down|1h|linear:up+ipsi": [
     { UpperArm: [-0.191, -0.269, -0.01], LowerArm: [0, 0.088, 0], Hand: [0.133, -0.007, 0.43] },
@@ -1970,6 +2074,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.3°, fingers 1.1°
   "path|chest-front|in:contra+down|2h|linear:up": [
     { UpperArm: [-0.281, 0.017, -0.018], LowerArm: [0, 0.068, 0], Hand: [0.087, -0.252, 0.256] },
+  ],
+  // worst point 0.01 cm off, palm 0.9°, fingers 1.1°
+  "path|chest-front|in:contra+down|2h|linear:up+ipsi": [
+    { UpperArm: [-0.262, -0.241, -0.043], LowerArm: [0, 0.029, 0], Hand: [0.079, -0.019, 0.389] },
   ],
   // worst point 0 cm off, palm 0.1°, fingers 0°
   "path|chest-front|in:contra+down|2h|tap": [
@@ -2071,6 +2179,10 @@ export const FITTED = {
   "path|chest-front|in:contra|2h|linear:out+contra": [
     { UpperArm: [-0.177, 0.194, 0.126], LowerArm: [0, -0.283, 0], Hand: [0.096, 0.053, -0.098] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.8°
+  "path|chest-front|in:contra|2h|linear:out+ipsi": [
+    { UpperArm: [-0.251, -0.137, -0.033], LowerArm: [0, -0.299, 0], Hand: [0.095, 0.045, 0.262] },
+  ],
   // worst point 0 cm off, palm 1°, fingers 0.2°
   "path|chest-front|in:contra|2h|linear:up": [
     { UpperArm: [-0.25, -0.029, 0.029], LowerArm: [0, 0.108, 0], Hand: [-0.053, -0.339, -0.029] },
@@ -2099,6 +2211,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.2°, fingers 0.3°
   "path|chest-front|in:down+ipsi|1h|linear:out": [
     { UpperArm: [-0.255, -0.045, 0.028], LowerArm: [0, -0.387, 0], Hand: [-0.056, -0.154, -0.057] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.1°
+  "path|chest-front|in:down+ipsi|1h|linear:out+contra": [
+    { UpperArm: [-0.281, 0.058, 0.163], LowerArm: [0, -0.419, 0], Hand: [0.047, -0.126, 0.061] },
   ],
   // worst point 0 cm off, palm 0.7°, fingers 0.2°
   "path|chest-front|in:down+ipsi|1h|linear:up+ipsi": [
@@ -2155,6 +2271,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.7°, fingers 0.4°
   "path|chest-front|in:ipsi+up|1h|linear:down+ipsi": [
     { UpperArm: [0.139, -0.172, -0.085], LowerArm: [0, -0.079, 0], Hand: [-0.082, -0.265, 0.108] },
+  ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.5°
+  "path|chest-front|in:ipsi+up|1h|linear:up+contra": [
+    { UpperArm: [-0.246, 0.188, 0.117], LowerArm: [0, -0.028, 0], Hand: [0.059, 0.249, -0.094] },
   ],
   // worst point 0 cm off, palm 0.1°, fingers 0.3°
   "path|chest-front|in:ipsi+up|1h|tap": [
@@ -2328,6 +2448,10 @@ export const FITTED = {
   "path|chest-front|in:up|1h|linear:out+ipsi": [
     { UpperArm: [-0.171, -0.139, -0.088], LowerArm: [0, -0.198, 0], Hand: [-0.158, -0.153, 0.094] },
   ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.7°
+  "path|chest-front|in:up|1h|linear:up": [
+    { UpperArm: [-0.189, 0.027, -0.018], LowerArm: [0, 0.158, 0], Hand: [0.031, -0.017, -0.346] },
+  ],
   // worst point 0 cm off, palm 0.1°, fingers 0.2°
   "path|chest-front|in:up|1h|tap": [
     { UpperArm: [-0.102, 0.016, -0.01], LowerArm: [0, -0.123, 0], Hand: [-0.048, 0.001, 0.03] },
@@ -2344,9 +2468,17 @@ export const FITTED = {
   "path|chest-front|in:up|2h|linear:down+contra": [
     { UpperArm: [0.03, 0.264, -0.004], LowerArm: [0, -0.231, 0], Hand: [-0.001, 0.244, 0.211] },
   ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.2°
+  "path|chest-front|in:up|2h|linear:ipsi": [
+    { UpperArm: [-0.049, -0.233, -0.149], LowerArm: [0, -0.006, 0], Hand: [-0.189, -0.185, 0.04] },
+  ],
   // worst point 0 cm off, palm 0.2°, fingers 0.2°
   "path|chest-front|in:up|2h|linear:out": [
     { UpperArm: [-0.294, 0.033, 0.005], LowerArm: [0, -0.378, 0], Hand: [-0.017, -0.028, 0.082] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.2°
+  "path|chest-front|in:up|2h|linear:out+ipsi": [
+    { UpperArm: [-0.229, -0.096, -0.116], LowerArm: [0, -0.252, 0], Hand: [-0.126, -0.13, 0.07] },
   ],
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|chest-front|in:up|2h|linear:up": [
@@ -2495,6 +2627,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.9°, fingers 1.2°
   "path|chest-front|out:ipsi+up|1h|linear:down": [
     { UpperArm: [0.098, -0.008, 0.011], LowerArm: [0, -0.245, 0], Hand: [-0.125, 0.188, -0.326] },
+  ],
+  // worst point 0.02 cm off, palm 0.8°, fingers 4°
+  "path|chest-front|out:ipsi+up|1h|linear:down+contra": [
+    { UpperArm: [-0.026, 0.316, -0.044], LowerArm: [0, -0.287, 0], Hand: [-0.316, -0.08, -0.448] },
   ],
   // worst point 0 cm off, palm 0.6°, fingers 0.4°
   "path|chest-front|out:ipsi+up|1h|linear:ipsi": [
@@ -2672,6 +2808,10 @@ export const FITTED = {
   "path|chest-front|up+contra:ipsi+up|1h|linear:down+ipsi": [
     { UpperArm: [0.129, -0.147, -0.113], LowerArm: [0, -0.092, 0], Hand: [-0.265, 0.212, 0.237] },
   ],
+  // worst point 0.02 cm off, palm 3.8°, fingers 1.9°
+  "path|chest-front|up+contra:ipsi+up|1h|linear:ipsi": [
+    { UpperArm: [0.057, -0.281, -0.114], LowerArm: [0, 0.097, 0], Hand: [-0.414, -0.033, 0.31] },
+  ],
   // worst point 0 cm off, palm 0.7°, fingers 0.1°
   "path|chest-front|up+contra:ipsi+up|1h|linear:out": [
     { UpperArm: [-0.277, 0.092, -0.06], LowerArm: [0, -0.357, 0], Hand: [-0.122, 0.117, -0.041] },
@@ -2679,6 +2819,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 3.1°, fingers 1.6°
   "path|chest-front|up+contra:ipsi+up|1h|linear:out+ipsi": [
     { UpperArm: [-0.146, -0.105, -0.142], LowerArm: [0, -0.169, 0], Hand: [-0.336, 0.055, 0.172] },
+  ],
+  // worst point 0.01 cm off, palm 1.6°, fingers 0.7°
+  "path|chest-front|up+contra:ipsi+up|1h|linear:up+contra": [
+    { UpperArm: [-0.234, 0.167, 0.147], LowerArm: [0, -0.018, 0], Hand: [0.216, -0.213, -0.213] },
   ],
   // worst point 0 cm off, palm 0.2°, fingers 0°
   "path|chest-front|up+contra:ipsi+up|1h|tap": [
@@ -2691,6 +2835,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 2.2°, fingers 0.3°
   "path|chest-front|up+contra:ipsi+up|2h|linear:down": [
     { UpperArm: [0.093, 0.145, -0.132], LowerArm: [0, -0.25, 0], Hand: [-0.022, 0.357, -0.022] },
+  ],
+  // worst point 0 cm off, palm 0.2°, fingers 0°
+  "path|chest-front|up+contra:ipsi+up|2h|tap": [
+    { UpperArm: [-0.106, 0.028, -0.024], LowerArm: [0, -0.122, 0], Hand: [-0.027, 0.025, -0.009] },
   ],
   // worst point 0 cm off, palm 0.6°, fingers 1°
   "path|chest-front|up:contra|1h|linear:contra": [
@@ -2811,6 +2959,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.9°, fingers 0.6°
   "path|chest-front|up:out+contra|1h|linear:down": [
     { UpperArm: [0.152, 0.007, 0.016], LowerArm: [0, -0.217, 0], Hand: [0.156, -0.09, 0.323] },
+  ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.9°
+  "path|chest-front|up:out+contra|1h|linear:down+ipsi": [
+    { UpperArm: [0.134, -0.27, 0.021], LowerArm: [0, -0.108, 0], Hand: [0.037, -0.309, 0.204] },
   ],
   // worst point 0 cm off, palm 0.1°, fingers 0.3°
   "path|chest-front|up:out+contra|1h|linear:out": [
@@ -3074,6 +3226,10 @@ export const FITTED = {
   "path|chest|contra+in:out+contra|2h|linear:out": [
     { UpperArm: [-0.472, 0.132, -0.102], LowerArm: [0, -0.229, 0], Hand: [0.058, -0.198, -0.054] },
   ],
+  // worst point 0.19 cm off, palm 12.1°, fingers 12.7°
+  "path|chest|contra+in:out+contra|2h|linear:out+contra": [
+    { UpperArm: [-0.516, 0.381, -0.199], LowerArm: [0, -0.138, 0], Hand: [-0.083, -0.524, -0.261] },
+  ],
   // worst point 0 cm off, palm 0.6°, fingers 0.6°
   "path|chest|contra+in:out+contra|2h|linear:out+ipsi": [
     { UpperArm: [-0.488, -0.124, -0.26], LowerArm: [0, -0.226, 0], Hand: [-0.131, -0.136, 0.091] },
@@ -3101,6 +3257,10 @@ export const FITTED = {
   // worst point 1.97 cm off, palm 21.2°, fingers 19.6°
   "path|chest|contra:out|1h|linear:down+contra": [
     { UpperArm: [-0.177, 0.238, -0.12], LowerArm: [0, -0.221, 0], Hand: [0.317, -0.137, 0.079] },
+  ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.8°
+  "path|chest|contra:out|1h|linear:down+ipsi": [
+    { UpperArm: [-0.122, -0.246, -0.022], LowerArm: [0, -0.275, 0], Hand: [-0.185, 0.172, 0.238] },
   ],
   // worst point 0.01 cm off, palm 1°, fingers 0.6°
   "path|chest|contra:out|1h|linear:ipsi": [
@@ -3282,6 +3442,10 @@ export const FITTED = {
   "path|chest|down+ipsi:contra+down|1h|linear:out": [
     { UpperArm: [-0.128, 0.1, 0.032], LowerArm: [0, -0.37, 0], Hand: [0.081, 0.198, 0.007] },
   ],
+  // worst point 0 cm off, palm 0.2°, fingers 0.7°
+  "path|chest|down+ipsi:contra+down|1h|linear:out+contra": [
+    { UpperArm: [-0.049, 0.227, 0.198], LowerArm: [0, -0.278, 0], Hand: [0.294, 0.106, -0.056] },
+  ],
   // worst point 0 cm off, palm 0.9°, fingers 0.4°
   "path|chest|down+ipsi:contra+down|1h|linear:out+ipsi": [
     { UpperArm: [-0.174, -0.151, -0.032], LowerArm: [0, -0.298, 0], Hand: [-0.16, 0.159, 0.237] },
@@ -3294,9 +3458,17 @@ export const FITTED = {
   "path|chest|down+ipsi:contra+down|1h|tap": [
     { UpperArm: [-0.04, 0.04, 0.012], LowerArm: [0, -0.128, 0], Hand: [0.034, 0.07, 0.004] },
   ],
+  // worst point 0.01 cm off, palm 0.1°, fingers 1.3°
+  "path|chest|down+ipsi:contra+down|2h|linear:down+contra": [
+    { UpperArm: [0.261, 0.224, 0.163], LowerArm: [0, -0.128, 0], Hand: [0.366, 0.241, -0.144] },
+  ],
   // worst point 0.01 cm off, palm 1.5°, fingers 0.4°
   "path|chest|down+ipsi:contra+down|2h|linear:down+ipsi": [
     { UpperArm: [0.135, -0.256, -0.03], LowerArm: [0, -0.146, 0], Hand: [-0.216, 0.325, 0.231] },
+  ],
+  // worst point 0.01 cm off, palm 1.1°, fingers 0.5°
+  "path|chest|down+ipsi:contra+down|2h|linear:ipsi": [
+    { UpperArm: [-0.194, -0.327, -0.078], LowerArm: [0, -0.163, 0], Hand: [-0.316, 0.052, 0.343] },
   ],
   // worst point 0 cm off, palm 0.3°, fingers 0.2°
   "path|chest|down+ipsi:contra+down|2h|linear:up": [
@@ -3365,6 +3537,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.9°, fingers 2.5°
   "path|chest|down:contra|1h|linear:down+contra": [
     { UpperArm: [0.148, 0.232, 0.178], LowerArm: [0, -0.185, 0], Hand: [0.349, 0.222, -0.133] },
+  ],
+  // worst point 0.01 cm off, palm 2°, fingers 2.9°
+  "path|chest|down:contra|1h|linear:down+ipsi": [
+    { UpperArm: [-0.03, -0.144, -0.052], LowerArm: [0, -0.27, 0], Hand: [-0.346, 0.184, 0.391] },
   ],
   // worst point 0.01 cm off, palm 1°, fingers 2°
   "path|chest|down:contra|1h|linear:ipsi": [
@@ -3589,6 +3765,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0°, fingers 0.2°
   "path|chest|down:ipsi|1h|tap": [
     { UpperArm: [-0.06, -0.047, -0.008], LowerArm: [0, -0.088, 0], Hand: [-0.043, -0.053, 0.03] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.3°
+  "path|chest|down:ipsi|2h|linear:contra": [
+    { UpperArm: [-0.386, -0.029, 0.351], LowerArm: [0, -0.442, 0], Hand: [0.092, 0.002, 0.16] },
   ],
   // worst point 0 cm off, palm 0.7°, fingers 0.1°
   "path|chest|down:ipsi|2h|linear:down": [
@@ -3922,6 +4102,10 @@ export const FITTED = {
   "path|chest|in:contra+up|1h|linear:down": [
     { UpperArm: [-0.084, 0.058, 0.024], LowerArm: [0, -0.409, 0], Hand: [0.027, 0.19, 0.227] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.5°
+  "path|chest|in:contra+up|1h|linear:down+ipsi": [
+    { UpperArm: [-0.124, -0.146, -0.026], LowerArm: [0, -0.335, 0], Hand: [-0.012, 0.003, 0.313] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.4°
   "path|chest|in:contra+up|1h|linear:ipsi": [
     { UpperArm: [-0.175, -0.288, -0.051], LowerArm: [0, -0.128, 0], Hand: [-0.048, -0.224, 0.229] },
@@ -4041,6 +4225,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.3°, fingers 0.1°
   "path|chest|in:down+ipsi|1h|linear:out+contra": [
     { UpperArm: [-0.229, -0.083, 0.111], LowerArm: [0, -0.456, 0], Hand: [0.014, -0.213, 0.05] },
+  ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.3°
+  "path|chest|in:down+ipsi|1h|linear:out+ipsi": [
+    { UpperArm: [-0.007, -0.203, -0.156], LowerArm: [0, -0.039, 0], Hand: [-0.164, -0.034, -0.155] },
   ],
   // worst point 0 cm off, palm 0.6°, fingers 0.3°
   "path|chest|in:down+ipsi|1h|linear:up+ipsi": [
@@ -4502,6 +4690,10 @@ export const FITTED = {
   "path|chest|ipsi+up:down+ipsi|2h|linear:down+contra": [
     { UpperArm: [-0.123, 0.177, 0.235], LowerArm: [0, -0.306, 0], Hand: [0.145, 0.114, -0.189] },
   ],
+  // worst point 0.01 cm off, palm 0.5°, fingers 0.4°
+  "path|chest|ipsi+up:down+ipsi|2h|linear:up": [
+    { UpperArm: [-0.274, -0.376, 0.391], LowerArm: [0, -0.124, 0], Hand: [0.084, 0.061, 0.426] },
+  ],
   // worst point 0.01 cm off, palm 0.7°, fingers 0.3°
   "path|chest|ipsi+up:down+ipsi|2h|linear:up+contra": [
     { UpperArm: [-0.367, -0.274, 0.565], LowerArm: [0, -0.313, 0], Hand: [0.211, 0.113, 0.29] },
@@ -4606,6 +4798,10 @@ export const FITTED = {
   "path|chest|out+contra:ipsi+out|1h|linear:down": [
     { UpperArm: [0.335, -0.133, -0.048], LowerArm: [0, -0.209, 0], Hand: [0.253, 0.094, 0.263] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.5°
+  "path|chest|out+contra:ipsi+out|1h|linear:down+contra": [
+    { UpperArm: [0.045, 0.111, 0.15], LowerArm: [0, -0.383, 0], Hand: [0.139, 0.083, 0.22] },
+  ],
   // worst point 0.01 cm off, palm 0.3°, fingers 1.3°
   "path|chest|out+contra:ipsi+out|1h|linear:out": [
     { UpperArm: [-0.633, -0.206, 0.614], LowerArm: [0, -0.173, 0], Hand: [-0.074, 0.008, 0.37] },
@@ -4633,6 +4829,10 @@ export const FITTED = {
   // worst point 0.04 cm off, palm 1.5°, fingers 2.7°
   "path|chest|out+contra:ipsi+out|2h|linear:out+ipsi": [
     { UpperArm: [-0.578, -0.596, 0.907], LowerArm: [0, 0.091, 0], Hand: [0.12, -0.298, 0.503] },
+  ],
+  // worst point 0.02 cm off, palm 1.3°, fingers 0.7°
+  "path|chest|out+contra:ipsi+out|2h|linear:up": [
+    { UpperArm: [-1.561, -0.336, 1.564], LowerArm: [0, 0.052, 0], Hand: [-0.179, -0.331, 0.077] },
   ],
   // worst point 0.01 cm off, palm 2.3°, fingers 0.9°
   "path|chest|out:contra+down|1h|linear:out": [
@@ -4713,6 +4913,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1°, fingers 1.1°
   "path|chest|out:down|1h|linear:down": [
     { UpperArm: [0.41, -0.06, 0.022], LowerArm: [0, -0.058, 0], Hand: [0.05, 0.101, 0.416] },
+  ],
+  // worst point 0.01 cm off, palm 1.7°, fingers 0.8°
+  "path|chest|out:down|1h|linear:ipsi": [
+    { UpperArm: [0.092, -0.543, 0.085], LowerArm: [0, 0.072, 0], Hand: [-0.371, -0.309, 0.441] },
   ],
   // worst point 0.01 cm off, palm 2.1°, fingers 0.5°
   "path|chest|out:down|1h|linear:out": [
@@ -4858,6 +5062,10 @@ export const FITTED = {
   "path|chest|out:up+contra|1h|linear:up": [
     { UpperArm: [-0.39, 0.009, -0.049], LowerArm: [0, 0.069, 0], Hand: [0.085, -0.405, -0.049] },
   ],
+  // worst point 0.01 cm off, palm 1.2°, fingers 3.4°
+  "path|chest|out:up+contra|1h|linear:up+ipsi": [
+    { UpperArm: [-0.401, -0.134, -0.26], LowerArm: [0, -0.036, 0], Hand: [-0.081, -0.232, -0.096] },
+  ],
   // worst point 0 cm off, palm 0°, fingers 0°
   "path|chest|out:up+contra|1h|tap": [
     { UpperArm: [-0.117, 0.049, -0.015], LowerArm: [0, -0.106, 0], Hand: [0.023, -0.006, 0.024] },
@@ -4929,6 +5137,10 @@ export const FITTED = {
   // worst point 0.16 cm off, palm 4.5°, fingers 21.4°
   "path|chest|out:up|1h|linear:up": [
     { UpperArm: [-0.741, 0.275, 0.651], LowerArm: [0, 0.16, 0], Hand: [-0.007, -0.113, 0.022] },
+  ],
+  // worst point 0.01 cm off, palm 0.2°, fingers 1°
+  "path|chest|out:up|1h|linear:up+contra": [
+    { UpperArm: [-0.32, 0.255, 0.251], LowerArm: [0, 0.041, 0], Hand: [-0.1, -0.285, -0.068] },
   ],
   // worst point 1.05 cm off, palm 32.1°, fingers 42.5°
   "path|chest|out:up|1h|linear:up+ipsi": [
@@ -5018,6 +5230,10 @@ export const FITTED = {
   "path|chest|up+contra:ipsi+up|1h|tap": [
     { UpperArm: [-0.099, 0.02, -0.015], LowerArm: [0, -0.089, 0], Hand: [-0.043, -0.006, -0.02] },
   ],
+  // worst point 0.03 cm off, palm 1.5°, fingers 5.2°
+  "path|chest|up+contra:ipsi+up|2h|linear:down": [
+    { UpperArm: [-0.107, 0.152, -0.035], LowerArm: [0, -0.455, 0], Hand: [-0.444, -0.242, 0.416] },
+  ],
   // worst point 0.04 cm off, palm 9.3°, fingers 1.3°
   "path|chest|up+contra:ipsi+up|2h|linear:down+contra": [
     { UpperArm: [-0.345, 0.517, 0.046], LowerArm: [0, -0.545, 0], Hand: [-0.919, -0.287, 0.727] },
@@ -5053,6 +5269,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 4.8°, fingers 1.2°
   "path|chest|up:contra+in|1h|linear:up": [
     { UpperArm: [-0.225, 0.022, -0.012], LowerArm: [0, 0.056, 0], Hand: [0.19, -0.19, 0.29] },
+  ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.4°
+  "path|chest|up:contra+in|1h|linear:up+contra": [
+    { UpperArm: [-0.147, 0.192, 0.062], LowerArm: [0, 0.034, 0], Hand: [0.042, -0.269, -0.01] },
   ],
   // worst point 0 cm off, palm 0.1°, fingers 0.1°
   "path|chest|up:contra+in|1h|tap": [
@@ -5137,6 +5357,10 @@ export const FITTED = {
   // worst point 0.06 cm off, palm 3.7°, fingers 3.5°
   "path|chest|up:contra|1h|linear:up+contra": [
     { UpperArm: [-0.26, 0.281, -0.012], LowerArm: [0, 0.113, 0], Hand: [-0.296, 0.232, -0.531] },
+  ],
+  // worst point 0.03 cm off, palm 6.8°, fingers 6.9°
+  "path|chest|up:contra|1h|linear:up+ipsi": [
+    { UpperArm: [-0.309, -0.293, -0.124], LowerArm: [0, 0.038, 0], Hand: [-0.544, -0.062, -0.355] },
   ],
   // worst point 0 cm off, palm 1°, fingers 0.7°
   "path|chest|up:contra|1h|tap": [
@@ -5269,6 +5493,10 @@ export const FITTED = {
   // worst point 0.08 cm off, palm 9.2°, fingers 8.7°
   "path|chest|up:ipsi+out|1h|linear:up": [
     { UpperArm: [-0.314, -0.099, -0.029], LowerArm: [0, 0.169, 0], Hand: [-0.234, -0.129, -0.278] },
+  ],
+  // worst point 0.26 cm off, palm 11.3°, fingers 22.6°
+  "path|chest|up:ipsi+out|1h|linear:up+contra": [
+    { UpperArm: [-0.472, -0.037, -0.062], LowerArm: [0, 0.081, 0], Hand: [-0.218, -0.471, -0.356] },
   ],
   // worst point 0.02 cm off, palm 1°, fingers 2.1°
   "path|chest|up:ipsi+out|1h|tap": [
@@ -5586,6 +5814,10 @@ export const FITTED = {
   "path|chin|contra+down:up+contra|2h|linear:down+ipsi": [
     { UpperArm: [0.162, -0.223, -0.088], LowerArm: [0, -0.197, 0], Hand: [-0.275, 0.352, 0.299] },
   ],
+  // worst point 0.01 cm off, palm 0.6°, fingers 0.8°
+  "path|chin|contra+down:up+contra|2h|linear:ipsi": [
+    { UpperArm: [-0.345, -0.273, -0.187], LowerArm: [0, -0.239, 0], Hand: [-0.276, -0.043, 0.324] },
+  ],
   // worst point 0 cm off, palm 0.6°, fingers 0.5°
   "path|chin|contra+down:up+contra|2h|linear:out": [
     { UpperArm: [-0.048, 0.2, 0.082], LowerArm: [0, -0.336, 0], Hand: [0.187, 0.165, 0.048] },
@@ -5625,6 +5857,10 @@ export const FITTED = {
   // worst point 0.02 cm off, palm 2.4°, fingers 2°
   "path|chin|contra+in:out+contra|1h|linear:out+contra": [
     { UpperArm: [0.094, 0.63, 0.076], LowerArm: [0, -0.293, 0], Hand: [0.498, 0.238, -0.054] },
+  ],
+  // worst point 0.01 cm off, palm 2°, fingers 0.6°
+  "path|chin|contra+in:out+contra|1h|linear:out+ipsi": [
+    { UpperArm: [-0.06, -0.152, -0.06], LowerArm: [0, -0.306, 0], Hand: [0.246, 0.036, 0.506] },
   ],
   // worst point 0.06 cm off, palm 4.8°, fingers 4°
   "path|chin|contra+in:out+contra|1h|linear:up": [
@@ -5674,6 +5910,10 @@ export const FITTED = {
   "path|chin|contra:out|1h|linear:down+contra": [
     { UpperArm: [0.336, 0.197, -0.252], LowerArm: [0, -0.321, 0], Hand: [0.125, 0.253, -0.214] },
   ],
+  // worst point 1.25 cm off, palm 22.8°, fingers 39.2°
+  "path|chin|contra:out|1h|linear:down+ipsi": [
+    { UpperArm: [1.325, 0.159, -1.644], LowerArm: [0, 0.016, 0], Hand: [-0.613, 0.631, -1.527] },
+  ],
   // worst point 0.36 cm off, palm 22.9°, fingers 27°
   "path|chin|contra:out|1h|linear:ipsi": [
     { UpperArm: [0.216, 0.143, -0.391], LowerArm: [0, 0.161, 0], Hand: [-0.699, -0.103, -1.205] },
@@ -5685,6 +5925,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.7°, fingers 0.3°
   "path|chin|contra:out|1h|linear:out+contra": [
     { UpperArm: [-0.225, -0.048, 0.171], LowerArm: [0, -0.318, 0], Hand: [-0.063, 0.217, 0.011] },
+  ],
+  // worst point 0.2 cm off, palm 10.8°, fingers 19.6°
+  "path|chin|contra:out|1h|linear:out+ipsi": [
+    { UpperArm: [0.098, -0.763, 0.16], LowerArm: [0, -0.231, 0], Hand: [0.053, 0.975, 0.406] },
   ],
   // worst point 0.06 cm off, palm 4.5°, fingers 5.3°
   "path|chin|contra:out|1h|linear:up": [
@@ -5834,6 +6078,10 @@ export const FITTED = {
   "path|chin|down+contra:contra+up|1h|linear:contra": [
     { UpperArm: [0.019, 0.445, 0.261], LowerArm: [0, -0.166, 0], Hand: [0.485, -0.024, -0.066] },
   ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.7°
+  "path|chin|down+contra:contra+up|1h|linear:out": [
+    { UpperArm: [-0.098, 0.111, 0.023], LowerArm: [0, -0.345, 0], Hand: [0.086, 0.186, 0.028] },
+  ],
   // worst point 0 cm off, palm 0.2°, fingers 0.3°
   "path|chin|down+contra:contra+up|1h|tap": [
     { UpperArm: [-0.028, 0.046, 0.008], LowerArm: [0, -0.121, 0], Hand: [0.039, 0.068, 0.01] },
@@ -5850,6 +6098,10 @@ export const FITTED = {
   "path|chin|down+ipsi:contra+down|1h|linear:out": [
     { UpperArm: [0.027, -0.003, 0.068], LowerArm: [0, -0.331, 0], Hand: [0.153, 0.219, 0.153] },
   ],
+  // worst point 0.15 cm off, palm 14.2°, fingers 18.6°
+  "path|chin|down+ipsi:contra+down|1h|linear:up+ipsi": [
+    { UpperArm: [-0.054, -0.113, -0.089], LowerArm: [0, -0.146, 0], Hand: [-0.3, -0.061, -0.177] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.4°
   "path|chin|down+ipsi:contra+down|1h|tap": [
     { UpperArm: [0.018, 0.022, -0.005], LowerArm: [0, -0.11, 0], Hand: [0.041, 0.11, 0.042] },
@@ -5865,6 +6117,14 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.5°, fingers 0.9°
   "path|chin|down:contra+down4|1h|linear:down": [
     { UpperArm: [0.558, -0.1, 0.087], LowerArm: [0, -0.003, 0], Hand: [0.034, 0.495, 0.108] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.7°
+  "path|chin|down:contra+in|1h|linear:contra": [
+    { UpperArm: [-0.007, 0.203, 0.235], LowerArm: [0, -0.152, 0], Hand: [0.285, 0.078, -0.055] },
+  ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.4°
+  "path|chin|down:contra+in|1h|linear:out+contra": [
+    { UpperArm: [-0.017, 0.119, 0.2], LowerArm: [0, -0.292, 0], Hand: [0.209, 0.152, 0.095] },
   ],
   // worst point 0.2 cm off, palm 19.6°, fingers 19.5°
   "path|chin|down:contra+in|1h|linear:up": [
@@ -5890,10 +6150,6 @@ export const FITTED = {
   "path|chin|down:contra|1h|linear:down+contra": [
     { UpperArm: [0.434, 0.235, 0.106], LowerArm: [0, 0.083, 0], Hand: [0.285, 0.235, -0.131] },
   ],
-  // worst point 0.01 cm off, palm 0.7°, fingers 0.5°
-  "path|chin|down:contra|1h|linear:down+ipsi": [
-    { UpperArm: [0.162, -0.352, -0.125], LowerArm: [0, -0.03, 0], Hand: [-0.195, 0.275, 0.249] },
-  ],
   // worst point 0 cm off, palm 0.3°, fingers 0.3°
   "path|chin|down:contra|1h|linear:ipsi": [
     { UpperArm: [-0.184, -0.311, -0.1], LowerArm: [0, -0.195, 0], Hand: [-0.097, 0.058, 0.344] },
@@ -5917,6 +6173,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.4°, fingers 0.3°
   "path|chin|down:contra|1h|tap": [
     { UpperArm: [0.064, 0.04, 0.006], LowerArm: [0, -0.095, 0], Hand: [0.056, 0.133, 0.011] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.4°
+  "path|chin|down:contra|2h|linear:contra": [
+    { UpperArm: [0.232, 0.36, 0.215], LowerArm: [0, 0.024, 0], Hand: [0.3, 0.063, -0.203] },
   ],
   // worst point 0.01 cm off, palm 0.9°, fingers 0.6°
   "path|chin|down:contra|2h|linear:down": [
@@ -5950,6 +6210,10 @@ export const FITTED = {
   "path|chin|down:in+ipsi|1h|linear:down+contra": [
     { UpperArm: [0.037, 0.087, 0.027], LowerArm: [0, -0.243, 0], Hand: [0.049, 0.082, 0.295] },
   ],
+  // worst point 1.14 cm off, palm 46.5°, fingers 32.2°
+  "path|chin|down:in+ipsi|1h|linear:up": [
+    { UpperArm: [-0.052, -0.087, 0.085], LowerArm: [0, -0.04, 0], Hand: [-0.316, -0.721, -0.652] },
+  ],
   // worst point 0.04 cm off, palm 3.5°, fingers 4°
   "path|chin|down:in|1h|linear:contra": [
     { UpperArm: [0.035, -0.084, 0.351], LowerArm: [0, -0.258, 0], Hand: [0.332, -0.014, 0.133] },
@@ -5970,6 +6234,10 @@ export const FITTED = {
   "path|chin|down:in|1h|linear:up": [
     { UpperArm: [0.04, -0.244, 0.223], LowerArm: [0, -0.043, 0], Hand: [0.196, -0.373, -0.279] },
   ],
+  // worst point 0.01 cm off, palm 0.7°, fingers 0.7°
+  "path|chin|down:in|1h|tap": [
+    { UpperArm: [0.003, -0.095, 0.07], LowerArm: [0, -0.13, 0], Hand: [0.03, -0.065, 0.128] },
+  ],
   // worst point 0 cm off, palm 0.2°, fingers 0.2°
   "path|chin|down:in|2h|linear:down": [
     { UpperArm: [0.279, -0.003, -0.042], LowerArm: [0, 0.025, 0], Hand: [-0.016, 0.053, 0.252] },
@@ -5985,6 +6253,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.4°, fingers 0.1°
   "path|chin|down:ipsi+out|1h|linear:down": [
     { UpperArm: [0.245, 0.276, -0.169], LowerArm: [0, 0.041, 0], Hand: [0.059, 0.235, 0.092] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.4°
+  "path|chin|down:ipsi+out|1h|linear:down+contra": [
+    { UpperArm: [-0.018, 0.132, 0.082], LowerArm: [0, -0.246, 0], Hand: [0.074, 0.298, 0.088] },
   ],
   // worst point 0 cm off, palm 0.1°, fingers 0.3°
   "path|chin|down:ipsi+out|1h|linear:down+ipsi": [
@@ -6009,6 +6281,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.5°, fingers 0.4°
   "path|chin|down:ipsi+out|2h|linear:down": [
     { UpperArm: [0.298, 0.328, -0.268], LowerArm: [0, 0.059, 0], Hand: [0.085, 0.289, 0.07] },
+  ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.2°
+  "path|chin|down:ipsi+out|2h|linear:down+contra": [
+    { UpperArm: [-0.026, 0.218, 0.035], LowerArm: [0, -0.209, 0], Hand: [0.101, 0.339, 0.059] },
   ],
   // worst point 0 cm off, palm 0.5°, fingers 0.3°
   "path|chin|down:ipsi+out|2h|linear:ipsi": [
@@ -6045,6 +6321,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.3°, fingers 0.1°
   "path|chin|down:ipsi|1h|linear:out": [
     { UpperArm: [0.049, -0.152, -0.151], LowerArm: [0, -0.188, 0], Hand: [-0.13, -0.178, 0.085] },
+  ],
+  // worst point 0.3 cm off, palm 10°, fingers 9.7°
+  "path|chin|down:ipsi|1h|linear:out+contra": [
+    { UpperArm: [0.029, -0.12, 0.022], LowerArm: [0, -0.353, 0], Hand: [0.013, -0.373, 0.114] },
   ],
   // worst point 0 cm off, palm 0.2°, fingers 0.7°
   "path|chin|down:ipsi|1h|linear:out+ipsi": [
@@ -6106,6 +6386,10 @@ export const FITTED = {
   "path|chin|down:out+contra|2h|linear:down+contra": [
     { UpperArm: [0.858, 0.118, 0.396], LowerArm: [0, 0.157, 0], Hand: [0.088, 0.376, -0.183] },
   ],
+  // worst point 0.01 cm off, palm 0.8°, fingers 0.2°
+  "path|chin|down:out+contra|2h|linear:down+ipsi": [
+    { UpperArm: [-0.132, -0.397, -0.324], LowerArm: [0, -0.119, 0], Hand: [-0.216, 0.333, 0.256] },
+  ],
   // worst point 0.01 cm off, palm 1°, fingers 0.7°
   "path|chin|down:out+contra|2h|linear:out+contra": [
     { UpperArm: [0.485, 0.4, 0.266], LowerArm: [0, -0.079, 0], Hand: [0.325, 0.242, -0.278] },
@@ -6117,6 +6401,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.5°, fingers 0.3°
   "path|chin|down:out+contra|2h|tap": [
     { UpperArm: [0.194, 0.055, 0.089], LowerArm: [0, -0.073, 0], Hand: [0.067, 0.171, -0.048] },
+  ],
+  // worst point 0.08 cm off, palm 2°, fingers 5.3°
+  "path|chin|down:out|1h|linear:contra": [
+    { UpperArm: [0.309, 0.747, 0.277], LowerArm: [0, -0.104, 0], Hand: [0.529, 0, -0.28] },
   ],
   // worst point 0.08 cm off, palm 3.9°, fingers 14.7°
   "path|chin|down:out|1h|linear:down": [
@@ -6182,6 +6470,10 @@ export const FITTED = {
   "path|chin|down:out|2h|linear:out+contra": [
     { UpperArm: [0.77, 0.534, 0.436], LowerArm: [0, -0.094, 0], Hand: [0.372, 0.29, -0.412] },
   ],
+  // worst point 0.01 cm off, palm 1°, fingers 0.1°
+  "path|chin|down:out|2h|linear:out+ipsi": [
+    { UpperArm: [0.229, -0.062, 0.066], LowerArm: [0, -0.297, 0], Hand: [0.02, 0.445, -0.01] },
+  ],
   // worst point 0.19 cm off, palm 19.5°, fingers 16.4°
   "path|chin|down:out|2h|linear:up": [
     { UpperArm: [0.298, 0.299, 0.229], LowerArm: [0, -0.268, 0], Hand: [-0.073, -0.004, -0.55] },
@@ -6189,6 +6481,10 @@ export const FITTED = {
   // worst point 0.74 cm off, palm 21.1°, fingers 26.8°
   "path|chin|in+contra:contra+out|1h|linear:down+contra": [
     { UpperArm: [0.443, 0.724, 0.081], LowerArm: [0, -0.253, 0], Hand: [0.891, 0.785, 0.418] },
+  ],
+  // worst point 0.01 cm off, palm 1.9°, fingers 0.6°
+  "path|chin|in+contra:contra+out|1h|linear:out+ipsi": [
+    { UpperArm: [-0.059, -0.152, -0.06], LowerArm: [0, -0.306, 0], Hand: [0.246, 0.037, 0.506] },
   ],
   // worst point 0.06 cm off, palm 5.7°, fingers 6.6°
   "path|chin|in+contra:contra+out|1h|tap": [
@@ -6398,6 +6694,10 @@ export const FITTED = {
   "path|chin|in:down|2h|linear:ipsi": [
     { UpperArm: [-0.033, -0.092, -0.319], LowerArm: [0, 0.234, 0], Hand: [-0.143, 0.221, -0.22] },
   ],
+  // worst point 0.19 cm off, palm 6.4°, fingers 29.1°
+  "path|chin|in:down|2h|linear:up": [
+    { UpperArm: [-0.05, 0, -0.121], LowerArm: [0, -0.068, 0], Hand: [0.818, -0.036, -0.918] },
+  ],
   // worst point 0.01 cm off, palm 1.4°, fingers 1.7°
   "path|chin|in:ipsi+up|1h|linear:contra": [
     { UpperArm: [-0.406, 0.081, 0.178], LowerArm: [0, -0.395, 0], Hand: [-0.041, 0.282, -0.016] },
@@ -6417,6 +6717,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 3.2°, fingers 1.5°
   "path|chin|in:ipsi+up|1h|linear:out": [
     { UpperArm: [-0.255, 0.136, -0.374], LowerArm: [0, -0.222, 0], Hand: [-0.175, 0.394, -0.279] },
+  ],
+  // worst point 0.01 cm off, palm 2.5°, fingers 0.7°
+  "path|chin|in:ipsi+up|1h|linear:out+ipsi": [
+    { UpperArm: [0.026, -0.076, -0.442], LowerArm: [0, 0.067, 0], Hand: [-0.297, 0.148, -0.115] },
   ],
   // worst point 0.01 cm off, palm 1°, fingers 0.9°
   "path|chin|in:ipsi+up|1h|linear:up": [
@@ -6554,6 +6858,10 @@ export const FITTED = {
   "path|chin|in:up+contra|2h|linear:down+ipsi": [
     { UpperArm: [0.176, -0.239, -0.049], LowerArm: [0, -0.205, 0], Hand: [0.123, -0.004, 0.532] },
   ],
+  // worst point 0.01 cm off, palm 0.6°, fingers 1.3°
+  "path|chin|in:up+contra|2h|linear:ipsi": [
+    { UpperArm: [-0.271, -0.339, -0.155], LowerArm: [0, -0.194, 0], Hand: [-0.171, -0.253, 0.19] },
+  ],
   // worst point 0 cm off, palm 0.8°, fingers 0.4°
   "path|chin|in:up+contra|2h|linear:out": [
     { UpperArm: [-0.147, 0.182, 0.02], LowerArm: [0, -0.341, 0], Hand: [0.192, 0.039, 0.126] },
@@ -6569,6 +6877,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 2.1°, fingers 1.8°
   "path|chin|in:up+contra|2h|linear:up": [
     { UpperArm: [-0.529, 0.165, 0.004], LowerArm: [0, -0.134, 0], Hand: [-0.23, -0.038, -0.46] },
+  ],
+  // worst point 0.02 cm off, palm 1.9°, fingers 1.8°
+  "path|chin|in:up+contra|2h|linear:up+ipsi": [
+    { UpperArm: [-0.553, -0.178, -0.091], LowerArm: [0, -0.169, 0], Hand: [-0.379, -0.256, -0.294] },
   ],
   // worst point 0 cm off, palm 0.2°, fingers 0.1°
   "path|chin|in:up+contra|2h|tap": [
@@ -6683,6 +6995,10 @@ export const FITTED = {
   "path|chin|ipsi:down|1h|linear:down": [
     { UpperArm: [0.28, 0.069, -0.126], LowerArm: [0, 0.041, 0], Hand: [0.066, 0.252, 0.082] },
   ],
+  // worst point 0.01 cm off, palm 0.2°, fingers 1°
+  "path|chin|ipsi:down|1h|linear:ipsi": [
+    { UpperArm: [-0.02, -0.166, -0.208], LowerArm: [0, -0.02, 0], Hand: [-0.056, -0.02, 0.222] },
+  ],
   // worst point 0.28 cm off, palm 7.1°, fingers 16.7°
   "path|chin|ipsi:down|1h|linear:out": [
     { UpperArm: [0.019, -0.195, 0.161], LowerArm: [0, -0.337, 0], Hand: [0.33, -0.102, 0.286] },
@@ -6746,6 +7062,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.2°, fingers 1.1°
   "path|chin|out+contra:ipsi+out|1h|linear:out+ipsi": [
     { UpperArm: [0.247, -0.441, -0.268], LowerArm: [0, 0.09, 0], Hand: [-0.254, 0.283, 0.069] },
+  ],
+  // worst point 0.01 cm off, palm 1.6°, fingers 0.8°
+  "path|chin|out+contra:ipsi+out|1h|linear:up": [
+    { UpperArm: [-0.578, -0.228, 0.211], LowerArm: [0, -0.049, 0], Hand: [-0.152, -0.2, 0.243] },
   ],
   // worst point 0.02 cm off, palm 2.3°, fingers 2°
   "path|chin|out+contra:ipsi+out|1h|linear:up+ipsi": [
@@ -7075,6 +7395,10 @@ export const FITTED = {
   "path|chin|up+contra:ipsi+up|2h|linear:up+ipsi": [
     { UpperArm: [-0.282, -0.293, -0.085], LowerArm: [0, 0.096, 0], Hand: [-0.443, -0.178, 0.125] },
   ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.2°
+  "path|chin|up:contra+in|2h|tap": [
+    { UpperArm: [0.002, 0.022, -0.014], LowerArm: [0, -0.114, 0], Hand: [0.012, 0.118, 0.004] },
+  ],
   // worst point 0.01 cm off, palm 1.4°, fingers 3.1°
   "path|chin|up:contra|1h|linear:contra": [
     { UpperArm: [0.036, 0.522, 0.323], LowerArm: [0, -0.188, 0], Hand: [0.536, -0.005, -0.036] },
@@ -7127,9 +7451,17 @@ export const FITTED = {
   "path|chin|up:in+ipsi|2h|tap": [
     { UpperArm: [-0.075, -0.056, -0.084], LowerArm: [0, -0.122, 0], Hand: [-0.032, 0.054, -0.044] },
   ],
+  // worst point 0.02 cm off, palm 1.7°, fingers 5°
+  "path|chin|up:in|1h|linear:ipsi": [
+    { UpperArm: [0.092, -0.516, 0.123], LowerArm: [0, 0.076, 0], Hand: [-0.305, -0.484, -0.327] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.4°
   "path|chin|up:ipsi+out|1h|linear:down": [
     { UpperArm: [0.32, 0.178, -0.314], LowerArm: [0, -0.036, 0], Hand: [0.089, 0.166, -0.269] },
+  ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.7°
+  "path|chin|up:ipsi+out|1h|linear:down+contra": [
+    { UpperArm: [-0.028, 0.101, 0.027], LowerArm: [0, -0.291, 0], Hand: [0.126, 0.159, -0.292] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.7°
   "path|chin|up:ipsi+out|1h|linear:out+ipsi": [
@@ -7142,6 +7474,14 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.2°, fingers 0.1°
   "path|chin|up:ipsi+out|1h|tap": [
     { UpperArm: [0.045, -0.056, -0.093], LowerArm: [0, -0.046, 0], Hand: [-0.073, 0.07, -0.015] },
+  ],
+  // worst point 0.01 cm off, palm 0.6°, fingers 0.8°
+  "path|chin|up:ipsi+out|2h|linear:out+ipsi": [
+    { UpperArm: [0.196, -0.263, -0.347], LowerArm: [0, 0.09, 0], Hand: [-0.345, 0.1, 0.049] },
+  ],
+  // worst point 0 cm off, palm 0.2°, fingers 0.1°
+  "path|chin|up:ipsi+out|2h|tap": [
+    { UpperArm: [0.045, -0.074, -0.093], LowerArm: [0, -0.051, 0], Hand: [-0.087, 0.075, -0.017] },
   ],
   // worst point 0.06 cm off, palm 3.2°, fingers 9.6°
   "path|chin|up:ipsi|1h|linear:contra": [
@@ -7190,6 +7530,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.8°, fingers 0.6°
   "path|chin|up:out+contra|1h|linear:ipsi": [
     { UpperArm: [-0.363, 0.277, -0.445], LowerArm: [0, -0.241, 0], Hand: [-0.168, 0.213, -0.229] },
+  ],
+  // worst point 0.01 cm off, palm 1.7°, fingers 1.5°
+  "path|chin|up:out+contra|1h|linear:out": [
+    { UpperArm: [0.368, -0.194, 0.08], LowerArm: [0, -0.259, 0], Hand: [0.137, 0.495, 0.137] },
   ],
   // worst point 0.03 cm off, palm 3.3°, fingers 3.3°
   "path|chin|up:out+contra|1h|linear:out+contra": [
@@ -7287,6 +7631,10 @@ export const FITTED = {
   "path|chin|up:out|2h|linear:up": [
     { UpperArm: [-0.822, -0.42, 0.883], LowerArm: [0, -0.209, 0], Hand: [0.085, -0.421, -0.397] },
   ],
+  // worst point 0.04 cm off, palm 3.4°, fingers 3.7°
+  "path|chin|up:out|2h|linear:up+contra": [
+    { UpperArm: [-0.764, -0.127, 0.793], LowerArm: [0, -0.294, 0], Hand: [0.034, -0.225, -0.179] },
+  ],
   // worst point 0 cm off, palm 0.9°, fingers 0.7°
   "path|eye|contra+down:up+contra|1h|linear:contra": [
     { UpperArm: [0.105, 0.435, 0.137], LowerArm: [0, -0.068, 0], Hand: [0.306, 0.028, -0.22] },
@@ -7350,6 +7698,10 @@ export const FITTED = {
   // worst point 0.02 cm off, palm 3.2°, fingers 3.1°
   "path|eye|contra:out|1h|linear:down+contra": [
     { UpperArm: [0.312, 0.428, -0.23], LowerArm: [0, -0.13, 0], Hand: [-0.231, 0.449, -0.563] },
+  ],
+  // worst point 2.17 cm off, palm 22°, fingers 27.9°
+  "path|eye|contra:out|1h|linear:up+ipsi": [
+    { UpperArm: [0.204, -0.418, 0.007], LowerArm: [0, -0.104, 0], Hand: [-0.173, 0.753, 0.187] },
   ],
   // worst point 0.03 cm off, palm 0.5°, fingers 0.5°
   "path|eye|contra:out|1h|tap": [
@@ -7431,6 +7783,14 @@ export const FITTED = {
   "path|eye|contra:up|2h|linear:out": [
     { UpperArm: [-0.006, -0.069, -0.052], LowerArm: [0, -0.3, 0], Hand: [-0.053, 0.293, -0.021] },
   ],
+  // worst point 0 cm off, palm 0.5°, fingers 1°
+  "path|eye|contra:up|2h|linear:out+contra": [
+    { UpperArm: [-0.055, 0.189, 0.056], LowerArm: [0, -0.321, 0], Hand: [0.152, 0.192, -0.148] },
+  ],
+  // worst point 0.01 cm off, palm 1°, fingers 0.9°
+  "path|eye|contra:up|2h|linear:out+ipsi": [
+    { UpperArm: [0.002, -0.339, -0.133], LowerArm: [0, -0.155, 0], Hand: [-0.285, 0.239, 0.118] },
+  ],
   // worst point 0.02 cm off, palm 1.5°, fingers 1.5°
   "path|eye|contra:up|2h|linear:up": [
     { UpperArm: [-0.389, -0.123, 0.238], LowerArm: [0, -0.244, 0], Hand: [0.04, -0.115, 0.186] },
@@ -7438,6 +7798,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|eye|contra:up|2h|linear:up+contra": [
     { UpperArm: [-0.368, 0.179, 0.196], LowerArm: [0, -0.293, 0], Hand: [0.127, -0.09, -0.068] },
+  ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.8°
+  "path|eye|contra:up|2h|linear:up+ipsi": [
+    { UpperArm: [-0.325, -0.336, -0.026], LowerArm: [0, -0.122, 0], Hand: [-0.278, -0.119, 0.18] },
   ],
   // worst point 0 cm off, palm 0.2°, fingers 0.5°
   "path|eye|contra:up|2h|tap": [
@@ -7479,6 +7843,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.9°, fingers 0.8°
   "path|eye|down:contra|2h|linear:out": [
     { UpperArm: [0.061, 0.093, 0.007], LowerArm: [0, -0.298, 0], Hand: [0.107, 0.294, 0.101] },
+  ],
+  // worst point 0 cm off, palm 0.9°, fingers 0.4°
+  "path|eye|down:out+contra|1h|linear:out+ipsi": [
+    { UpperArm: [0.002, -0.151, -0.034], LowerArm: [0, -0.273, 0], Hand: [0.037, 0.273, 0.238] },
   ],
   // worst point 0 cm off, palm 0.7°, fingers 1.6°
   "path|eye|down:out+out4|2h|linear:out": [
@@ -7527,6 +7895,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 2.4°, fingers 0.8°
   "path|eye|in:contra|2h|linear:contra": [
     { UpperArm: [0.122, 0.257, 0.289], LowerArm: [0, -0.028, 0], Hand: [0.369, 0.039, -0.01] },
+  ],
+  // worst point 0.01 cm off, palm 0.2°, fingers 2.7°
+  "path|eye|in:contra|2h|linear:ipsi": [
+    { UpperArm: [-0.129, -0.28, -0.057], LowerArm: [0, -0.176, 0], Hand: [-0.089, -0.271, 0.066] },
   ],
   // worst point 0.49 cm off, palm 4.8°, fingers 36.7°
   "path|eye|in:contra|2h|linear:up": [
@@ -7596,6 +7968,10 @@ export const FITTED = {
   "path|eye|in:up+contra|2h|linear:down+ipsi": [
     { UpperArm: [0.189, -0.347, -0.229], LowerArm: [0, -0.033, 0], Hand: [-0.211, 0.04, 0.295] },
   ],
+  // worst point 0.03 cm off, palm 5.7°, fingers 3.7°
+  "path|eye|in:up+contra|2h|linear:ipsi": [
+    { UpperArm: [-0.206, -0.344, -0.312], LowerArm: [0, -0.157, 0], Hand: [-0.383, 0.056, -0.047] },
+  ],
   // worst point 0.01 cm off, palm 2.2°, fingers 1.6°
   "path|eye|in:up+contra|2h|linear:out": [
     { UpperArm: [-0.146, 0.046, -0.385], LowerArm: [0, -0.313, 0], Hand: [0.084, 0.347, 0.242] },
@@ -7636,6 +8012,10 @@ export const FITTED = {
   "path|eye|in:up|1h|linear:down+ipsi": [
     { UpperArm: [0.195, -0.19, -0.672], LowerArm: [0, 0.057, 0], Hand: [-0.518, 0.405, 0.138] },
   ],
+  // worst point 0.01 cm off, palm 1.6°, fingers 2.2°
+  "path|eye|in:up|1h|linear:ipsi": [
+    { UpperArm: [-0.011, -0.454, -0.058], LowerArm: [0, 0.02, 0], Hand: [-0.404, -0.205, -0.082] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|eye|in:up|1h|linear:out": [
     { UpperArm: [-0.063, -0.166, -0.074], LowerArm: [0, -0.303, 0], Hand: [-0.073, 0.056, 0.198] },
@@ -7644,9 +8024,17 @@ export const FITTED = {
   "path|eye|in:up|1h|linear:out+contra": [
     { UpperArm: [-0.09, 0.073, -0.011], LowerArm: [0, -0.329, 0], Hand: [0.107, 0.211, 0.173] },
   ],
+  // worst point 0 cm off, palm 0.8°, fingers 1°
+  "path|eye|in:up|1h|linear:out+ipsi": [
+    { UpperArm: [-0.029, -0.372, -0.084], LowerArm: [0, -0.146, 0], Hand: [-0.266, -0.125, 0.084] },
+  ],
   // worst point 0.01 cm off, palm 0.5°, fingers 0.7°
   "path|eye|in:up|1h|linear:up": [
     { UpperArm: [-0.414, -0.124, 0.103], LowerArm: [0, -0.23, 0], Hand: [-0.001, -0.065, -0.199] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.7°
+  "path|eye|in:up|1h|linear:up+contra": [
+    { UpperArm: [-0.334, 0.085, 0.148], LowerArm: [0, -0.291, 0], Hand: [0.187, 0.096, -0.065] },
   ],
   // worst point 0 cm off, palm 0.2°, fingers 0.2°
   "path|eye|in:up|1h|tap": [
@@ -7724,6 +8112,10 @@ export const FITTED = {
   "path|eye|out:up|1h|linear:down+contra": [
     { UpperArm: [0.186, 0.117, 0.154], LowerArm: [0, -0.199, 0], Hand: [0.246, -0.264, -0.1] },
   ],
+  // worst point 0.01 cm off, palm 0.9°, fingers 1.3°
+  "path|eye|out:up|1h|linear:ipsi": [
+    { UpperArm: [0.213, -0.27, -0.433], LowerArm: [0, 0.183, 0], Hand: [-0.31, -0.098, 0.032] },
+  ],
   // worst point 0 cm off, palm 1.3°, fingers 0.4°
   "path|eye|out:up|1h|linear:out": [
     { UpperArm: [0.111, -0.076, -0.184], LowerArm: [0, -0.24, 0], Hand: [-0.11, -0.327, -0.035] },
@@ -7763,6 +8155,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|eye|up+contra:ipsi+up|1h|linear:ipsi": [
     { UpperArm: [0.239, -0.272, -0.302], LowerArm: [0, 0.216, 0], Hand: [-0.178, -0.022, 0.178] },
+  ],
+  // worst point 0 cm off, palm 1.2°, fingers 0.2°
+  "path|eye|up+contra:ipsi+up|2h|linear:out": [
+    { UpperArm: [0.169, -0.13, -0.165], LowerArm: [0, -0.199, 0], Hand: [-0.092, -0.312, -0.006] },
   ],
   // worst point 3.39 cm off, palm 12.5°, fingers 17°
   "path|eye|up:contra|1h|linear:up": [
@@ -7872,6 +8268,10 @@ export const FITTED = {
   "path|forehead|contra+down:up+contra|2h|linear:out": [
     { UpperArm: [0.113, 0.08, 0.008], LowerArm: [0, -0.263, 0], Hand: [0.095, 0.322, 0.034] },
   ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.8°
+  "path|forehead|contra+down:up+contra|2h|linear:out+ipsi": [
+    { UpperArm: [-0.011, -0.162, -0.026], LowerArm: [0, -0.257, 0], Hand: [0.014, 0.223, 0.246] },
+  ],
   // worst point 0.08 cm off, palm 4.8°, fingers 5.8°
   "path|forehead|contra+down:up+contra|2h|linear:up": [
     { UpperArm: [-0.213, 0.163, 0.058], LowerArm: [0, -0.315, 0], Hand: [0.04, 0.092, -0.116] },
@@ -7900,6 +8300,10 @@ export const FITTED = {
   "path|forehead|contra+in:out+contra|1h|linear:down+contra": [
     { UpperArm: [0.346, 0.377, -0.096], LowerArm: [0, 0.087, 0], Hand: [0.079, 0.381, -0.055] },
   ],
+  // worst point 0.05 cm off, palm 1.1°, fingers 0.9°
+  "path|forehead|contra+in:out+contra|1h|linear:down+ipsi": [
+    { UpperArm: [0.199, -0.411, -0.337], LowerArm: [0, 0.107, 0], Hand: [-0.318, 0.092, 0.301] },
+  ],
   // worst point 0.01 cm off, palm 1.1°, fingers 2.1°
   "path|forehead|contra+in:out+contra|1h|linear:out": [
     { UpperArm: [0.146, 0.029, -0.274], LowerArm: [0, -0.205, 0], Hand: [-0.054, 0.403, 0.118] },
@@ -7923,6 +8327,10 @@ export const FITTED = {
   // worst point 0.03 cm off, palm 2.2°, fingers 4°
   "path|forehead|contra+in:out+contra|2h|linear:down": [
     { UpperArm: [0.451, -0.337, 0.293], LowerArm: [0, 0.187, 0], Hand: [-0.082, -0.404, 0.055] },
+  ],
+  // worst point 0.02 cm off, palm 1.8°, fingers 5.1°
+  "path|forehead|contra+in:out+contra|2h|linear:down+contra": [
+    { UpperArm: [0.363, 0.101, 0.299], LowerArm: [0, 0.165, 0], Hand: [0.193, -0.16, -0.052] },
   ],
   // worst point 0.02 cm off, palm 2.3°, fingers 5.6°
   "path|forehead|contra+in:out+contra|2h|linear:out+contra": [
@@ -8164,6 +8572,10 @@ export const FITTED = {
   "path|forehead|down:contra+in|1h|tap": [
     { UpperArm: [0.005, -0.006, 0.009], LowerArm: [0, -0.11, 0], Hand: [0.023, 0.069, 0.075] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.1°
+  "path|forehead|down:contra+in|2h|linear:down+contra": [
+    { UpperArm: [0.244, 0.084, 0.102], LowerArm: [0, 0.123, 0], Hand: [0.143, 0.137, -0.019] },
+  ],
   // worst point 0.02 cm off, palm 2.3°, fingers 2.2°
   "path|forehead|down:contra+in|2h|linear:out+contra": [
     { UpperArm: [0.028, 0.041, 0.193], LowerArm: [0, -0.212, 0], Hand: [0.21, 0.154, 0.08] },
@@ -8272,6 +8684,10 @@ export const FITTED = {
   "path|forehead|down:in|2h|linear:out": [
     { UpperArm: [0, -0.033, -0.042], LowerArm: [0, -0.306, 0], Hand: [0, 0.02, 0.157] },
   ],
+  // worst point 0.01 cm off, palm 1.5°, fingers 2°
+  "path|forehead|down:ipsi+out|1h|linear:out+contra": [
+    { UpperArm: [0.116, -0.083, 0.035], LowerArm: [0, -0.318, 0], Hand: [0.077, -0.305, 0.082] },
+  ],
   // worst point 0 cm off, palm 0.3°, fingers 0.4°
   "path|forehead|down:ipsi+out|1h|linear:out+ipsi": [
     { UpperArm: [0.166, -0.075, -0.205], LowerArm: [0, 0.118, 0], Hand: [-0.165, -0.056, -0.141] },
@@ -8368,6 +8784,10 @@ export const FITTED = {
   "path|forehead|down:out+contra|2h|linear:up": [
     { UpperArm: [0.049, 0.136, 0.016], LowerArm: [0, -0.213, 0], Hand: [-0.398, 0.073, -0.627] },
   ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.1°
+  "path|forehead|down:out+contra|2h|tap": [
+    { UpperArm: [0.076, 0.01, 0.018], LowerArm: [0, -0.068, 0], Hand: [0.02, 0.127, -0.013] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.7°
   "path|forehead|down:out|1h|linear:contra": [
     { UpperArm: [0.097, 0.356, 0.215], LowerArm: [0, -0.077, 0], Hand: [0.231, 0.02, -0.213] },
@@ -8463,6 +8883,14 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 4.1°, fingers 1.4°
   "path|forehead|in:contra+down|1h|linear:out+contra": [
     { UpperArm: [0.151, -0.192, 0.525], LowerArm: [0, -0.159, 0], Hand: [0.135, -0.385, -0.339] },
+  ],
+  // worst point 0.01 cm off, palm 1.9°, fingers 0.5°
+  "path|forehead|in:contra+down|1h|tap": [
+    { UpperArm: [0.027, -0.112, 0.152], LowerArm: [0, -0.082, 0], Hand: [0.081, -0.175, -0.049] },
+  ],
+  // worst point 0.22 cm off, palm 4.3°, fingers 29.2°
+  "path|forehead|in:contra+down|2h|linear:up": [
+    { UpperArm: [0.057, 0.116, 0.08], LowerArm: [0, -0.049, 0], Hand: [0.066, 0.581, -0.029] },
   ],
   // worst point 0.01 cm off, palm 1.8°, fingers 0.8°
   "path|forehead|in:contra+up|1h|linear:out": [
@@ -8587,6 +9015,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.8°, fingers 0.7°
   "path|forehead|in:ipsi+up|1h|linear:down": [
     { UpperArm: [0.251, 0.196, -0.326], LowerArm: [0, 0.081, 0], Hand: [-0.222, 0.233, 0.141] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 1.2°
+  "path|forehead|in:ipsi+up|1h|linear:down+contra": [
+    { UpperArm: [0.049, 0.188, -0.12], LowerArm: [0, -0.168, 0], Hand: [-0.119, 0.308, 0.187] },
   ],
   // worst point 0 cm off, palm 0.8°, fingers 0.5°
   "path|forehead|in:ipsi+up|1h|linear:down+ipsi": [
@@ -8767,6 +9199,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.2°, fingers 0.3°
   "path|forehead|in:up|1h|linear:up": [
     { UpperArm: [-0.304, -0.211, 0.106], LowerArm: [0, -0.267, 0], Hand: [0.031, -0.063, -0.091] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.8°
+  "path|forehead|in:up|1h|linear:up+contra": [
+    { UpperArm: [-0.27, -0.022, 0.106], LowerArm: [0, -0.333, 0], Hand: [0.129, 0.139, -0.009] },
   ],
   // worst point 0.01 cm off, palm 0.7°, fingers 1.1°
   "path|forehead|in:up|1h|linear:up+ipsi": [
@@ -9228,6 +9664,10 @@ export const FITTED = {
   "path|forehead|up+contra:ipsi+up|2h|linear:out": [
     { UpperArm: [0.133, -0.092, -0.127], LowerArm: [0, -0.221, 0], Hand: [-0.074, 0.319, 0.01] },
   ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.9°
+  "path|forehead|up+contra:ipsi+up|2h|linear:out+contra": [
+    { UpperArm: [-0.04, 0.061, 0.062], LowerArm: [0, -0.324, 0], Hand: [0.046, 0.262, -0.109] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.3°
   "path|forehead|up+contra:ipsi+up|2h|tap": [
     { UpperArm: [0.068, -0.035, -0.059], LowerArm: [0, -0.069, 0], Hand: [-0.03, 0.117, 0.002] },
@@ -9255,6 +9695,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.4°, fingers 0.4°
   "path|forehead|up:contra|1h|tap": [
     { UpperArm: [0.077, 0.012, 0.001], LowerArm: [0, -0.066, 0], Hand: [0.03, -0.127, 0.008] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.5°
+  "path|forehead|up:contra|2h|linear:contra": [
+    { UpperArm: [0.141, 0.281, 0.169], LowerArm: [0, 0.013, 0], Hand: [0.219, -0.051, 0.179] },
   ],
   // worst point 0.03 cm off, palm 3.4°, fingers 3.5°
   "path|forehead|up:contra|2h|linear:ipsi": [
@@ -9383,6 +9827,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.7°, fingers 1.3°
   "path|forehead|up:out|2h|linear:ipsi": [
     { UpperArm: [0.158, -0.289, -0.133], LowerArm: [0, 0.173, 0], Hand: [-0.212, -0.23, 0.142] },
+  ],
+  // worst point 0 cm off, palm 1°, fingers 0.5°
+  "path|forehead|up:out|2h|linear:out": [
+    { UpperArm: [0.265, -0.072, -0.224], LowerArm: [0, -0.102, 0], Hand: [-0.14, 0.235, 0.164] },
   ],
   // worst point 0.14 cm off, palm 8.7°, fingers 10.6°
   "path|forehead|up:out|2h|linear:up": [
@@ -9801,9 +10249,17 @@ export const FITTED = {
   "path|head|down+ipsi:contra+down|1h|linear:up+contra": [
     { UpperArm: [0.095, 0.021, 0.325], LowerArm: [0, -0.049, 0], Hand: [-0.082, 0.052, -0.423] },
   ],
+  // worst point 0.21 cm off, palm 19.7°, fingers 20.9°
+  "path|head|down+ipsi:contra+down|1h|linear:up+ipsi": [
+    { UpperArm: [-0.032, -0.105, -0.009], LowerArm: [0, -0.145, 0], Hand: [-0.416, -0.261, -0.364] },
+  ],
   // worst point 0.01 cm off, palm 0.8°, fingers 2.2°
   "path|head|down+ipsi:contra+down|1h|tap": [
     { UpperArm: [-0.021, -0.101, -0.008], LowerArm: [0, -0.018, 0], Hand: [0.031, -0.061, 0.078] },
+  ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.2°
+  "path|head|down+ipsi:contra+down|2h|linear:down": [
+    { UpperArm: [0.314, -0.087, -0.03], LowerArm: [0, 0.195, 0], Hand: [0.034, 0.109, 0.11] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.1°
   "path|head|down+ipsi:contra+down|2h|linear:down+contra": [
@@ -9844,6 +10300,10 @@ export const FITTED = {
   // worst point 0.03 cm off, palm 3.2°, fingers 3.2°
   "path|head|down:contra+in|1h|linear:out+ipsi": [
     { UpperArm: [-0.056, -0.155, -0.015], LowerArm: [0, -0.28, 0], Hand: [0.045, 0.011, 0.268] },
+  ],
+  // worst point 0.01 cm off, palm 0.6°, fingers 0.7°
+  "path|head|down:contra+in|1h|tap": [
+    { UpperArm: [-0.035, -0.102, -0.009], LowerArm: [0, -0.027, 0], Hand: [-0.006, -0.071, 0.073] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.1°
   "path|head|down:contra+in|2h|linear:down+contra": [
@@ -9965,6 +10425,10 @@ export const FITTED = {
   "path|head|down:in|1h|tap": [
     { UpperArm: [-0.009, -0.052, -0.059], LowerArm: [0, 0.022, 0], Hand: [-0.059, -0.056, -0.01] },
   ],
+  // worst point 0 cm off, palm 0.1°, fingers 0.1°
+  "path|head|down:in|2h|linear:down": [
+    { UpperArm: [0.295, 0.019, -0.037], LowerArm: [0, 0.169, 0], Hand: [-0.023, 0.024, 0.131] },
+  ],
   // worst point 0.06 cm off, palm 7.1°, fingers 6.7°
   "path|head|down:in|2h|linear:out": [
     { UpperArm: [-0.017, 0.002, -0.063], LowerArm: [0, -0.324, 0], Hand: [-0.023, 0.037, 0.193] },
@@ -10008,6 +10472,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.3°, fingers 0.1°
   "path|head|down:ipsi+out|2h|linear:down": [
     { UpperArm: [0.239, 0.247, -0.114], LowerArm: [0, 0.23, 0], Hand: [-0.025, -0.08, 0.078] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.4°
+  "path|head|down:ipsi+out|2h|linear:down+contra": [
+    { UpperArm: [0.1, 0.203, -0.005], LowerArm: [0, -0.058, 0], Hand: [0.033, -0.13, 0.234] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.4°
   "path|head|down:ipsi+out|2h|linear:out+ipsi": [
@@ -10145,6 +10613,10 @@ export const FITTED = {
   "path|head|down:out|1h|linear:out": [
     { UpperArm: [0.327, 0.01, 0.146], LowerArm: [0, -0.169, 0], Hand: [0.029, 0.378, -0.184] },
   ],
+  // worst point 0.01 cm off, palm 0.8°, fingers 1.1°
+  "path|head|down:out|1h|linear:out+contra": [
+    { UpperArm: [0.357, 0.264, 0.218], LowerArm: [0, -0.062, 0], Hand: [0.173, 0.191, -0.278] },
+  ],
   // worst point 0 cm off, palm 0.6°, fingers 1.1°
   "path|head|down:out|1h|linear:out+ipsi": [
     { UpperArm: [0.083, -0.193, -0.03], LowerArm: [0, -0.225, 0], Hand: [-0.1, 0.377, -0.003] },
@@ -10164,6 +10636,10 @@ export const FITTED = {
   // worst point 0.05 cm off, palm 4.1°, fingers 5.6°
   "path|head|down:out|2h|linear:down": [
     { UpperArm: [0.519, -0.376, 0.221], LowerArm: [0, 0.159, 0], Hand: [-0.262, 0.331, 0.056] },
+  ],
+  // worst point 0.01 cm off, palm 0.7°, fingers 1.1°
+  "path|head|down:out|2h|linear:down+ipsi": [
+    { UpperArm: [0.006, -0.463, -0.163], LowerArm: [0, 0.013, 0], Hand: [-0.254, 0.263, 0.173] },
   ],
   // worst point 0.01 cm off, palm 1.5°, fingers 1.4°
   "path|head|down:out|2h|linear:ipsi": [
@@ -10429,6 +10905,10 @@ export const FITTED = {
   "path|head|in:ipsi+up|1h|linear:out": [
     { UpperArm: [0.039, -0.171, -0.161], LowerArm: [0, -0.22, 0], Hand: [-0.293, 0.059, 0.187] },
   ],
+  // worst point 0.01 cm off, palm 1.1°, fingers 1.2°
+  "path|head|in:ipsi+up|1h|linear:out+contra": [
+    { UpperArm: [-0.041, -0.029, -0.08], LowerArm: [0, -0.331, 0], Hand: [-0.181, 0.229, 0.211] },
+  ],
   // worst point 0 cm off, palm 1°, fingers 0.7°
   "path|head|in:ipsi+up|1h|linear:out+ipsi": [
     { UpperArm: [0.059, -0.253, -0.203], LowerArm: [0, -0.01, 0], Hand: [-0.298, -0.095, 0.009] },
@@ -10448,6 +10928,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.4°, fingers 1.2°
   "path|head|in:ipsi+up|2h|linear:contra": [
     { UpperArm: [-0.095, 0.07, 0.03], LowerArm: [0, -0.32, 0], Hand: [-0.014, 0.283, 0.138] },
+  ],
+  // worst point 0.01 cm off, palm 0.9°, fingers 0.6°
+  "path|head|in:ipsi+up|2h|linear:down": [
+    { UpperArm: [0.274, 0.191, -0.364], LowerArm: [0, 0.104, 0], Hand: [-0.246, 0.268, 0.127] },
   ],
   // worst point 0.01 cm off, palm 0.9°, fingers 1.1°
   "path|head|in:ipsi+up|2h|linear:down+contra": [
@@ -10532,6 +11016,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.1°, fingers 0.1°
   "path|head|in:up+contra|1h|linear:up": [
     { UpperArm: [-0.315, 0.162, 0.037], LowerArm: [0, -0.306, 0], Hand: [0.042, 0.011, -0.067] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 1°
+  "path|head|in:up+contra|1h|linear:up+contra": [
+    { UpperArm: [-0.178, 0.324, 0.159], LowerArm: [0, -0.218, 0], Hand: [0.23, 0.097, -0.075] },
   ],
   // worst point 0 cm off, palm 0.5°, fingers 1.4°
   "path|head|in:up+contra|1h|linear:up+ipsi": [
@@ -10753,6 +11241,10 @@ export const FITTED = {
   "path|head|ipsi:in|1h|tap": [
     { UpperArm: [0.007, -0.045, -0.076], LowerArm: [0, 0.02, 0], Hand: [-0.045, -0.04, 0.028] },
   ],
+  // worst point 0.01 cm off, palm 0.3°, fingers 2°
+  "path|head|ipsi:in|2h|linear:down": [
+    { UpperArm: [0.331, 0.093, -0.175], LowerArm: [0, 0.165, 0], Hand: [0.182, 0.171, 0.248] },
+  ],
   // worst point 0.02 cm off, palm 1.2°, fingers 6.7°
   "path|head|ipsi:in|2h|linear:out": [
     { UpperArm: [0.01, 0.144, -0.083], LowerArm: [0, -0.307, 0], Hand: [0.296, 0.142, 0.447] },
@@ -10781,6 +11273,10 @@ export const FITTED = {
   "path|head|out+contra:ipsi+out|1h|linear:up": [
     { UpperArm: [0.19, -0.312, 0.18], LowerArm: [0, -0.246, 0], Hand: [0.322, 0.673, 0.277] },
   ],
+  // worst point 0.09 cm off, palm 6.1°, fingers 11.1°
+  "path|head|out+contra:ipsi+out|1h|linear:up+ipsi": [
+    { UpperArm: [0.134, -0.301, -0.095], LowerArm: [0, -0.014, 0], Hand: [0.385, 0.423, 0.614] },
+  ],
   // worst point 0 cm off, palm 0.9°, fingers 0.4°
   "path|head|out+contra:ipsi+out|1h|tap": [
     { UpperArm: [-0.043, -0.022, -0.153], LowerArm: [0, 0.086, 0], Hand: [-0.077, -0.127, 0.067] },
@@ -10792,6 +11288,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.3°, fingers 0.6°
   "path|head|out+contra:ipsi+out|2h|linear:out+ipsi": [
     { UpperArm: [0.194, -0.161, -0.299], LowerArm: [0, 0.089, 0], Hand: [-0.158, 0.07, 0.166] },
+  ],
+  // worst point 0.19 cm off, palm 6.1°, fingers 25.5°
+  "path|head|out:contra+down|1h|linear:up": [
+    { UpperArm: [0.066, 0.15, 0.025], LowerArm: [0, -0.059, 0], Hand: [0.692, -0.286, -0.69] },
   ],
   // worst point 0.16 cm off, palm 2.7°, fingers 7.9°
   "path|head|out:contra+down|1h|tap": [
@@ -10896,6 +11396,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 2.3°, fingers 1.1°
   "path|head|out:ipsi+up|1h|linear:down": [
     { UpperArm: [0.528, -0.046, 0.031], LowerArm: [0, 0.064, 0], Hand: [-0.039, 0.282, -0.415] },
+  ],
+  // worst point 0.01 cm off, palm 2°, fingers 1.2°
+  "path|head|out:ipsi+up|1h|linear:down+contra": [
+    { UpperArm: [0.221, 0.134, 0.219], LowerArm: [0, -0.131, 0], Hand: [0.063, 0.142, -0.368] },
   ],
   // worst point 0.01 cm off, palm 3°, fingers 1.1°
   "path|head|out:ipsi+up|1h|linear:down+ipsi": [
@@ -11190,6 +11694,10 @@ export const FITTED = {
   "path|head|up+contra:ipsi+up|1h|linear:up": [
     { UpperArm: [-0.271, -0.233, 0.078], LowerArm: [0, -0.272, 0], Hand: [-0.029, -0.042, 0.066] },
   ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.4°
+  "path|head|up+contra:ipsi+up|1h|linear:up+contra": [
+    { UpperArm: [-0.252, -0.079, 0.137], LowerArm: [0, -0.369, 0], Hand: [0.07, 0.039, -0.115] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.7°
   "path|head|up+contra:ipsi+up|1h|linear:up+ipsi": [
     { UpperArm: [-0.159, -0.324, -0.03], LowerArm: [0, -0.066, 0], Hand: [-0.163, -0.105, 0.207] },
@@ -11198,9 +11706,17 @@ export const FITTED = {
   "path|head|up+contra:ipsi+up|1h|tap": [
     { UpperArm: [0.033, -0.082, -0.043], LowerArm: [0, 0.082, 0], Hand: [-0.077, -0.037, 0.086] },
   ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.8°
+  "path|head|up+contra:ipsi+up|2h|linear:contra": [
+    { UpperArm: [-0.111, 0.104, 0.098], LowerArm: [0, -0.315, 0], Hand: [0.124, 0.113, -0.256] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.7°
   "path|head|up+contra:ipsi+up|2h|linear:down": [
     { UpperArm: [0.402, 0.138, -0.244], LowerArm: [0, 0.086, 0], Hand: [-0.03, 0.237, -0.2] },
+  ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.9°
+  "path|head|up+contra:ipsi+up|2h|linear:down+contra": [
+    { UpperArm: [0.153, 0.22, -0.067], LowerArm: [0, -0.136, 0], Hand: [0.109, 0.189, -0.302] },
   ],
   // worst point 0 cm off, palm 0.9°, fingers 0.5°
   "path|head|up+contra:ipsi+up|2h|linear:down+ipsi": [
@@ -11250,6 +11766,10 @@ export const FITTED = {
   "path|head|up:contra|1h|linear:up": [
     { UpperArm: [-0.009, 0.293, -0.163], LowerArm: [0, -0.34, 0], Hand: [-0.248, -0.328, 0.652] },
   ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.4°
+  "path|head|up:contra|1h|tap": [
+    { UpperArm: [-0.094, -0.124, -0.116], LowerArm: [0, -0.046, 0], Hand: [-0.131, -0.029, -0.024] },
+  ],
   // worst point 0.06 cm off, palm 3.5°, fingers 10.2°
   "path|head|up:contra|2h|linear:down": [
     { UpperArm: [0.628, -0.409, 0.265], LowerArm: [0, 0.087, 0], Hand: [-0.477, -0.438, -0.089] },
@@ -11290,6 +11810,10 @@ export const FITTED = {
   "path|head|up:in|1h|linear:up": [
     { UpperArm: [-0.149, -0.329, 0.393], LowerArm: [0, -0.165, 0], Hand: [0.346, 0.259, 0.254] },
   ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.7°
+  "path|head|up:in|2h|linear:out": [
+    { UpperArm: [-0.06, 0.008, 0.078], LowerArm: [0, -0.387, 0], Hand: [-0.003, 0.087, -0.303] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.1°
   "path|head|up:ipsi+out|1h|linear:down": [
     { UpperArm: [0.282, 0.256, -0.165], LowerArm: [0, 0.192, 0], Hand: [-0.013, 0.143, -0.094] },
@@ -11297,6 +11821,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.6°, fingers 0.5°
   "path|head|up:ipsi+out|1h|linear:down+contra": [
     { UpperArm: [0.102, 0.224, -0.024], LowerArm: [0, -0.084, 0], Hand: [0.058, 0.209, -0.217] },
+  ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.6°
+  "path|head|up:ipsi+out|1h|linear:out+contra": [
+    { UpperArm: [0.044, -0.014, -0.045], LowerArm: [0, -0.295, 0], Hand: [-0.03, 0.272, -0.139] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.4°
   "path|head|up:ipsi+out|1h|linear:out+ipsi": [
@@ -11417,6 +11945,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.6°, fingers 2°
   "path|head|up:out+contra|2h|linear:out": [
     { UpperArm: [0.398, 0.034, 0.072], LowerArm: [0, -0.176, 0], Hand: [0.036, -0.375, 0.346] },
+  ],
+  // worst point 0.01 cm off, palm 1.4°, fingers 1.3°
+  "path|head|up:out+contra|2h|linear:out+contra": [
+    { UpperArm: [0.352, 0.382, 0.101], LowerArm: [0, -0.135, 0], Hand: [0.253, -0.122, 0.371] },
   ],
   // worst point 0.01 cm off, palm 1.4°, fingers 1.4°
   "path|head|up:out+contra|2h|linear:out+ipsi": [
@@ -11550,6 +12082,10 @@ export const FITTED = {
   "path|mouth|contra+down:up+contra|2h|linear:down+contra": [
     { UpperArm: [0.481, 0.265, 0.207], LowerArm: [0, -0.021, 0], Hand: [0.388, 0.322, -0.065] },
   ],
+  // worst point 0.01 cm off, palm 0.3°, fingers 1.1°
+  "path|mouth|contra+down:up+contra|2h|linear:down+ipsi": [
+    { UpperArm: [0.167, -0.277, -0.096], LowerArm: [0, -0.15, 0], Hand: [-0.235, 0.347, 0.262] },
+  ],
   // worst point 0 cm off, palm 0.8°, fingers 0.7°
   "path|mouth|contra+down:up+contra|2h|linear:out": [
     { UpperArm: [0.011, 0.179, 0.058], LowerArm: [0, -0.328, 0], Hand: [0.176, 0.233, 0.027] },
@@ -11577,6 +12113,10 @@ export const FITTED = {
   // worst point 0.03 cm off, palm 5.1°, fingers 5.7°
   "path|mouth|contra+in:out+contra|1h|linear:out+ipsi": [
     { UpperArm: [0.052, -0.379, 0.405], LowerArm: [0, -0.266, 0], Hand: [-0.251, -0.665, -0.191] },
+  ],
+  // worst point 0.05 cm off, palm 2.8°, fingers 1.3°
+  "path|mouth|contra+in:out+contra|1h|tap": [
+    { UpperArm: [0.119, 0.074, 0.014], LowerArm: [0, -0.102, 0], Hand: [0.36, 0.05, 0.314] },
   ],
   // worst point 0.06 cm off, palm 3.8°, fingers 3.2°
   "path|mouth|contra+in:out+contra|2h|linear:down": [
@@ -11621,6 +12161,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.2°, fingers 0.3°
   "path|mouth|contra:out|1h|linear:up+contra": [
     { UpperArm: [-0.452, -0.126, 0.343], LowerArm: [0, -0.316, 0], Hand: [-0.021, -0.015, 0.026] },
+  ],
+  // worst point 0.13 cm off, palm 3.6°, fingers 4.7°
+  "path|mouth|contra:out|1h|linear:up+ipsi": [
+    { UpperArm: [-0.323, -0.792, -0.085], LowerArm: [0, 0.022, 0], Hand: [-0.449, -0.14, 0.462] },
   ],
   // worst point 0.08 cm off, palm 2°, fingers 1.9°
   "path|mouth|contra:out|1h|tap": [
@@ -11994,6 +12538,10 @@ export const FITTED = {
   "path|mouth|in:contra+up|1h|linear:ipsi": [
     { UpperArm: [-0.146, -0.411, -0.15], LowerArm: [0, -0.111, 0], Hand: [-0.259, -0.187, 0.209] },
   ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.4°
+  "path|mouth|in:contra+up|1h|linear:out": [
+    { UpperArm: [-0.106, 0.104, -0.06], LowerArm: [0, -0.349, 0], Hand: [0.114, 0.106, 0.223] },
+  ],
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|mouth|in:contra+up|1h|linear:up+contra": [
     { UpperArm: [-0.322, 0.301, 0.227], LowerArm: [0, -0.204, 0], Hand: [0.138, -0.01, -0.256] },
@@ -12029,6 +12577,10 @@ export const FITTED = {
   // worst point 0.91 cm off, palm 10.3°, fingers 23.6°
   "path|mouth|in:contra|1h|linear:up": [
     { UpperArm: [-0.196, 0.099, 0.168], LowerArm: [0, -0.189, 0], Hand: [-0.314, 0.362, -0.488] },
+  ],
+  // worst point 0.02 cm off, palm 1.1°, fingers 4.1°
+  "path|mouth|in:contra|1h|linear:up+ipsi": [
+    { UpperArm: [-0.289, -0.113, -0.008], LowerArm: [0, -0.251, 0], Hand: [-0.085, -0.142, -0.014] },
   ],
   // worst point 0.01 cm off, palm 2.9°, fingers 1.2°
   "path|mouth|in:contra|1h|tap": [
@@ -12094,6 +12646,10 @@ export const FITTED = {
   "path|mouth|in:ipsi+up|1h|linear:down+contra": [
     { UpperArm: [-0.272, 0.378, -0.167], LowerArm: [0, -0.288, 0], Hand: [-0.088, 0.565, -0.084] },
   ],
+  // worst point 0.02 cm off, palm 1.7°, fingers 1.9°
+  "path|mouth|in:ipsi+up|1h|linear:down+ipsi": [
+    { UpperArm: [0.335, -0.013, -0.475], LowerArm: [0, 0.162, 0], Hand: [-0.433, 0.102, 0.247] },
+  ],
   // worst point 0 cm off, palm 0.4°, fingers 0.5°
   "path|mouth|in:ipsi+up|1h|linear:ipsi": [
     { UpperArm: [0.13, -0.184, -0.28], LowerArm: [0, 0.232, 0], Hand: [-0.197, -0.095, -0.128] },
@@ -12102,6 +12658,10 @@ export const FITTED = {
   "path|mouth|in:ipsi+up|1h|linear:out": [
     { UpperArm: [-0.007, -0.223, -0.057], LowerArm: [0, -0.238, 0], Hand: [-0.344, -0.11, 0.3] },
   ],
+  // worst point 0.01 cm off, palm 1.9°, fingers 2.4°
+  "path|mouth|in:ipsi+up|1h|linear:out+contra": [
+    { UpperArm: [-0.12, -0.119, 0.095], LowerArm: [0, -0.392, 0], Hand: [-0.264, 0.019, 0.369] },
+  ],
   // worst point 0 cm off, palm 0.7°, fingers 0.6°
   "path|mouth|in:ipsi+up|1h|tap": [
     { UpperArm: [-0.036, -0.041, -0.081], LowerArm: [0, -0.076, 0], Hand: [-0.146, 0.036, 0.062] },
@@ -12109,6 +12669,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.7°, fingers 0.2°
   "path|mouth|in:ipsi+up|2h|linear:ipsi": [
     { UpperArm: [0.089, -0.261, -0.272], LowerArm: [0, 0.194, 0], Hand: [-0.27, -0.088, -0.116] },
+  ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.4°
+  "path|mouth|in:ipsi+up|2h|tap": [
+    { UpperArm: [-0.031, -0.054, -0.066], LowerArm: [0, -0.081, 0], Hand: [-0.139, 0.03, 0.066] },
   ],
   // worst point 0.01 cm off, palm 1.3°, fingers 1.8°
   "path|mouth|in:ipsi|1h|linear:down": [
@@ -12357,6 +12921,10 @@ export const FITTED = {
   "path|mouth|ipsi:in|1h|linear:up": [
     { UpperArm: [0.044, -0.366, 0.344], LowerArm: [0, 0.002, 0], Hand: [0.542, -0.795, 0.284] },
   ],
+  // worst point 0.01 cm off, palm 1.7°, fingers 0.7°
+  "path|mouth|out+contra:ipsi+out|1h|linear:out+contra": [
+    { UpperArm: [0.123, -0.179, 0.078], LowerArm: [0, -0.317, 0], Hand: [-0.084, 0.354, -0.141] },
+  ],
   // worst point 0.01 cm off, palm 1.2°, fingers 0.5°
   "path|mouth|out+contra:ipsi+out|1h|linear:out+ipsi": [
     { UpperArm: [0.406, -0.374, -0.403], LowerArm: [0, 0.118, 0], Hand: [-0.221, 0.245, 0.128] },
@@ -12376,6 +12944,10 @@ export const FITTED = {
   // worst point 0.04 cm off, palm 5.8°, fingers 4.8°
   "path|mouth|out+contra:ipsi+out|2h|linear:up+ipsi": [
     { UpperArm: [-0.18, -0.442, -0.219], LowerArm: [0, 0.042, 0], Hand: [-0.205, -0.07, 0.291] },
+  ],
+  // worst point 0 cm off, palm 1°, fingers 0°
+  "path|mouth|out:contra+down|1h|linear:out": [
+    { UpperArm: [0.125, 0.005, 0.159], LowerArm: [0, -0.291, 0], Hand: [0.105, 0.351, 0.071] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.2°
   "path|mouth|out:contra+down|1h|tap": [
@@ -12416,6 +12988,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.9°, fingers 1.3°
   "path|mouth|out:ipsi+up|1h|linear:out": [
     { UpperArm: [0.211, -0.261, -0.062], LowerArm: [0, -0.198, 0], Hand: [0.024, -0.388, 0.012] },
+  ],
+  // worst point 0 cm off, palm 1°, fingers 0.1°
+  "path|mouth|out:ipsi+up|1h|linear:out+ipsi": [
+    { UpperArm: [0.337, -0.242, -0.374], LowerArm: [0, 0.06, 0], Hand: [-0.066, -0.242, 0.108] },
   ],
   // worst point 0 cm off, palm 0.7°, fingers 0.5°
   "path|mouth|out:ipsi+up|1h|tap": [
@@ -12617,6 +13193,10 @@ export const FITTED = {
   "path|mouth|up:contra|1h|linear:down": [
     { UpperArm: [0.537, -0.102, 0.089], LowerArm: [0, -0.106, 0], Hand: [0.243, -0.596, 0.272] },
   ],
+  // worst point 0.01 cm off, palm 1.4°, fingers 2.5°
+  "path|mouth|up:contra|1h|linear:ipsi": [
+    { UpperArm: [-0.186, -0.422, -0.128], LowerArm: [0, -0.159, 0], Hand: [-0.439, -0.232, -0.214] },
+  ],
   // worst point 0.01 cm off, palm 1.4°, fingers 0.5°
   "path|mouth|up:contra|1h|linear:out": [
     { UpperArm: [0.031, 0.094, 0.083], LowerArm: [0, -0.329, 0], Hand: [0.19, -0.265, 0.086] },
@@ -12628,6 +13208,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.4°, fingers 0.5°
   "path|mouth|up:contra|2h|linear:out": [
     { UpperArm: [0.037, 0.14, 0.177], LowerArm: [0, -0.329, 0], Hand: [0.224, -0.243, -0.014] },
+  ],
+  // worst point 0 cm off, palm 0.8°, fingers 0.9°
+  "path|mouth|up:contra|2h|linear:up": [
+    { UpperArm: [-0.436, 0.225, 0.066], LowerArm: [0, -0.225, 0], Hand: [0.05, 0.248, -0.157] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 1°
   "path|mouth|up:ipsi+out|1h|linear:up+ipsi": [
@@ -12677,6 +13261,10 @@ export const FITTED = {
   "path|mouth|up:out+contra|1h|linear:ipsi": [
     { UpperArm: [-0.173, -0.799, -0.231], LowerArm: [0, -0.244, 0], Hand: [-0.848, -0.702, -0.124] },
   ],
+  // worst point 0.02 cm off, palm 0.5°, fingers 1.2°
+  "path|mouth|up:out+contra|1h|linear:out": [
+    { UpperArm: [0.21, -0.011, 0], LowerArm: [0, -0.329, 0], Hand: [0.031, -0.449, 0.292] },
+  ],
   // worst point 0.05 cm off, palm 3.9°, fingers 7.3°
   "path|mouth|up:out+contra|1h|linear:up": [
     { UpperArm: [-0.323, -0.074, 0.292], LowerArm: [0, -0.309, 0], Hand: [0.001, -0.198, -0.21] },
@@ -12712,6 +13300,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1.2°, fingers 1°
   "path|mouth|up:out|2h|linear:out": [
     { UpperArm: [0.195, -0.262, -0.358], LowerArm: [0, -0.166, 0], Hand: [-0.315, 0.328, 0.111] },
+  ],
+  // worst point 0.04 cm off, palm 4°, fingers 7°
+  "path|mouth|up:out|2h|linear:up+ipsi": [
+    { UpperArm: [-0.218, -0.532, 0.062], LowerArm: [0, -0.004, 0], Hand: [-0.382, -0.186, 0.054] },
   ],
   // worst point 0.01 cm off, palm 0.5°, fingers 1.6°
   "path|mouth|up:out|2h|tap": [
@@ -13384,6 +13976,10 @@ export const FITTED = {
   "path|neutral-space|down+ipsi:contra+down|2h|linear:out": [
     { UpperArm: [-0.385, 0.008, 0.131], LowerArm: [0, -0.742, 0], Hand: [0.773, 0.036, -0.714] },
   ],
+  // worst point 0.03 cm off, palm 2.6°, fingers 3°
+  "path|neutral-space|down+ipsi:contra+down|2h|linear:out+contra": [
+    { UpperArm: [-0.274, 0.141, 0.186], LowerArm: [0, -0.547, 0], Hand: [0.352, 0.039, -0.38] },
+  ],
   // worst point 0.02 cm off, palm 1.3°, fingers 1.8°
   "path|neutral-space|down+ipsi:contra+down|2h|linear:out+ipsi": [
     { UpperArm: [-0.363, -0.15, 0.019], LowerArm: [0, -0.619, 0], Hand: [0.148, 0.333, 0.014] },
@@ -13444,6 +14040,10 @@ export const FITTED = {
   "path|neutral-space|down:contra+in|2h|linear:ipsi": [
     { UpperArm: [-0.144, -0.389, -0.037], LowerArm: [0, -0.091, 0], Hand: [-0.245, -0.109, 0.574] },
   ],
+  // worst point 0.01 cm off, palm 0.7°, fingers 0.4°
+  "path|neutral-space|down:contra+in|2h|linear:out+contra": [
+    { UpperArm: [-0.34, 0.045, 0.228], LowerArm: [0, -0.682, 0], Hand: [0.071, 0.268, 0.03] },
+  ],
   // worst point 0.05 cm off, palm 3.5°, fingers 10.3°
   "path|neutral-space|down:contra+in|2h|linear:out+ipsi": [
     { UpperArm: [-0.382, -0.086, 0.006], LowerArm: [0, -0.665, 0], Hand: [-0.156, 0.201, 0.349] },
@@ -13460,6 +14060,10 @@ export const FITTED = {
   "path|neutral-space|down:contra+out|1h|linear:down": [
     { UpperArm: [0.045, 0.109, 0.015], LowerArm: [0, -0.288, 0], Hand: [0.101, 0.047, -0.322] },
   ],
+  // worst point 0.01 cm off, palm 0.5°, fingers 0.3°
+  "path|neutral-space|down:contra+out|1h|linear:out+contra": [
+    { UpperArm: [-0.282, 0.146, 0.198], LowerArm: [0, -0.492, 0], Hand: [0.066, -0.006, -0.184] },
+  ],
   // worst point 0 cm off, palm 0.6°, fingers 0.9°
   "path|neutral-space|down:contra+out|1h|linear:out+ipsi": [
     { UpperArm: [-0.247, -0.079, 0.002], LowerArm: [0, -0.428, 0], Hand: [0.074, 0.242, -0.112] },
@@ -13471,6 +14075,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.2°, fingers 0.2°
   "path|neutral-space|down:contra+out|1h|tap": [
     { UpperArm: [-0.111, 0.039, 0.029], LowerArm: [0, -0.194, 0], Hand: [0.008, 0.042, -0.065] },
+  ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.6°
+  "path|neutral-space|down:contra+out|2h|linear:contra": [
+    { UpperArm: [0.014, 0.105, 0.173], LowerArm: [0, -0.024, 0], Hand: [0.12, -0.147, -0.029] },
   ],
   // worst point 0 cm off, palm 1.1°, fingers 0.7°
   "path|neutral-space|down:contra|1h|linear:contra": [
@@ -13563,6 +14171,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 1°, fingers 2.5°
   "path|neutral-space|down:in+ipsi|1h|linear:down": [
     { UpperArm: [0.306, -0.172, 0.216], LowerArm: [0, -0.353, 0], Hand: [-0.165, 0.223, -0.248] },
+  ],
+  // worst point 0 cm off, palm 0.2°, fingers 0.4°
+  "path|neutral-space|down:in+ipsi|1h|linear:down+ipsi": [
+    { UpperArm: [0.008, -0.2, -0.081], LowerArm: [0, -0.14, 0], Hand: [-0.027, 0.116, 0.07] },
   ],
   // worst point 0.48 cm off, palm 4.3°, fingers 27.4°
   "path|neutral-space|down:in+ipsi|1h|linear:out": [
@@ -13711,6 +14323,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 2.4°, fingers 1.3°
   "path|neutral-space|down:ipsi+out|2h|linear:up+contra": [
     { UpperArm: [-0.124, 0.274, -0.021], LowerArm: [0, 0.068, 0], Hand: [0.008, -0.254, 0.213] },
+  ],
+  // worst point 0.01 cm off, palm 2.5°, fingers 0.7°
+  "path|neutral-space|down:ipsi+out|2h|linear:up+ipsi": [
+    { UpperArm: [-0.091, -0.29, -0.005], LowerArm: [0, 0.131, 0], Hand: [0.31, 0.232, 0.312] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.2°
   "path|neutral-space|down:ipsi+out|2h|tap": [
@@ -14201,6 +14817,10 @@ export const FITTED = {
   "path|neutral-space|in:contra+up|1h|linear:out+contra": [
     { UpperArm: [-0.41, 0.034, 0.177], LowerArm: [0, -0.817, 0], Hand: [0.051, 0.294, 0.122] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.4°
+  "path|neutral-space|in:contra+up|1h|linear:up+contra": [
+    { UpperArm: [-0.034, 0.048, 0.122], LowerArm: [0, 0.12, 0], Hand: [0.054, -0.068, -0.206] },
+  ],
   // worst point 0 cm off, palm 0.3°, fingers 0.2°
   "path|neutral-space|in:contra+up|1h|tap": [
     { UpperArm: [-0.15, 0.01, 0.019], LowerArm: [0, -0.263, 0], Hand: [0.002, 0.066, 0.08] },
@@ -14433,6 +15053,10 @@ export const FITTED = {
   "path|neutral-space|in:down|2h|linear:out": [
     { UpperArm: [-0.391, -0.223, 0.201], LowerArm: [0, -0.756, 0], Hand: [0.253, 0.217, -0.344] },
   ],
+  // worst point 0.01 cm off, palm 0.2°, fingers 0.2°
+  "path|neutral-space|in:down|2h|linear:out+contra": [
+    { UpperArm: [-0.274, 0.064, 0.225], LowerArm: [0, -0.537, 0], Hand: [0.032, 0.014, -0.211] },
+  ],
   // worst point 0.01 cm off, palm 0.7°, fingers 0.2°
   "path|neutral-space|in:down|2h|linear:out+ipsi": [
     { UpperArm: [-0.283, -0.048, 0.006], LowerArm: [0, -0.528, 0], Hand: [0.009, 0.243, -0.186] },
@@ -14564,6 +15188,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.6°, fingers 0.5°
   "path|neutral-space|in:ipsi|2h|linear:down": [
     { UpperArm: [0.06, -0.19, -0.044], LowerArm: [0, -0.36, 0], Hand: [-0.033, -0.165, 0.182] },
+  ],
+  // worst point 0.01 cm off, palm 0.7°, fingers 0.8°
+  "path|neutral-space|in:ipsi|2h|linear:down+contra": [
+    { UpperArm: [-0.018, -0.056, -0.088], LowerArm: [0, -0.337, 0], Hand: [0.029, -0.115, 0.294] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.5°
   "path|neutral-space|in:ipsi|2h|linear:ipsi": [
@@ -14831,6 +15459,10 @@ export const FITTED = {
   "path|neutral-space|ipsi+up:down+ipsi|2h|linear:out": [
     { UpperArm: [-1.334, 0.097, -1.206], LowerArm: [0, -0.705, 0], Hand: [-0.756, 0.141, 0.251] },
   ],
+  // worst point 0.08 cm off, palm 7.8°, fingers 3.3°
+  "path|neutral-space|ipsi+up:down+ipsi|2h|linear:out+contra": [
+    { UpperArm: [-0.898, 0.005, -0.772], LowerArm: [0, -0.587, 0], Hand: [-0.449, 0.309, 0.168] },
+  ],
   // worst point 0.02 cm off, palm 2.7°, fingers 3.8°
   "path|neutral-space|ipsi+up:down+ipsi|2h|linear:up": [
     { UpperArm: [-0.523, 0.1, -0.432], LowerArm: [0, 0.142, 0], Hand: [0.289, 0.016, -0.502] },
@@ -15023,6 +15655,14 @@ export const FITTED = {
   "path|neutral-space|out+contra:ipsi+out|1h|linear:up": [
     { UpperArm: [-0.089, 0.025, 0.05], LowerArm: [0, 0.162, 0], Hand: [0.044, -0.248, 0.029] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.2°
+  "path|neutral-space|out+contra:ipsi+out|1h|linear:up+contra": [
+    { UpperArm: [-0.042, 0.09, 0.147], LowerArm: [0, 0.017, 0], Hand: [0.084, -0.121, -0.106] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.6°
+  "path|neutral-space|out+contra:ipsi+out|1h|linear:up+ipsi": [
+    { UpperArm: [-0.107, -0.065, -0.093], LowerArm: [0, 0.179, 0], Hand: [-0.032, -0.218, 0.138] },
+  ],
   // worst point 0 cm off, palm 0.1°, fingers 0.2°
   "path|neutral-space|out+contra:ipsi+out|1h|tap": [
     { UpperArm: [-0.129, -0.046, -0.022], LowerArm: [0, -0.199, 0], Hand: [0.008, 0.065, -0.02] },
@@ -15038,6 +15678,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.5°, fingers 0.8°
   "path|neutral-space|out+contra:ipsi+out|2h|linear:down+contra": [
     { UpperArm: [0.038, 0.056, 0.067], LowerArm: [0, -0.26, 0], Hand: [0.036, 0.236, -0.149] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0.5°
+  "path|neutral-space|out+contra:ipsi+out|2h|linear:down+ipsi": [
+    { UpperArm: [-0.068, -0.109, -0.166], LowerArm: [0, -0.176, 0], Hand: [-0.071, 0.178, 0.098] },
   ],
   // worst point 0 cm off, palm 0.3°, fingers 0.3°
   "path|neutral-space|out+contra:ipsi+out|2h|linear:ipsi": [
@@ -15074,6 +15718,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.6°, fingers 0.3°
   "path|neutral-space|out:contra+down|1h|linear:contra": [
     { UpperArm: [-0.15, 0.14, -0.153], LowerArm: [0, -0.106, 0], Hand: [0.003, 0.207, 0.132] },
+  ],
+  // worst point 0 cm off, palm 0.3°, fingers 0.3°
+  "path|neutral-space|out:contra+down|1h|linear:down": [
+    { UpperArm: [0.033, -0.121, -0.104], LowerArm: [0, -0.241, 0], Hand: [-0.031, -0.001, 0.227] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.5°
   "path|neutral-space|out:contra+down|1h|linear:down+contra": [
@@ -15219,6 +15867,10 @@ export const FITTED = {
   "path|neutral-space|out:down|1h|linear:out": [
     { UpperArm: [-1.281, 0.216, -1.139], LowerArm: [0, -0.728, 0], Hand: [-0.667, 0.401, 0.056] },
   ],
+  // worst point 0.02 cm off, palm 0.7°, fingers 0.7°
+  "path|neutral-space|out:down|1h|linear:out+ipsi": [
+    { UpperArm: [-0.675, -0.261, -0.581], LowerArm: [0, -0.439, 0], Hand: [-0.159, 0.097, -0.003] },
+  ],
   // worst point 0.01 cm off, palm 0.6°, fingers 1.3°
   "path|neutral-space|out:down|1h|linear:up": [
     { UpperArm: [-0.508, 0.102, -0.402], LowerArm: [0, 0.108, 0], Hand: [-0.239, 0.001, -0.336] },
@@ -15282,6 +15934,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.6°, fingers 0.4°
   "path|neutral-space|out:ipsi+up|1h|linear:up": [
     { UpperArm: [-0.022, 0.038, 0.087], LowerArm: [0, 0.22, 0], Hand: [0.044, -0.157, 0.205] },
+  ],
+  // worst point 0 cm off, palm 0.5°, fingers 0°
+  "path|neutral-space|out:ipsi+up|1h|linear:up+contra": [
+    { UpperArm: [-0.003, 0.101, 0.147], LowerArm: [0, 0.047, 0], Hand: [0.072, -0.163, 0.001] },
   ],
   // worst point 0 cm off, palm 0.5°, fingers 0.5°
   "path|neutral-space|out:ipsi+up|1h|linear:up+ipsi": [
@@ -15746,9 +16402,17 @@ export const FITTED = {
   "path|neutral-space|up:contra+in|1h|linear:down+contra": [
     { UpperArm: [-0.046, 0.058, 0.196], LowerArm: [0, -0.301, 0], Hand: [0.046, 0.219, -0.042] },
   ],
+  // worst point 0.02 cm off, palm 1°, fingers 4.5°
+  "path|neutral-space|up:contra+in|1h|linear:down+ipsi": [
+    { UpperArm: [-0.008, -0.216, 0.01], LowerArm: [0, -0.238, 0], Hand: [0.518, 0.22, 0.393] },
+  ],
   // worst point 0.12 cm off, palm 2.2°, fingers 9.4°
   "path|neutral-space|up:contra+in|1h|linear:out+ipsi": [
     { UpperArm: [-0.307, 0.01, 0.056], LowerArm: [0, -0.628, 0], Hand: [0.272, 0.236, 0.307] },
+  ],
+  // worst point 0 cm off, palm 0.9°, fingers 1°
+  "path|neutral-space|up:contra+in|1h|linear:up": [
+    { UpperArm: [-0.109, -0.15, 0.033], LowerArm: [0, 0.181, 0], Hand: [0.038, -0.276, -0.042] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.8°
   "path|neutral-space|up:contra+in|1h|tap": [
@@ -15806,6 +16470,10 @@ export const FITTED = {
   "path|neutral-space|up:contra|1h|linear:out": [
     { UpperArm: [-0.414, 0.073, 0.18], LowerArm: [0, -0.79, 0], Hand: [0.374, 0.13, 0.438] },
   ],
+  // worst point 0.02 cm off, palm 2.1°, fingers 1.9°
+  "path|neutral-space|up:contra|1h|linear:out+contra": [
+    { UpperArm: [-0.331, 0.331, 0.195], LowerArm: [0, -0.593, 0], Hand: [0.11, 0.156, 0.35] },
+  ],
   // worst point 0.03 cm off, palm 4.9°, fingers 5.5°
   "path|neutral-space|up:contra|1h|linear:out+ipsi": [
     { UpperArm: [-0.268, 0.004, 0.004], LowerArm: [0, -0.513, 0], Hand: [0.363, -0.072, 0.432] },
@@ -15862,13 +16530,25 @@ export const FITTED = {
   "path|neutral-space|up:in+ipsi|1h|linear:contra": [
     { UpperArm: [-0.237, 0.084, -0.214], LowerArm: [0, -0.201, 0], Hand: [-0.443, -0.023, 0.419] },
   ],
+  // worst point 0.39 cm off, palm 3.3°, fingers 25.9°
+  "path|neutral-space|up:in+ipsi|1h|linear:out+contra": [
+    { UpperArm: [-1.197, 0.169, -1.015], LowerArm: [0, -0.614, 0], Hand: [-0.525, 0.027, 0.016] },
+  ],
   // worst point 0.02 cm off, palm 0.2°, fingers 3.9°
   "path|neutral-space|up:in+ipsi|1h|tap": [
     { UpperArm: [-0.241, -0.125, -0.18], LowerArm: [0, -0.254, 0], Hand: [-0.205, 0.011, 0.159] },
   ],
+  // worst point 0.02 cm off, palm 0.7°, fingers 2.7°
+  "path|neutral-space|up:in+ipsi|2h|linear:down": [
+    { UpperArm: [0.305, -0.177, 0.214], LowerArm: [0, -0.381, 0], Hand: [-0.202, -0.216, 0.238] },
+  ],
   // worst point 0.01 cm off, palm 1.3°, fingers 3.1°
   "path|neutral-space|up:in+ipsi|2h|linear:ipsi": [
     { UpperArm: [-0.172, -0.192, -0.178], LowerArm: [0, -0.002, 0], Hand: [0.141, 0.011, -0.283] },
+  ],
+  // worst point 0.56 cm off, palm 4.9°, fingers 30.8°
+  "path|neutral-space|up:in+ipsi|2h|linear:out": [
+    { UpperArm: [-1.628, 0.328, -1.5], LowerArm: [0, -0.663, 0], Hand: [-0.381, -0.01, -0.347] },
   ],
   // worst point 0.29 cm off, palm 2.6°, fingers 21.4°
   "path|neutral-space|up:in+ipsi|2h|linear:out+contra": [
@@ -15898,6 +16578,10 @@ export const FITTED = {
   "path|neutral-space|up:in|2h|linear:down": [
     { UpperArm: [-0.305, -0.204, -0.389], LowerArm: [0, -0.445, 0], Hand: [0.218, 0.227, -0.372] },
   ],
+  // worst point 0.01 cm off, palm 3.4°, fingers 1.1°
+  "path|neutral-space|up:in|2h|linear:down+ipsi": [
+    { UpperArm: [-0.27, -0.233, -0.348], LowerArm: [0, -0.24, 0], Hand: [0.091, 0.008, -0.238] },
+  ],
   // worst point 0 cm off, palm 1°, fingers 0.4°
   "path|neutral-space|up:in|2h|linear:ipsi": [
     { UpperArm: [0.094, -0.171, 0.104], LowerArm: [0, 0.006, 0], Hand: [-0.019, -0.168, 0.003] },
@@ -15921,6 +16605,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.8°, fingers 1.2°
   "path|neutral-space|up:ipsi+out|1h|linear:down+contra": [
     { UpperArm: [0.075, -0.031, 0.035], LowerArm: [0, -0.317, 0], Hand: [-0.097, 0.195, 0.259] },
+  ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.3°
+  "path|neutral-space|up:ipsi+out|1h|linear:down+ipsi": [
+    { UpperArm: [0.048, -0.2, -0.043], LowerArm: [0, -0.132, 0], Hand: [-0.116, -0.09, 0.123] },
   ],
   // worst point 0 cm off, palm 0.1°, fingers 0.7°
   "path|neutral-space|up:ipsi+out|1h|linear:ipsi": [
@@ -16033,6 +16721,10 @@ export const FITTED = {
   // worst point 0.02 cm off, palm 5°, fingers 1.3°
   "path|neutral-space|up:ipsi|1h|linear:up": [
     { UpperArm: [-0.484, 0.109, -0.382], LowerArm: [0, 0.177, 0], Hand: [0.293, 0.019, -0.521] },
+  ],
+  // worst point 0.01 cm off, palm 4°, fingers 0.7°
+  "path|neutral-space|up:ipsi|1h|linear:up+contra": [
+    { UpperArm: [-0.472, 0.16, -0.376], LowerArm: [0, 0.003, 0], Hand: [0.079, 0.225, -0.278] },
   ],
   // worst point 0.01 cm off, palm 3°, fingers 1°
   "path|neutral-space|up:ipsi|1h|linear:up+ipsi": [
@@ -16837,9 +17529,17 @@ export const FITTED = {
   "path|weak-hand|down:contra+in|1h|linear:out+ipsi": [
     { UpperArm: [-0.195, -0.171, 0.159], LowerArm: [0, -0.301, 0], Hand: [0.19, 0.298, -0.064] },
   ],
+  // worst point 0.01 cm off, palm 2.2°, fingers 1°
+  "path|weak-hand|down:contra+in|1h|linear:up": [
+    { UpperArm: [-0.278, -0.257, 0.227], LowerArm: [0, 0.126, 0], Hand: [-0.188, 0.006, 0.426] },
+  ],
   // worst point 0 cm off, palm 0.8°, fingers 0.3°
   "path|weak-hand|down:contra+in|1h|tap": [
     { UpperArm: [-0.107, -0.095, 0.087], LowerArm: [0, 0.058, 0], Hand: [-0.065, 0.011, 0.153] },
+  ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.5°
+  "path|weak-hand|down:contra+out|1h|linear:down": [
+    { UpperArm: [0.084, 0.06, 0.083], LowerArm: [0, -0.231, 0], Hand: [0.077, 0.099, -0.198] },
   ],
   // worst point 0.01 cm off, palm 0.7°, fingers 1.2°
   "path|weak-hand|down:contra+out|1h|linear:out+ipsi": [
@@ -16929,6 +17629,10 @@ export const FITTED = {
   "path|weak-hand|down:in+ipsi|1h|linear:contra": [
     { UpperArm: [-0.531, 0.367, -0.221], LowerArm: [0, -0.474, 0], Hand: [-0.234, -0.147, 0.294] },
   ],
+  // worst point 0.02 cm off, palm 1.9°, fingers 0.8°
+  "path|weak-hand|down:in+ipsi|1h|linear:down": [
+    { UpperArm: [-0.286, 0.169, -0.335], LowerArm: [0, -0.354, 0], Hand: [0.031, -0.16, 0.424] },
+  ],
   // worst point 0.01 cm off, palm 0.6°, fingers 0.2°
   "path|weak-hand|down:in+ipsi|1h|linear:out+ipsi": [
     { UpperArm: [-0.313, -0.167, -0.24], LowerArm: [0, -0.282, 0], Hand: [0.008, 0.054, 0.083] },
@@ -17001,6 +17705,10 @@ export const FITTED = {
   "path|weak-hand|down:ipsi+out|1h|linear:up+contra": [
     { UpperArm: [-0.346, 0.081, 0.226], LowerArm: [0, -0.155, 0], Hand: [-0.074, -0.112, 0.014] },
   ],
+  // worst point 0.01 cm off, palm 1.7°, fingers 0.4°
+  "path|weak-hand|down:ipsi+out|1h|linear:up+ipsi": [
+    { UpperArm: [0.109, 0.159, -0.442], LowerArm: [0, 0.279, 0], Hand: [-0.263, -0.141, 0.134] },
+  ],
   // worst point 0 cm off, palm 0.8°, fingers 0.2°
   "path|weak-hand|down:ipsi+out|1h|tap": [
     { UpperArm: [-0.06, 0.104, -0.066], LowerArm: [0, 0.057, 0], Hand: [-0.098, -0.088, 0.049] },
@@ -17028,6 +17736,10 @@ export const FITTED = {
   // worst point 0.32 cm off, palm 2.6°, fingers 19.4°
   "path|weak-hand|down:ipsi|1h|linear:out": [
     { UpperArm: [-0.586, 0.096, -0.332], LowerArm: [0, -0.611, 0], Hand: [-0.218, 0.186, 0.14] },
+  ],
+  // worst point 0.51 cm off, palm 1.8°, fingers 29.2°
+  "path|weak-hand|down:ipsi|1h|linear:out+contra": [
+    { UpperArm: [-0.571, 0.214, -0.242], LowerArm: [0, -0.619, 0], Hand: [-0.241, 0.226, 0.176] },
   ],
   // worst point 0 cm off, palm 0.5°, fingers 1°
   "path|weak-hand|down:ipsi|1h|linear:out+ipsi": [
@@ -17507,6 +18219,10 @@ export const FITTED = {
   "path|weak-hand|in:down+ipsi|1h|linear:ipsi": [
     { UpperArm: [0.281, -0.238, -0.28], LowerArm: [0, 0.236, 0], Hand: [-0.08, -0.111, -0.146] },
   ],
+  // worst point 0.32 cm off, palm 4.8°, fingers 11°
+  "path|weak-hand|in:down+ipsi|1h|linear:out": [
+    { UpperArm: [-0.149, -1.044, 0.476], LowerArm: [0, -0.603, 0], Hand: [0.056, -0.234, -1.125] },
+  ],
   // worst point 0.01 cm off, palm 2.3°, fingers 1.9°
   "path|weak-hand|in:down+ipsi|1h|linear:out+ipsi": [
     { UpperArm: [-0.06, -0.297, 0.061], LowerArm: [0, -0.238, 0], Hand: [-0.208, -0.14, -0.508] },
@@ -17639,6 +18355,10 @@ export const FITTED = {
   "path|weak-hand|in:ipsi|1h|linear:down": [
     { UpperArm: [-0.164, -0.089, -0.264], LowerArm: [0, -0.321, 0], Hand: [0.084, 0.138, 0.28] },
   ],
+  // worst point 0.1 cm off, palm 3.1°, fingers 7°
+  "path|weak-hand|in:ipsi|1h|linear:down+contra": [
+    { UpperArm: [-0.52, -0.013, -0.412], LowerArm: [0, -0.717, 0], Hand: [0.176, 0.057, 0.625] },
+  ],
   // worst point 0.01 cm off, palm 0.3°, fingers 1.9°
   "path|weak-hand|in:ipsi|1h|linear:down+ipsi": [
     { UpperArm: [0.058, -0.102, -0.094], LowerArm: [0, 0.048, 0], Hand: [-0.182, 0.118, -0.165] },
@@ -17650,6 +18370,10 @@ export const FITTED = {
   // worst point 0.68 cm off, palm 11.8°, fingers 26.8°
   "path|weak-hand|in:ipsi|1h|linear:out": [
     { UpperArm: [-0.967, 0.336, -0.737], LowerArm: [0, -0.523, 0], Hand: [-1.057, 0.091, -0.246] },
+  ],
+  // worst point 0.89 cm off, palm 14.7°, fingers 36.5°
+  "path|weak-hand|in:ipsi|1h|linear:out+contra": [
+    { UpperArm: [-0.939, 0.435, -0.639], LowerArm: [0, -0.52, 0], Hand: [-1.202, 0.14, -0.306] },
   ],
   // worst point 0.01 cm off, palm 0.2°, fingers 0.5°
   "path|weak-hand|in:ipsi|1h|linear:out+ipsi": [
@@ -17831,6 +18555,10 @@ export const FITTED = {
   "path|weak-hand|ipsi+out:in+ipsi|1h|linear:down": [
     { UpperArm: [-0.252, 0.141, 0.269], LowerArm: [0, -0.601, 0], Hand: [0.076, -0.343, 0.286] },
   ],
+  // worst point 0.03 cm off, palm 1.4°, fingers 1.2°
+  "path|weak-hand|ipsi+out:in+ipsi|1h|linear:out+ipsi": [
+    { UpperArm: [-0.167, 0.042, -0.022], LowerArm: [0, -0.371, 0], Hand: [0.14, -0.088, 0.356] },
+  ],
   // worst point 0 cm off, palm 0.4°, fingers 0.8°
   "path|weak-hand|ipsi+up:down+ipsi|1h|linear:down": [
     { UpperArm: [0.106, 0.138, 0.008], LowerArm: [0, -0.201, 0], Hand: [0.145, -0.084, -0.256] },
@@ -17866,6 +18594,10 @@ export const FITTED = {
   // worst point 0.17 cm off, palm 3.4°, fingers 5°
   "path|weak-hand|ipsi:down|1h|linear:out+contra": [
     { UpperArm: [-0.372, -0.676, 0.657], LowerArm: [0, -0.667, 0], Hand: [0.907, 0.308, -0.206] },
+  ],
+  // worst point 0.01 cm off, palm 1°, fingers 0.1°
+  "path|weak-hand|ipsi:down|1h|linear:out+ipsi": [
+    { UpperArm: [-0.082, -0.189, 0.045], LowerArm: [0, -0.237, 0], Hand: [0.139, 0.289, -0.063] },
   ],
   // worst point 0.01 cm off, palm 0.6°, fingers 1°
   "path|weak-hand|ipsi:down|1h|linear:up": [
@@ -17991,6 +18723,10 @@ export const FITTED = {
   "path|weak-hand|out:contra|1h|linear:down": [
     { UpperArm: [0.057, 0.082, 0.101], LowerArm: [0, -0.253, 0], Hand: [0.073, -0.188, -0.118] },
   ],
+  // worst point 0.01 cm off, palm 0.4°, fingers 0.5°
+  "path|weak-hand|out:contra|1h|linear:down+contra": [
+    { UpperArm: [-0.3, 0.22, 0.417], LowerArm: [0, -0.361, 0], Hand: [0.021, -0.169, -0.043] },
+  ],
   // worst point 0.01 cm off, palm 0.6°, fingers 1.2°
   "path|weak-hand|out:contra|1h|linear:down+ipsi": [
     { UpperArm: [-0.02, -0.477, 0.284], LowerArm: [0, -0.046, 0], Hand: [0.422, 0.095, -0.297] },
@@ -18103,6 +18839,10 @@ export const FITTED = {
   "path|weak-hand|out:ipsi+up|2h|linear:down": [
     { UpperArm: [-0.045, -0.091, -0.068], LowerArm: [0, -0.395, 0], Hand: [-0.012, 0.167, -0.289] },
   ],
+  // worst point 0 cm off, palm 0.6°, fingers 0.6°
+  "path|weak-hand|out:ipsi+up|2h|linear:up+ipsi": [
+    { UpperArm: [-0.014, 0.015, -0.078], LowerArm: [0, 0.335, 0], Hand: [-0.015, -0.06, 0.316] },
+  ],
   // worst point 0.09 cm off, palm 2.9°, fingers 3°
   "path|weak-hand|out:ipsi|1h|linear:contra": [
     { UpperArm: [-0.65, 0.198, -0.415], LowerArm: [0, -0.545, 0], Hand: [-0.37, 0.048, -0.426] },
@@ -18202,6 +18942,10 @@ export const FITTED = {
   // worst point 0.01 cm off, palm 0.6°, fingers 1.3°
   "path|weak-hand|out:up+contra|2h|linear:up+contra": [
     { UpperArm: [-0.544, -0.133, 0.56], LowerArm: [0, -0.063, 0], Hand: [0.259, 0.156, 0.191] },
+  ],
+  // worst point 0.01 cm off, palm 0.4°, fingers 2.5°
+  "path|weak-hand|out:up+contra|2h|linear:up+ipsi": [
+    { UpperArm: [-0.221, -0.624, 0.322], LowerArm: [0, 0.252, 0], Hand: [0.427, 0.449, 0.103] },
   ],
   // worst point 0 cm off, palm 0.3°, fingers 0.2°
   "path|weak-hand|out:up+down1|1h|linear:ipsi": [
@@ -18315,6 +19059,10 @@ export const FITTED = {
   "path|weak-hand|up+contra:ipsi+up|1h|linear:up": [
     { UpperArm: [-0.08, -0.042, 0.054], LowerArm: [0, 0.17, 0], Hand: [-0.088, -0.207, 0.18] },
   ],
+  // worst point 0 cm off, palm 0.4°, fingers 0.3°
+  "path|weak-hand|up+contra:ipsi+up|1h|linear:up+contra": [
+    { UpperArm: [-0.177, -0.001, 0.162], LowerArm: [0, -0.131, 0], Hand: [0.074, -0.116, -0.04] },
+  ],
   // worst point 0 cm off, palm 0.4°, fingers 1.6°
   "path|weak-hand|up+contra:ipsi+up|1h|linear:up+ipsi": [
     { UpperArm: [0.017, -0.032, -0.128], LowerArm: [0, 0.315, 0], Hand: [-0.25, -0.183, 0.23] },
@@ -18387,6 +19135,10 @@ export const FITTED = {
   "path|weak-hand|up:contra|1h|linear:up": [
     { UpperArm: [-0.059, 0.029, 0.135], LowerArm: [0, 0.11, 0], Hand: [0.244, -0.161, 0.13] },
   ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.5°
+  "path|weak-hand|up:contra|1h|linear:up+ipsi": [
+    { UpperArm: [-0.017, -0.069, 0.076], LowerArm: [0, 0.208, 0], Hand: [0.042, -0.279, -0.008] },
+  ],
   // worst point 0 cm off, palm 0.4°, fingers 0.1°
   "path|weak-hand|up:contra|1h|tap": [
     { UpperArm: [0.05, -0.007, 0.126], LowerArm: [0, 0.055, 0], Hand: [0.056, -0.062, -0.037] },
@@ -18395,9 +19147,17 @@ export const FITTED = {
   "path|weak-hand|up:contra|2h|linear:down": [
     { UpperArm: [-0.175, 0.058, -0.332], LowerArm: [0, -0.245, 0], Hand: [-0.091, 0.231, 0.148] },
   ],
+  // worst point 0 cm off, palm 0.2°, fingers 0.8°
+  "path|weak-hand|up:contra|2h|linear:ipsi": [
+    { UpperArm: [-0.139, -0.057, -0.254], LowerArm: [0, 0.146, 0], Hand: [-0.13, -0.201, 0.069] },
+  ],
   // worst point 0.01 cm off, palm 3.8°, fingers 2.2°
   "path|weak-hand|up:contra|2h|linear:up": [
     { UpperArm: [-0.059, 0.029, 0.135], LowerArm: [0, 0.11, 0], Hand: [0.244, -0.161, 0.13] },
+  ],
+  // worst point 0.02 cm off, palm 1.2°, fingers 0.5°
+  "path|weak-hand|up:in+ipsi|1h|linear:down": [
+    { UpperArm: [0.01, -0.2, 0.095], LowerArm: [0, -0.392, 0], Hand: [-0.013, 0.04, -0.428] },
   ],
   // worst point 0.24 cm off, palm 1.7°, fingers 10.2°
   "path|weak-hand|up:in+ipsi|1h|linear:down+contra": [
@@ -18474,6 +19234,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.8°, fingers 0.8°
   "path|weak-hand|up:ipsi+out|1h|linear:up+contra": [
     { UpperArm: [-0.11, 0.005, 0.165], LowerArm: [0, -0.141, 0], Hand: [0.201, 0.061, -0.125] },
+  ],
+  // worst point 0 cm off, palm 0.7°, fingers 0.6°
+  "path|weak-hand|up:ipsi+out|1h|linear:up+ipsi": [
+    { UpperArm: [-0.038, -0.041, -0.044], LowerArm: [0, 0.265, 0], Hand: [0.017, -0.254, -0.163] },
   ],
   // worst point 0 cm off, palm 0.4°, fingers 0.1°
   "path|weak-hand|up:ipsi+out|1h|tap": [
@@ -19769,6 +20533,10 @@ export const FITTED = {
   "turn|cheek|down:contra+in|2h": [
     { UpperArm: [-0.808, -0.239, -0.349], LowerArm: [0, -0.496, 0], Hand: [-0.51, -0.284, 1.115] },
   ],
+  // point 0.28 cm off, palm 27.4°, fingers 42.9°
+  "turn|cheek|down:contra+out|1h": [
+    { UpperArm: [-1.049, -0.693, -0.488], LowerArm: [0, -0.006, 0], Hand: [0.086, -0.917, 1.128] },
+  ],
   // point 0.16 cm off, palm 17.3°, fingers 21.3°
   "turn|cheek|down:contra|1h": [
     { UpperArm: [-0.943, -0.515, -0.432], LowerArm: [0, -0.256, 0], Hand: [-0.177, -0.643, 1.118] },
@@ -19795,6 +20563,10 @@ export const FITTED = {
   ],
   // point 0.1 cm off, palm 13.5°, fingers 14.1°
   "turn|cheek|down:ipsi|1h": [
+    { UpperArm: [-0.765, 0.303, 0.888], LowerArm: [0, -0.606, 0], Hand: [-1.451, -0.29, 1.247] },
+  ],
+  // point 0.1 cm off, palm 13.5°, fingers 14.1°
+  "turn|cheek|down:ipsi|2h": [
     { UpperArm: [-0.765, 0.303, 0.888], LowerArm: [0, -0.606, 0], Hand: [-1.451, -0.29, 1.247] },
   ],
   // point 0.28 cm off, palm 27.4°, fingers 42.9°
@@ -19945,6 +20717,10 @@ export const FITTED = {
   "turn|cheek|out:ipsi|1h": [
     { UpperArm: [-0.659, 0.402, 0.79], LowerArm: [0, -0.494, 0], Hand: [1.816, -1.339, -1.479] },
   ],
+  // point 0.11 cm off, palm 24.7°, fingers 16.8°
+  "turn|cheek|out:ipsi|2h": [
+    { UpperArm: [-0.659, 0.402, 0.79], LowerArm: [0, -0.494, 0], Hand: [1.816, -1.339, -1.479] },
+  ],
   // point 0.03 cm off, palm 3.9°, fingers 6.3°
   "turn|cheek|out:up+contra|1h": [
     { UpperArm: [-0.83, -0.698, -0.497], LowerArm: [0, 0.067, 0], Hand: [0.857, 0.478, 0.45] },
@@ -19999,6 +20775,10 @@ export const FITTED = {
   ],
   // point 0.18 cm off, palm 17.3°, fingers 30.1°
   "turn|cheek|up:ipsi+out|1h": [
+    { UpperArm: [-0.916, 0.518, 0.781], LowerArm: [0, -0.432, 0], Hand: [1.131, -0.38, -1.723] },
+  ],
+  // point 0.18 cm off, palm 17.3°, fingers 30.1°
+  "turn|cheek|up:ipsi+out|2h": [
     { UpperArm: [-0.916, 0.518, 0.781], LowerArm: [0, -0.432, 0], Hand: [1.131, -0.38, -1.723] },
   ],
   // point 0.11 cm off, palm 13.3°, fingers 13°
@@ -20072,6 +20852,10 @@ export const FITTED = {
   // point 0.01 cm off, palm 1.4°, fingers 3.2°
   "turn|chest-front|down+ipsi:contra+down|2h": [
     { UpperArm: [-0.219, 0.022, -0.153], LowerArm: [0, 0.126, 0], Hand: [1.342, 0.634, 0.945] },
+  ],
+  // point 0.02 cm off, palm 3.4°, fingers 3.3°
+  "turn|chest-front|down:contra+in|1h": [
+    { UpperArm: [-0.186, 0.044, -0.019], LowerArm: [0, -0.109, 0], Hand: [0.153, 0.965, 1.02] },
   ],
   // point 0.02 cm off, palm 8.8°, fingers 6.5°
   "turn|chest-front|down:contra+out|1h": [
@@ -21137,6 +21921,10 @@ export const FITTED = {
   "turn|chin|up:contra+in|1h": [
     { UpperArm: [-0.803, -0.619, 0.407], LowerArm: [0, -0.117, 0], Hand: [0.731, 1.744, 0.633] },
   ],
+  // point 0.23 cm off, palm 42.6°, fingers 11.2°
+  "turn|chin|up:contra+in|2h": [
+    { UpperArm: [-0.687, -0.506, 0.546], LowerArm: [0, -0.269, 0], Hand: [0.943, 1.88, 0.232] },
+  ],
   // point 0.32 cm off, palm 50.3°, fingers 34.6°
   "turn|chin|up:contra|1h": [
     { UpperArm: [-0.18, -0.453, -0.039], LowerArm: [0, 0.249, 0], Hand: [-2, -0.8, -1.017] },
@@ -21250,6 +22038,10 @@ export const FITTED = {
     { UpperArm: [0.02, 0.349, 0.254], LowerArm: [0, -0.419, 0], Hand: [-0.019, 0.98, 0.565] },
   ],
   // point 0.41 cm off, palm 37.5°, fingers 49.5°
+  "turn|eye|down:out+contra|1h": [
+    { UpperArm: [-0.178, -0.001, -0.328], LowerArm: [0, 0.234, 0], Hand: [0.764, 0.436, 0.201] },
+  ],
+  // point 0.41 cm off, palm 37.5°, fingers 49.5°
   "turn|eye|down:out+contra|2h": [
     { UpperArm: [-0.178, -0.001, -0.328], LowerArm: [0, 0.234, 0], Hand: [0.764, 0.436, 0.201] },
   ],
@@ -21359,6 +22151,10 @@ export const FITTED = {
   ],
   // point 0.06 cm off, palm 18.8°, fingers 11.3°
   "turn|eye|up+contra:ipsi+up|1h": [
+    { UpperArm: [-0.175, 1.098, 0.389], LowerArm: [0, -0.012, 0], Hand: [-1.541, -1.239, 1.091] },
+  ],
+  // point 0.06 cm off, palm 18.8°, fingers 11.3°
+  "turn|eye|up+contra:ipsi+up|2h": [
     { UpperArm: [-0.175, 1.098, 0.389], LowerArm: [0, -0.012, 0], Hand: [-1.541, -1.239, 1.091] },
   ],
   // point 0.4 cm off, palm 39.6°, fingers 34.8°
@@ -21632,6 +22428,10 @@ export const FITTED = {
   // point 0.03 cm off, palm 1.9°, fingers 11.2°
   "turn|forehead|ipsi:in|1h": [
     { UpperArm: [-0.382, 0.367, 0.022], LowerArm: [0, -0.705, 0], Hand: [-0.224, -0.533, 1.13] },
+  ],
+  // point 0.02 cm off, palm 1.2°, fingers 7°
+  "turn|forehead|ipsi:in|2h": [
+    { UpperArm: [-0.26, 0.029, 0.474], LowerArm: [0, -0.712, 0], Hand: [-0.542, -1.029, 0.343] },
   ],
   // point 0.12 cm off, palm 6.5°, fingers 29.1°
   "turn|forehead|out+contra:ipsi+out|1h": [
@@ -21919,6 +22719,10 @@ export const FITTED = {
   ],
   // point 0.16 cm off, palm 11.4°, fingers 53.6°
   "turn|head|in:down+ipsi|1h": [
+    { UpperArm: [-0.44, 0.099, 0.759], LowerArm: [0, -0.789, 0], Hand: [-0.877, 1.324, 0.737] },
+  ],
+  // point 0.16 cm off, palm 11.4°, fingers 53.6°
+  "turn|head|in:down+ipsi|2h": [
     { UpperArm: [-0.44, 0.099, 0.759], LowerArm: [0, -0.789, 0], Hand: [-0.877, 1.324, 0.737] },
   ],
   // point 0.3 cm off, palm 29.9°, fingers 90.5°
@@ -23925,7 +24729,9 @@ export const FITTED_NOTES = {
   "path|cheek|contra+down:up+contra|2h|linear:down+contra": "worst point 0.02 cm off, palm 1.6°, fingers 2.6°",
   "path|cheek|contra+down:up+contra|2h|linear:ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
   "path|cheek|contra+down:up+contra|2h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 1°",
+  "path|cheek|contra+down:up+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 1.3°, fingers 0.8°",
   "path|cheek|contra+down:up+contra|2h|linear:up": "worst point 0.07 cm off, palm 5.5°, fingers 4.9°",
+  "path|cheek|contra+down:up+contra|2h|linear:up+contra": "worst point 0.01 cm off, palm 0.5°, fingers 0.7°",
   "path|cheek|contra+down:up+contra|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 1°",
   "path|cheek|contra+down:up+contra|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|cheek|contra+in:out+contra|1h|linear:contra": "worst point 0.06 cm off, palm 5.1°, fingers 5.1°",
@@ -23976,7 +24782,10 @@ export const FITTED_NOTES = {
   "path|cheek|contra:up|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.1°, fingers 0.5°",
   "path|cheek|contra:up|2h|linear:up": "worst point 0 cm off, palm 0.3°, fingers 1.3°",
   "path|cheek|contra:up|2h|linear:up+contra": "worst point 0 cm off, palm 0.7°, fingers 0.8°",
+  "path|cheek|contra:up|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 1.4°",
   "path|cheek|contra:up|2h|tap": "worst point 0.04 cm off, palm 0.7°, fingers 2.2°",
+  "path|cheek|down+contra:contra+up|1h|linear:down": "worst point 0.01 cm off, palm 1.1°, fingers 0.7°",
+  "path|cheek|down+contra:contra+up|1h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 1°",
   "path|cheek|down+contra:contra+up|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.6°",
   "path|cheek|down+contra:contra+up|1h|linear:up+contra": "worst point 0.01 cm off, palm 0.6°, fingers 0.8°",
   "path|cheek|down+contra:contra+up|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
@@ -23987,6 +24796,8 @@ export const FITTED_NOTES = {
   "path|cheek|down:contra+in|1h|linear:contra": "worst point 0.02 cm off, palm 1.2°, fingers 1.1°",
   "path|cheek|down:contra+in|1h|linear:ipsi": "worst point 0.02 cm off, palm 2.7°, fingers 2.8°",
   "path|cheek|down:contra+in|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
+  "path|cheek|down:contra+in|2h|linear:out": "worst point 0.03 cm off, palm 3.8°, fingers 3.7°",
+  "path|cheek|down:contra+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 0.6°, fingers 0.6°",
   "path|cheek|down:contra|1h|linear:contra": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
   "path|cheek|down:contra|1h|linear:down": "worst point 0.01 cm off, palm 0.7°, fingers 0.6°",
   "path|cheek|down:contra|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
@@ -24009,10 +24820,13 @@ export const FITTED_NOTES = {
   "path|cheek|down:in|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|cheek|down:in|2h|linear:out": "worst point 0.07 cm off, palm 8.3°, fingers 7.8°",
   "path|cheek|down:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
+  "path|cheek|down:ipsi+out|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 0.7°",
+  "path|cheek|down:ipsi+out|2h|linear:out": "worst point 0 cm off, palm 0.7°, fingers 0.1°",
   "path|cheek|down:ipsi+out|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|cheek|down:ipsi|1h|linear:down": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|cheek|down:ipsi|1h|linear:ipsi": "worst point 0.02 cm off, palm 1°, fingers 1.3°",
   "path|cheek|down:ipsi|1h|linear:up": "worst point 0.38 cm off, palm 32.5°, fingers 29.7°",
+  "path|cheek|down:ipsi|2h|linear:ipsi": "worst point 0.02 cm off, palm 1°, fingers 1.4°",
   "path|cheek|down:out+contra|1h|linear:contra": "worst point 0.01 cm off, palm 1.4°, fingers 2.1°",
   "path|cheek|down:out+contra|1h|linear:down": "worst point 0.03 cm off, palm 2°, fingers 3.9°",
   "path|cheek|down:out+contra|1h|linear:ipsi": "worst point 0.03 cm off, palm 3.2°, fingers 4°",
@@ -24022,7 +24836,9 @@ export const FITTED_NOTES = {
   "path|cheek|down:out+contra|2h|linear:down": "worst point 0.03 cm off, palm 2°, fingers 3.9°",
   "path|cheek|down:out+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.6°",
   "path|cheek|down:out|1h|linear:down": "worst point 0.06 cm off, palm 3.7°, fingers 10.3°",
+  "path|cheek|down:out|1h|linear:down+contra": "worst point 0.14 cm off, palm 3.9°, fingers 7.5°",
   "path|cheek|down:out|1h|linear:down+ipsi": "worst point 0.02 cm off, palm 1.4°, fingers 2°",
+  "path|cheek|down:out|1h|linear:ipsi": "worst point 0.07 cm off, palm 3.4°, fingers 2.8°",
   "path|cheek|down:out|1h|linear:out": "worst point 0.01 cm off, palm 1.3°, fingers 1.6°",
   "path|cheek|down:out|1h|linear:up": "worst point 0.29 cm off, palm 17.2°, fingers 22°",
   "path|cheek|down:out|1h|tap": "worst point 0.02 cm off, palm 1.4°, fingers 3.8°",
@@ -24055,6 +24871,7 @@ export const FITTED_NOTES = {
   "path|cheek|in:contra|2h|linear:out": "worst point 0.02 cm off, palm 3.5°, fingers 1.5°",
   "path|cheek|in:contra|2h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.8°",
   "path|cheek|in:down|1h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.1°",
+  "path|cheek|in:down|1h|linear:ipsi": "worst point 0.02 cm off, palm 0.6°, fingers 2.3°",
   "path|cheek|in:down|1h|tap": "worst point 0.01 cm off, palm 0.2°, fingers 1.4°",
   "path|cheek|in:down|2h|tap": "worst point 0.06 cm off, palm 0.5°, fingers 3.2°",
   "path|cheek|in:ipsi+up|1h|linear:down": "worst point 0.01 cm off, palm 1.5°, fingers 0.5°",
@@ -24113,10 +24930,12 @@ export const FITTED_NOTES = {
   "path|cheek|ipsi:down|1h|linear:down+contra": "worst point 0 cm off, palm 0.7°, fingers 1.1°",
   "path|cheek|ipsi:down|1h|linear:ipsi": "worst point 0.02 cm off, palm 0.4°, fingers 2.4°",
   "path|cheek|ipsi:down|1h|linear:out": "worst point 0.03 cm off, palm 1.9°, fingers 9°",
+  "path|cheek|ipsi:down|1h|linear:up": "worst point 2.13 cm off, palm 31.3°, fingers 34.9°",
   "path|cheek|ipsi:down|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.4°",
   "path|cheek|ipsi:in|1h|linear:contra": "worst point 0.01 cm off, palm 0.8°, fingers 2.7°",
   "path|cheek|ipsi:in|1h|linear:down": "worst point 0.01 cm off, palm 0.3°, fingers 1.7°",
   "path|cheek|ipsi:in|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.9°, fingers 2°",
+  "path|cheek|ipsi:in|1h|linear:out": "worst point 0.02 cm off, palm 1°, fingers 5.6°",
   "path|cheek|ipsi:in|1h|linear:up": "worst point 0.29 cm off, palm 10.4°, fingers 25°",
   "path|cheek|ipsi:in|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|cheek|out+contra:ipsi+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 0.6°",
@@ -24139,6 +24958,8 @@ export const FITTED_NOTES = {
   "path|cheek|out:ipsi|1h|linear:down": "worst point 0.02 cm off, palm 0.6°, fingers 3.4°",
   "path|cheek|out:ipsi|1h|linear:ipsi": "worst point 0.01 cm off, palm 2°, fingers 1.3°",
   "path|cheek|out:ipsi|1h|linear:out": "worst point 0 cm off, palm 1.2°, fingers 0.7°",
+  "path|cheek|out:ipsi|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
+  "path|cheek|out:ipsi|2h|linear:ipsi": "worst point 0.01 cm off, palm 2°, fingers 1.3°",
   "path|cheek|out:up+contra|1h|linear:contra": "worst point 0.02 cm off, palm 2.3°, fingers 4.8°",
   "path|cheek|out:up+contra|1h|linear:down": "worst point 0.04 cm off, palm 3.3°, fingers 4.9°",
   "path|cheek|out:up+contra|1h|linear:down+contra": "worst point 0.05 cm off, palm 5.2°, fingers 8°",
@@ -24193,10 +25014,14 @@ export const FITTED_NOTES = {
   "path|cheek|up:contra|1h|linear:down": "worst point 0.04 cm off, palm 6.4°, fingers 1.4°",
   "path|cheek|up:contra|1h|tap": "worst point 0.01 cm off, palm 0.9°, fingers 1.9°",
   "path|cheek|up:contra|2h|linear:ipsi": "worst point 0.03 cm off, palm 7.3°, fingers 5.4°",
+  "path|cheek|up:in|1h|linear:down": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|cheek|up:in|1h|linear:out": "worst point 0.01 cm off, palm 1.5°, fingers 1.3°",
   "path|cheek|up:in|2h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
+  "path|cheek|up:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.6°, fingers 0.2°",
   "path|cheek|up:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|cheek|up:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
+  "path|cheek|up:ipsi+out|2h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 0.3°",
+  "path|cheek|up:ipsi|1h|linear:contra": "worst point 0.02 cm off, palm 1.9°, fingers 1.9°",
   "path|cheek|up:ipsi|1h|linear:down": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|cheek|up:ipsi|1h|linear:out": "worst point 0 cm off, palm 0.7°, fingers 0.1°",
   "path|cheek|up:ipsi|1h|linear:up": "worst point 0.29 cm off, palm 22.2°, fingers 22°",
@@ -24227,6 +25052,7 @@ export const FITTED_NOTES = {
   "path|chest-front|contra+down:up+contra|2h|linear:down+contra": "worst point 0.02 cm off, palm 5.7°, fingers 1.9°",
   "path|chest-front|contra+down:up+contra|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 1.7°, fingers 3.3°",
   "path|chest-front|contra+down:up+contra|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.9°, fingers 3°",
+  "path|chest-front|contra+down:up+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 3.3°, fingers 1.4°",
   "path|chest-front|contra+down:up+contra|2h|linear:up+contra": "worst point 0.01 cm off, palm 1.4°, fingers 1.6°",
   "path|chest-front|contra+down:up+contra|2h|tap": "worst point 0 cm off, palm 0°, fingers 0.1°",
   "path|chest-front|contra+in:out+contra|1h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 1°",
@@ -24282,6 +25108,8 @@ export const FITTED_NOTES = {
   "path|chest-front|down+ipsi:contra+down|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 1.7°",
   "path|chest-front|down+ipsi:contra+down|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0°",
   "path|chest-front|down+ipsi:contra+down|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0°",
+  "path|chest-front|down:contra+in|1h|linear:out": "worst point 0.01 cm off, palm 0.9°, fingers 1.8°",
+  "path|chest-front|down:contra+in|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.4°",
   "path|chest-front|down:contra|1h|linear:contra": "worst point 0.01 cm off, palm 0.7°, fingers 1.4°",
   "path|chest-front|down:contra|1h|linear:down": "worst point 0.01 cm off, palm 1.7°, fingers 0.5°",
   "path|chest-front|down:contra|1h|linear:down+contra": "worst point 0.01 cm off, palm 2°, fingers 1.3°",
@@ -24303,6 +25131,7 @@ export const FITTED_NOTES = {
   "path|chest-front|down:ipsi+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 2.4°",
   "path|chest-front|down:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chest-front|down:ipsi+out|2h|linear:down": "worst point 0 cm off, palm 1.2°, fingers 0.3°",
+  "path|chest-front|down:ipsi+out|2h|linear:down+contra": "worst point 0.01 cm off, palm 2.7°, fingers 2.8°",
   "path|chest-front|down:ipsi+out|2h|linear:out+ipsi": "worst point 0.02 cm off, palm 0.7°, fingers 4.5°",
   "path|chest-front|down:ipsi|1h|linear:down": "worst point 0.01 cm off, palm 2.1°, fingers 0.8°",
   "path|chest-front|down:ipsi|1h|linear:out": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
@@ -24355,6 +25184,7 @@ export const FITTED_NOTES = {
   "path|chest-front|in:contra+down|1h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.6°",
   "path|chest-front|in:contra+down|1h|linear:ipsi": "worst point 0 cm off, palm 0.6°, fingers 1.1°",
   "path|chest-front|in:contra+down|1h|linear:out": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
+  "path|chest-front|in:contra+down|1h|linear:up": "worst point 0.01 cm off, palm 1.1°, fingers 1.4°",
   "path|chest-front|in:contra+down|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 1°, fingers 2°",
   "path|chest-front|in:contra+down|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chest-front|in:contra+down|2h|linear:down": "worst point 0 cm off, palm 0.9°, fingers 0.3°",
@@ -24362,6 +25192,7 @@ export const FITTED_NOTES = {
   "path|chest-front|in:contra+down|2h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.6°",
   "path|chest-front|in:contra+down|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|chest-front|in:contra+down|2h|linear:up": "worst point 0.01 cm off, palm 1.3°, fingers 1.1°",
+  "path|chest-front|in:contra+down|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.9°, fingers 1.1°",
   "path|chest-front|in:contra+down|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0°",
   "path|chest-front|in:contra+in2|2h|linear:out+up": "worst point 0 cm off, palm 0.5°, fingers 0.1°",
   "path|chest-front|in:contra+in2|2h|linear:up": "worst point 0 cm off, palm 1.1°, fingers 0.2°",
@@ -24387,6 +25218,7 @@ export const FITTED_NOTES = {
   "path|chest-front|in:contra|2h|linear:ipsi": "worst point 0 cm off, palm 0.6°, fingers 1°",
   "path|chest-front|in:contra|2h|linear:out": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|chest-front|in:contra|2h|linear:out+contra": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
+  "path|chest-front|in:contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
   "path|chest-front|in:contra|2h|linear:up": "worst point 0 cm off, palm 1°, fingers 0.2°",
   "path|chest-front|in:contra|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.8°, fingers 1°",
   "path|chest-front|in:contra|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0°",
@@ -24394,6 +25226,7 @@ export const FITTED_NOTES = {
   "path|chest-front|in:down+ipsi|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|chest-front|in:down+ipsi|1h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.5°",
   "path|chest-front|in:down+ipsi|1h|linear:out": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
+  "path|chest-front|in:down+ipsi|1h|linear:out+contra": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|chest-front|in:down+ipsi|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
   "path|chest-front|in:down+ipsi|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chest-front|in:down+ipsi|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
@@ -24408,6 +25241,7 @@ export const FITTED_NOTES = {
   "path|chest-front|in:down|2h|linear:out": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|chest-front|in:ipsi+up|1h|linear:down": "worst point 0 cm off, palm 0.6°, fingers 0.8°",
   "path|chest-front|in:ipsi+up|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.4°",
+  "path|chest-front|in:ipsi+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.8°, fingers 0.5°",
   "path|chest-front|in:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.3°",
   "path|chest-front|in:ipsi+up|2h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 0.5°",
   "path|chest-front|in:ipsi+up|2h|linear:down+contra": "worst point 0.01 cm off, palm 0.7°, fingers 1.4°",
@@ -24451,11 +25285,14 @@ export const FITTED_NOTES = {
   "path|chest-front|in:up|1h|linear:ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
   "path|chest-front|in:up|1h|linear:out": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
   "path|chest-front|in:up|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
+  "path|chest-front|in:up|1h|linear:up": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
   "path|chest-front|in:up|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
   "path|chest-front|in:up|2h|linear:contra": "worst point 0 cm off, palm 1°, fingers 0.4°",
   "path|chest-front|in:up|2h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.6°",
   "path|chest-front|in:up|2h|linear:down+contra": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
+  "path|chest-front|in:up|2h|linear:ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
   "path|chest-front|in:up|2h|linear:out": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
+  "path|chest-front|in:up|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.2°",
   "path|chest-front|in:up|2h|linear:up": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|chest-front|in:up|2h|tap": "worst point 0 cm off, palm 0°, fingers 0.1°",
   "path|chest-front|ipsi+up:down+ipsi|1h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 1.7°",
@@ -24493,6 +25330,7 @@ export const FITTED_NOTES = {
   "path|chest-front|out:down+ipsi|1h|linear:out+contra": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
   "path|chest-front|out:down+ipsi|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|chest-front|out:ipsi+up|1h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 1.2°",
+  "path|chest-front|out:ipsi+up|1h|linear:down+contra": "worst point 0.02 cm off, palm 0.8°, fingers 4°",
   "path|chest-front|out:ipsi+up|1h|linear:ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.4°",
   "path|chest-front|out:ipsi+up|2h|linear:down": "worst point 0.04 cm off, palm 6.3°, fingers 4.1°",
   "path|chest-front|out:ipsi+up|2h|linear:down+contra": "worst point 0.05 cm off, palm 12.1°, fingers 3.5°",
@@ -24537,11 +25375,14 @@ export const FITTED_NOTES = {
   "path|chest-front|out:up|2h|linear:up": "worst point 0.08 cm off, palm 5.8°, fingers 11.7°",
   "path|chest-front|up+contra:ipsi+up|1h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
   "path|chest-front|up+contra:ipsi+up|1h|linear:down+ipsi": "worst point 0.02 cm off, palm 5.1°, fingers 2.1°",
+  "path|chest-front|up+contra:ipsi+up|1h|linear:ipsi": "worst point 0.02 cm off, palm 3.8°, fingers 1.9°",
   "path|chest-front|up+contra:ipsi+up|1h|linear:out": "worst point 0 cm off, palm 0.7°, fingers 0.1°",
   "path|chest-front|up+contra:ipsi+up|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 3.1°, fingers 1.6°",
+  "path|chest-front|up+contra:ipsi+up|1h|linear:up+contra": "worst point 0.01 cm off, palm 1.6°, fingers 0.7°",
   "path|chest-front|up+contra:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0°",
   "path|chest-front|up+contra:ipsi+up|2h|linear:contra": "worst point 0.04 cm off, palm 6.3°, fingers 8.1°",
   "path|chest-front|up+contra:ipsi+up|2h|linear:down": "worst point 0.01 cm off, palm 2.2°, fingers 0.3°",
+  "path|chest-front|up+contra:ipsi+up|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0°",
   "path|chest-front|up:contra|1h|linear:contra": "worst point 0 cm off, palm 0.6°, fingers 1°",
   "path|chest-front|up:contra|1h|linear:down": "worst point 0.01 cm off, palm 3.8°, fingers 1°",
   "path|chest-front|up:contra|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 1.8°, fingers 0.5°",
@@ -24572,6 +25413,7 @@ export const FITTED_NOTES = {
   "path|chest-front|up:ipsi|2h|linear:up": "worst point 0.04 cm off, palm 6.9°, fingers 7.6°",
   "path|chest-front|up:ipsi|2h|tap": "worst point 0 cm off, palm 1.2°, fingers 0.3°",
   "path|chest-front|up:out+contra|1h|linear:down": "worst point 0 cm off, palm 0.9°, fingers 0.6°",
+  "path|chest-front|up:out+contra|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.9°",
   "path|chest-front|up:out+contra|1h|linear:out": "worst point 0 cm off, palm 0.1°, fingers 0.3°",
   "path|chest-front|up:out+contra|1h|linear:out+contra": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
   "path|chest-front|up:out+contra|1h|linear:up": "worst point 0 cm off, palm 0.8°, fingers 0.6°",
@@ -24637,6 +25479,7 @@ export const FITTED_NOTES = {
   "path|chest|contra+in:out+contra|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.6°",
   "path|chest|contra+in:out+contra|2h|linear:ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.5°",
   "path|chest|contra+in:out+contra|2h|linear:out": "worst point 0 cm off, palm 0.1°, fingers 0.8°",
+  "path|chest|contra+in:out+contra|2h|linear:out+contra": "worst point 0.19 cm off, palm 12.1°, fingers 12.7°",
   "path|chest|contra+in:out+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.6°",
   "path|chest|contra+in:out+contra|2h|linear:up": "worst point 0.05 cm off, palm 3.8°, fingers 9.2°",
   "path|chest|contra+in:out+contra|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.4°",
@@ -24644,6 +25487,7 @@ export const FITTED_NOTES = {
   "path|chest|contra:out|1h|linear:contra": "worst point 0.75 cm off, palm 35.1°, fingers 33.3°",
   "path|chest|contra:out|1h|linear:down": "worst point 0.07 cm off, palm 1.8°, fingers 1.8°",
   "path|chest|contra:out|1h|linear:down+contra": "worst point 1.97 cm off, palm 21.2°, fingers 19.6°",
+  "path|chest|contra:out|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.8°",
   "path|chest|contra:out|1h|linear:ipsi": "worst point 0.01 cm off, palm 1°, fingers 0.6°",
   "path|chest|contra:out|1h|linear:out": "worst point 0.08 cm off, palm 2.2°, fingers 1.3°",
   "path|chest|contra:out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 0.9°",
@@ -24689,10 +25533,13 @@ export const FITTED_NOTES = {
   "path|chest|down+ipsi:contra+down|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 1.4°, fingers 0.3°",
   "path|chest|down+ipsi:contra+down|1h|linear:ipsi": "worst point 0.01 cm off, palm 1.1°, fingers 0.7°",
   "path|chest|down+ipsi:contra+down|1h|linear:out": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
+  "path|chest|down+ipsi:contra+down|1h|linear:out+contra": "worst point 0 cm off, palm 0.2°, fingers 0.7°",
   "path|chest|down+ipsi:contra+down|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.4°",
   "path|chest|down+ipsi:contra+down|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 0.3°",
   "path|chest|down+ipsi:contra+down|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0°",
+  "path|chest|down+ipsi:contra+down|2h|linear:down+contra": "worst point 0.01 cm off, palm 0.1°, fingers 1.3°",
   "path|chest|down+ipsi:contra+down|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 1.5°, fingers 0.4°",
+  "path|chest|down+ipsi:contra+down|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.1°, fingers 0.5°",
   "path|chest|down+ipsi:contra+down|2h|linear:up": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|chest|down+ipsi:contra+down|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 0.4°",
   "path|chest|down:contra+in|1h|linear:down": "worst point 0.01 cm off, palm 1.7°, fingers 0.9°",
@@ -24710,6 +25557,7 @@ export const FITTED_NOTES = {
   "path|chest|down:contra|1h|linear:contra": "worst point 0.01 cm off, palm 0.5°, fingers 2.2°",
   "path|chest|down:contra|1h|linear:down": "worst point 0 cm off, palm 1°, fingers 0.3°",
   "path|chest|down:contra|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.9°, fingers 2.5°",
+  "path|chest|down:contra|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 2°, fingers 2.9°",
   "path|chest|down:contra|1h|linear:ipsi": "worst point 0.01 cm off, palm 1°, fingers 2°",
   "path|chest|down:contra|1h|linear:out": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chest|down:contra|1h|linear:out+contra": "worst point 0.01 cm off, palm 0.2°, fingers 1.6°",
@@ -24766,6 +25614,7 @@ export const FITTED_NOTES = {
   "path|chest|down:ipsi|1h|linear:up": "worst point 0 cm off, palm 0.6°, fingers 0.4°",
   "path|chest|down:ipsi|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.7°",
   "path|chest|down:ipsi|1h|tap": "worst point 0 cm off, palm 0°, fingers 0.2°",
+  "path|chest|down:ipsi|2h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
   "path|chest|down:ipsi|2h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 0.1°",
   "path|chest|down:ipsi|2h|linear:out": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
   "path|chest|down:ipsi|2h|tap": "worst point 0 cm off, palm 0°, fingers 0.1°",
@@ -24849,6 +25698,7 @@ export const FITTED_NOTES = {
   "path|chest|in:contra+ipsi4|2h|linear:out": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|chest|in:contra+up4|2h|linear:down": "worst point 0 cm off, palm 1°, fingers 0.5°",
   "path|chest|in:contra+up|1h|linear:down": "worst point 0 cm off, palm 0.6°, fingers 0.6°",
+  "path|chest|in:contra+up|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|chest|in:contra+up|1h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|chest|in:contra+up|1h|tap": "worst point 0 cm off, palm 0°, fingers 0°",
   "path|chest|in:contra|1h|linear:contra": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
@@ -24879,6 +25729,7 @@ export const FITTED_NOTES = {
   "path|chest|in:down+ipsi|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
   "path|chest|in:down+ipsi|1h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|chest|in:down+ipsi|1h|linear:out+contra": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
+  "path|chest|in:down+ipsi|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|chest|in:down+ipsi|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
   "path|chest|in:down+ipsi|1h|tap": "worst point 0 cm off, palm 0°, fingers 0.1°",
   "path|chest|in:down+ipsi|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.6°",
@@ -24994,6 +25845,7 @@ export const FITTED_NOTES = {
   "path|chest|ipsi+up:down+ipsi|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|chest|ipsi+up:down+ipsi|1h|tap": "worst point 0 cm off, palm 0°, fingers 0.2°",
   "path|chest|ipsi+up:down+ipsi|2h|linear:down+contra": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
+  "path|chest|ipsi+up:down+ipsi|2h|linear:up": "worst point 0.01 cm off, palm 0.5°, fingers 0.4°",
   "path|chest|ipsi+up:down+ipsi|2h|linear:up+contra": "worst point 0.01 cm off, palm 0.7°, fingers 0.3°",
   "path|chest|ipsi+up:down+ipsi|2h|tap": "worst point 0 cm off, palm 0°, fingers 0.2°",
   "path|chest|ipsi:down|1h|linear:contra": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
@@ -25020,6 +25872,7 @@ export const FITTED_NOTES = {
   "path|chest|ipsi:in|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.1°, fingers 0.2°",
   "path|chest|ipsi:in|2h|linear:up": "worst point 0 cm off, palm 0.1°, fingers 0.3°",
   "path|chest|out+contra:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.8°, fingers 0.9°",
+  "path|chest|out+contra:ipsi+out|1h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|chest|out+contra:ipsi+out|1h|linear:out": "worst point 0.01 cm off, palm 0.3°, fingers 1.3°",
   "path|chest|out+contra:ipsi+out|1h|linear:out+ipsi": "worst point 0.14 cm off, palm 4.2°, fingers 4.5°",
   "path|chest|out+contra:ipsi+out|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 1.5°",
@@ -25027,6 +25880,7 @@ export const FITTED_NOTES = {
   "path|chest|out+contra:ipsi+out|2h|linear:down": "worst point 0 cm off, palm 0.8°, fingers 0.9°",
   "path|chest|out+contra:ipsi+out|2h|linear:out": "worst point 0.01 cm off, palm 0.7°, fingers 0.7°",
   "path|chest|out+contra:ipsi+out|2h|linear:out+ipsi": "worst point 0.04 cm off, palm 1.5°, fingers 2.7°",
+  "path|chest|out+contra:ipsi+out|2h|linear:up": "worst point 0.02 cm off, palm 1.3°, fingers 0.7°",
   "path|chest|out:contra+down|1h|linear:out": "worst point 0.01 cm off, palm 2.3°, fingers 0.9°",
   "path|chest|out:contra+down|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 2.9°, fingers 0.6°",
   "path|chest|out:contra+down|1h|linear:up": "worst point 0 cm off, palm 0.8°, fingers 0.3°",
@@ -25047,6 +25901,7 @@ export const FITTED_NOTES = {
   "path|chest|out:down+ipsi|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.2°",
   "path|chest|out:down+ipsi|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0°",
   "path|chest|out:down|1h|linear:down": "worst point 0.01 cm off, palm 1°, fingers 1.1°",
+  "path|chest|out:down|1h|linear:ipsi": "worst point 0.01 cm off, palm 1.7°, fingers 0.8°",
   "path|chest|out:down|1h|linear:out": "worst point 0.01 cm off, palm 2.1°, fingers 0.5°",
   "path|chest|out:down|1h|tap": "worst point 0 cm off, palm 0.7°, fingers 0.3°",
   "path|chest|out:down|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.5°, fingers 0.7°",
@@ -25083,6 +25938,7 @@ export const FITTED_NOTES = {
   "path|chest|out:up+contra|1h|linear:out+contra": "worst point 0.02 cm off, palm 3.2°, fingers 3.9°",
   "path|chest|out:up+contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 2.9°",
   "path|chest|out:up+contra|1h|linear:up": "worst point 0.01 cm off, palm 0.8°, fingers 2°",
+  "path|chest|out:up+contra|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 3.4°",
   "path|chest|out:up+contra|1h|tap": "worst point 0 cm off, palm 0°, fingers 0°",
   "path|chest|out:up+contra|2h|linear:contra": "worst point 0.03 cm off, palm 2.9°, fingers 7.3°",
   "path|chest|out:up+contra|2h|linear:down+contra": "worst point 0.03 cm off, palm 0.7°, fingers 2.5°",
@@ -25101,6 +25957,7 @@ export const FITTED_NOTES = {
   "path|chest|out:up|1h|linear:out+contra": "worst point 0 cm off, palm 0.5°, fingers 0.1°",
   "path|chest|out:up|1h|linear:out+ipsi": "worst point 1.19 cm off, palm 11.3°, fingers 28.4°",
   "path|chest|out:up|1h|linear:up": "worst point 0.16 cm off, palm 4.5°, fingers 21.4°",
+  "path|chest|out:up|1h|linear:up+contra": "worst point 0.01 cm off, palm 0.2°, fingers 1°",
   "path|chest|out:up|1h|linear:up+ipsi": "worst point 1.05 cm off, palm 32.1°, fingers 42.5°",
   "path|chest|out:up|1h|tap": "worst point 0.02 cm off, palm 0.9°, fingers 2.7°",
   "path|chest|out:up|2h|linear:contra": "worst point 0 cm off, palm 0°, fingers 0.1°",
@@ -25123,6 +25980,7 @@ export const FITTED_NOTES = {
   "path|chest|up+contra:ipsi+up|1h|linear:up": "worst point 0 cm off, palm 0.4°, fingers 1.1°",
   "path|chest|up+contra:ipsi+up|1h|linear:up+contra": "worst point 0.02 cm off, palm 2.4°, fingers 5.5°",
   "path|chest|up+contra:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.5°",
+  "path|chest|up+contra:ipsi+up|2h|linear:down": "worst point 0.03 cm off, palm 1.5°, fingers 5.2°",
   "path|chest|up+contra:ipsi+up|2h|linear:down+contra": "worst point 0.04 cm off, palm 9.3°, fingers 1.3°",
   "path|chest|up+contra:ipsi+up|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.6°",
   "path|chest|up+contra:ipsi+up|2h|linear:out": "worst point 0.01 cm off, palm 0.5°, fingers 2°",
@@ -25132,6 +25990,7 @@ export const FITTED_NOTES = {
   "path|chest|up:contra+in|1h|linear:down": "worst point 0 cm off, palm 0.8°, fingers 0.2°",
   "path|chest|up:contra+in|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 1°",
   "path|chest|up:contra+in|1h|linear:up": "worst point 0.01 cm off, palm 4.8°, fingers 1.2°",
+  "path|chest|up:contra+in|1h|linear:up+contra": "worst point 0 cm off, palm 0.6°, fingers 0.4°",
   "path|chest|up:contra+in|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chest|up:contra+in|2h|linear:down": "worst point 0 cm off, palm 0.8°, fingers 0.5°",
   "path|chest|up:contra+in|2h|linear:down+contra": "worst point 0.01 cm off, palm 1.6°, fingers 0.8°",
@@ -25153,6 +26012,7 @@ export const FITTED_NOTES = {
   "path|chest|up:contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 3.2°, fingers 2.5°",
   "path|chest|up:contra|1h|linear:up": "worst point 0.04 cm off, palm 5.3°, fingers 4.6°",
   "path|chest|up:contra|1h|linear:up+contra": "worst point 0.06 cm off, palm 3.7°, fingers 3.5°",
+  "path|chest|up:contra|1h|linear:up+ipsi": "worst point 0.03 cm off, palm 6.8°, fingers 6.9°",
   "path|chest|up:contra|1h|tap": "worst point 0 cm off, palm 1°, fingers 0.7°",
   "path|chest|up:contra|2h|linear:contra": "worst point 0.46 cm off, palm 10.6°, fingers 14.8°",
   "path|chest|up:contra|2h|linear:down": "worst point 0.02 cm off, palm 4.3°, fingers 2°",
@@ -25186,6 +26046,7 @@ export const FITTED_NOTES = {
   "path|chest|up:ipsi+out|1h|linear:out+contra": "worst point 0.3 cm off, palm 9.3°, fingers 24.2°",
   "path|chest|up:ipsi+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 1.9°",
   "path|chest|up:ipsi+out|1h|linear:up": "worst point 0.08 cm off, palm 9.2°, fingers 8.7°",
+  "path|chest|up:ipsi+out|1h|linear:up+contra": "worst point 0.26 cm off, palm 11.3°, fingers 22.6°",
   "path|chest|up:ipsi+out|1h|tap": "worst point 0.02 cm off, palm 1°, fingers 2.1°",
   "path|chest|up:ipsi+out|2h|linear:contra": "worst point 0.5 cm off, palm 6.7°, fingers 38°",
   "path|chest|up:ipsi+out|2h|linear:down": "worst point 0.01 cm off, palm 0.5°, fingers 2°",
@@ -25265,6 +26126,7 @@ export const FITTED_NOTES = {
   "path|chin|contra+down:up+contra|2h|linear:down": "worst point 0.01 cm off, palm 1°, fingers 0.8°",
   "path|chin|contra+down:up+contra|2h|linear:down+contra": "worst point 0.02 cm off, palm 2.6°, fingers 1.8°",
   "path|chin|contra+down:up+contra|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 1.1°",
+  "path|chin|contra+down:up+contra|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 0.8°",
   "path|chin|contra+down:up+contra|2h|linear:out": "worst point 0 cm off, palm 0.6°, fingers 0.5°",
   "path|chin|contra+down:up+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 1.2°, fingers 0.6°",
   "path|chin|contra+down:up+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
@@ -25275,6 +26137,7 @@ export const FITTED_NOTES = {
   "path|chin|contra+in:out+contra|1h|linear:down+contra": "worst point 0.2 cm off, palm 16.2°, fingers 16.2°",
   "path|chin|contra+in:out+contra|1h|linear:out": "worst point 0.01 cm off, palm 2.1°, fingers 1.4°",
   "path|chin|contra+in:out+contra|1h|linear:out+contra": "worst point 0.02 cm off, palm 2.4°, fingers 2°",
+  "path|chin|contra+in:out+contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 2°, fingers 0.6°",
   "path|chin|contra+in:out+contra|1h|linear:up": "worst point 0.06 cm off, palm 4.8°, fingers 4°",
   "path|chin|contra+in:out+contra|1h|linear:up+ipsi": "worst point 0.05 cm off, palm 4.2°, fingers 3.8°",
   "path|chin|contra+in:out+contra|1h|tap": "worst point 0.1 cm off, palm 2.4°, fingers 3.2°",
@@ -25287,9 +26150,11 @@ export const FITTED_NOTES = {
   "path|chin|contra:out|1h|linear:contra": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|chin|contra:out|1h|linear:down": "worst point 0.06 cm off, palm 3.8°, fingers 5.3°",
   "path|chin|contra:out|1h|linear:down+contra": "worst point 0.01 cm off, palm 1.1°, fingers 0.7°",
+  "path|chin|contra:out|1h|linear:down+ipsi": "worst point 1.25 cm off, palm 22.8°, fingers 39.2°",
   "path|chin|contra:out|1h|linear:ipsi": "worst point 0.36 cm off, palm 22.9°, fingers 27°",
   "path|chin|contra:out|1h|linear:out": "worst point 0.02 cm off, palm 1.9°, fingers 2.4°",
   "path|chin|contra:out|1h|linear:out+contra": "worst point 0 cm off, palm 0.7°, fingers 0.3°",
+  "path|chin|contra:out|1h|linear:out+ipsi": "worst point 0.2 cm off, palm 10.8°, fingers 19.6°",
   "path|chin|contra:out|1h|linear:up": "worst point 0.06 cm off, palm 4.5°, fingers 5.3°",
   "path|chin|contra:out|1h|linear:up+ipsi": "worst point 0.18 cm off, palm 4.7°, fingers 8.7°",
   "path|chin|contra:out|1h|tap": "worst point 0.08 cm off, palm 2.7°, fingers 2.3°",
@@ -25327,27 +26192,31 @@ export const FITTED_NOTES = {
   "path|chin|contra:up|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 1.5°, fingers 1.5°",
   "path|chin|contra:up|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chin|down+contra:contra+up|1h|linear:contra": "worst point 0.01 cm off, palm 1.3°, fingers 1.1°",
+  "path|chin|down+contra:contra+up|1h|linear:out": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
   "path|chin|down+contra:contra+up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
   "path|chin|down+ipsi:contra+down|1h|linear:down+contra": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
   "path|chin|down+ipsi:contra+down|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
   "path|chin|down+ipsi:contra+down|1h|linear:out": "worst point 0.09 cm off, palm 3.8°, fingers 3.3°",
+  "path|chin|down+ipsi:contra+down|1h|linear:up+ipsi": "worst point 0.15 cm off, palm 14.2°, fingers 18.6°",
   "path|chin|down+ipsi:contra+down|1h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|chin|down+ipsi:contra+down|2h|linear:contra": "worst point 0.04 cm off, palm 1.6°, fingers 2.1°",
   "path|chin|down+ipsi:contra+down|2h|linear:down+contra": "worst point 0 cm off, palm 0.5°, fingers 0.2°",
   "path|chin|down:contra+down4|1h|linear:down": "worst point 0.01 cm off, palm 1.5°, fingers 0.9°",
+  "path|chin|down:contra+in|1h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 0.7°",
+  "path|chin|down:contra+in|1h|linear:out+contra": "worst point 0 cm off, palm 0.6°, fingers 0.4°",
   "path|chin|down:contra+in|1h|linear:up": "worst point 0.2 cm off, palm 19.6°, fingers 19.5°",
   "path|chin|down:contra+in|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|chin|down:contra+in|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|chin|down:contra|1h|linear:contra": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|chin|down:contra|1h|linear:down": "worst point 0.01 cm off, palm 0.7°, fingers 0.3°",
   "path|chin|down:contra|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.9°, fingers 0.6°",
-  "path|chin|down:contra|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 0.5°",
   "path|chin|down:contra|1h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|chin|down:contra|1h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 0.6°",
   "path|chin|down:contra|1h|linear:out+contra": "worst point 0 cm off, palm 0.8°, fingers 0.4°",
   "path|chin|down:contra|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.3°",
   "path|chin|down:contra|1h|linear:up": "worst point 0.23 cm off, palm 21.2°, fingers 22.2°",
   "path|chin|down:contra|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
+  "path|chin|down:contra|2h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|chin|down:contra|2h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.6°",
   "path|chin|down:contra|2h|linear:ipsi": "worst point 0.03 cm off, palm 3.2°, fingers 3.8°",
   "path|chin|down:contra|2h|linear:out": "worst point 0 cm off, palm 0.5°, fingers 0.1°",
@@ -25356,21 +26225,25 @@ export const FITTED_NOTES = {
   "path|chin|down:contra|2h|linear:up": "worst point 0.21 cm off, palm 21°, fingers 20.3°",
   "path|chin|down:contra|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|chin|down:in+ipsi|1h|linear:down+contra": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
+  "path|chin|down:in+ipsi|1h|linear:up": "worst point 1.14 cm off, palm 46.5°, fingers 32.2°",
   "path|chin|down:in|1h|linear:contra": "worst point 0.04 cm off, palm 3.5°, fingers 4°",
   "path|chin|down:in|1h|linear:down": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|chin|down:in|1h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|chin|down:in|1h|linear:out": "worst point 0.08 cm off, palm 7.3°, fingers 7.4°",
   "path|chin|down:in|1h|linear:up": "worst point 0.21 cm off, palm 22.2°, fingers 21.5°",
+  "path|chin|down:in|1h|tap": "worst point 0.01 cm off, palm 0.7°, fingers 0.7°",
   "path|chin|down:in|2h|linear:down": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|chin|down:in|2h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|chin|down:in|2h|linear:out": "worst point 0.06 cm off, palm 6.1°, fingers 5.8°",
   "path|chin|down:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
+  "path|chin|down:ipsi+out|1h|linear:down+contra": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|chin|down:ipsi+out|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.1°, fingers 0.3°",
   "path|chin|down:ipsi+out|1h|linear:ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
   "path|chin|down:ipsi+out|1h|linear:out": "worst point 0 cm off, palm 0.6°, fingers 0.2°",
   "path|chin|down:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|chin|down:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|chin|down:ipsi+out|2h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
+  "path|chin|down:ipsi+out|2h|linear:down+contra": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
   "path|chin|down:ipsi+out|2h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.3°",
   "path|chin|down:ipsi+out|2h|linear:out+contra": "worst point 0.01 cm off, palm 1.6°, fingers 0.6°",
   "path|chin|down:ipsi+out|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
@@ -25380,6 +26253,7 @@ export const FITTED_NOTES = {
   "path|chin|down:ipsi|1h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
   "path|chin|down:ipsi|1h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.5°",
   "path|chin|down:ipsi|1h|linear:out": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
+  "path|chin|down:ipsi|1h|linear:out+contra": "worst point 0.3 cm off, palm 10°, fingers 9.7°",
   "path|chin|down:ipsi|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.2°, fingers 0.7°",
   "path|chin|down:ipsi|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chin|down:ipsi|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
@@ -25395,9 +26269,11 @@ export const FITTED_NOTES = {
   "path|chin|down:out+contra|1h|tap": "worst point 0.01 cm off, palm 1°, fingers 1.3°",
   "path|chin|down:out+contra|2h|linear:down": "worst point 0.04 cm off, palm 2.6°, fingers 6.7°",
   "path|chin|down:out+contra|2h|linear:down+contra": "worst point 0.11 cm off, palm 2.7°, fingers 5.8°",
+  "path|chin|down:out+contra|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 0.2°",
   "path|chin|down:out+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 1°, fingers 0.7°",
   "path|chin|down:out+contra|2h|linear:up": "worst point 0.24 cm off, palm 23.4°, fingers 20°",
   "path|chin|down:out+contra|2h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.3°",
+  "path|chin|down:out|1h|linear:contra": "worst point 0.08 cm off, palm 2°, fingers 5.3°",
   "path|chin|down:out|1h|linear:down": "worst point 0.08 cm off, palm 3.9°, fingers 14.7°",
   "path|chin|down:out|1h|linear:down+contra": "worst point 0.14 cm off, palm 3.9°, fingers 8.3°",
   "path|chin|down:out|1h|linear:down+ipsi": "worst point 0.05 cm off, palm 2.9°, fingers 8°",
@@ -25414,8 +26290,10 @@ export const FITTED_NOTES = {
   "path|chin|down:out|2h|linear:ipsi": "worst point 0.07 cm off, palm 3.1°, fingers 3°",
   "path|chin|down:out|2h|linear:out": "worst point 0.01 cm off, palm 1.8°, fingers 1.3°",
   "path|chin|down:out|2h|linear:out+contra": "worst point 0.07 cm off, palm 2.2°, fingers 4.2°",
+  "path|chin|down:out|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 1°, fingers 0.1°",
   "path|chin|down:out|2h|linear:up": "worst point 0.19 cm off, palm 19.5°, fingers 16.4°",
   "path|chin|in+contra:contra+out|1h|linear:down+contra": "worst point 0.74 cm off, palm 21.1°, fingers 26.8°",
+  "path|chin|in+contra:contra+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.9°, fingers 0.6°",
   "path|chin|in+contra:contra+out|1h|tap": "worst point 0.06 cm off, palm 5.7°, fingers 6.6°",
   "path|chin|in+ipsi:contra+in|1h|linear:down+contra": "worst point 0 cm off, palm 1.1°, fingers 0.3°",
   "path|chin|in+ipsi:contra+in|1h|linear:out": "worst point 0.01 cm off, palm 0.7°, fingers 1.7°",
@@ -25468,11 +26346,13 @@ export const FITTED_NOTES = {
   "path|chin|in:down|1h|linear:up": "worst point 0.19 cm off, palm 4°, fingers 27.2°",
   "path|chin|in:down|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.9°",
   "path|chin|in:down|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.4°, fingers 0.7°",
+  "path|chin|in:down|2h|linear:up": "worst point 0.19 cm off, palm 6.4°, fingers 29.1°",
   "path|chin|in:ipsi+up|1h|linear:contra": "worst point 0.01 cm off, palm 1.4°, fingers 1.7°",
   "path|chin|in:ipsi+up|1h|linear:down": "worst point 0.01 cm off, palm 1.6°, fingers 1.7°",
   "path|chin|in:ipsi+up|1h|linear:down+contra": "worst point 0.01 cm off, palm 1.6°, fingers 1.8°",
   "path|chin|in:ipsi+up|1h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|chin|in:ipsi+up|1h|linear:out": "worst point 0.01 cm off, palm 3.2°, fingers 1.5°",
+  "path|chin|in:ipsi+up|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 2.5°, fingers 0.7°",
   "path|chin|in:ipsi+up|1h|linear:up": "worst point 0.01 cm off, palm 1°, fingers 0.9°",
   "path|chin|in:ipsi+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|chin|in:ipsi+up|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 0.9°",
@@ -25507,10 +26387,12 @@ export const FITTED_NOTES = {
   "path|chin|in:up+contra|2h|linear:down": "worst point 0.01 cm off, palm 0.6°, fingers 0.3°",
   "path|chin|in:up+contra|2h|linear:down+contra": "worst point 0.42 cm off, palm 13.8°, fingers 12.2°",
   "path|chin|in:up+contra|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 0.8°",
+  "path|chin|in:up+contra|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 1.3°",
   "path|chin|in:up+contra|2h|linear:out": "worst point 0 cm off, palm 0.8°, fingers 0.4°",
   "path|chin|in:up+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 1°, fingers 0.9°",
   "path|chin|in:up+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 1°",
   "path|chin|in:up+contra|2h|linear:up": "worst point 0.01 cm off, palm 2.1°, fingers 1.8°",
+  "path|chin|in:up+contra|2h|linear:up+ipsi": "worst point 0.02 cm off, palm 1.9°, fingers 1.8°",
   "path|chin|in:up+contra|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|chin|in:up+ipsi2|1h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.2°",
   "path|chin|in:up|1h|linear:contra": "worst point 0 cm off, palm 0.5°, fingers 0.3°",
@@ -25539,6 +26421,7 @@ export const FITTED_NOTES = {
   "path|chin|ipsi+out:in+ipsi|1h|linear:out": "worst point 0.01 cm off, palm 1.8°, fingers 3.2°",
   "path|chin|ipsi+up:down+ipsi|1h|linear:up+contra": "worst point 0.18 cm off, palm 8.6°, fingers 27.7°",
   "path|chin|ipsi:down|1h|linear:down": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
+  "path|chin|ipsi:down|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 1°",
   "path|chin|ipsi:down|1h|linear:out": "worst point 0.28 cm off, palm 7.1°, fingers 16.7°",
   "path|chin|ipsi:down|1h|linear:up": "worst point 1.48 cm off, palm 31.4°, fingers 41.6°",
   "path|chin|ipsi:down|1h|tap": "worst point 0.01 cm off, palm 0.8°, fingers 2.8°",
@@ -25555,6 +26438,7 @@ export const FITTED_NOTES = {
   "path|chin|out+contra:ipsi+out|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.9°, fingers 2.4°",
   "path|chin|out+contra:ipsi+out|1h|linear:out": "worst point 0 cm off, palm 1.5°, fingers 0.3°",
   "path|chin|out+contra:ipsi+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 1.1°",
+  "path|chin|out+contra:ipsi+out|1h|linear:up": "worst point 0.01 cm off, palm 1.6°, fingers 0.8°",
   "path|chin|out+contra:ipsi+out|1h|linear:up+ipsi": "worst point 0.02 cm off, palm 2.3°, fingers 2°",
   "path|chin|out+contra:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.7°, fingers 0.1°",
   "path|chin|out:contra+down|1h|linear:down": "worst point 0.01 cm off, palm 1.2°, fingers 0°",
@@ -25637,6 +26521,7 @@ export const FITTED_NOTES = {
   "path|chin|up+contra:ipsi+up|2h|linear:down": "worst point 0.01 cm off, palm 0.7°, fingers 1.3°",
   "path|chin|up+contra:ipsi+up|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.5°",
   "path|chin|up+contra:ipsi+up|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 1.5°",
+  "path|chin|up:contra+in|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|chin|up:contra|1h|linear:contra": "worst point 0.01 cm off, palm 1.4°, fingers 3.1°",
   "path|chin|up:contra|1h|linear:down": "worst point 0.02 cm off, palm 4.6°, fingers 5°",
   "path|chin|up:contra|1h|linear:ipsi": "worst point 0.02 cm off, palm 2.9°, fingers 2.2°",
@@ -25650,10 +26535,14 @@ export const FITTED_NOTES = {
   "path|chin|up:in+ipsi|1h|linear:up": "worst point 0.26 cm off, palm 18.7°, fingers 18.2°",
   "path|chin|up:in+ipsi|2h|linear:down": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|chin|up:in+ipsi|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.3°",
+  "path|chin|up:in|1h|linear:ipsi": "worst point 0.02 cm off, palm 1.7°, fingers 5°",
   "path|chin|up:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
+  "path|chin|up:ipsi+out|1h|linear:down+contra": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
   "path|chin|up:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.7°",
   "path|chin|up:ipsi+out|1h|linear:up+contra": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|chin|up:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
+  "path|chin|up:ipsi+out|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 0.8°",
+  "path|chin|up:ipsi+out|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|chin|up:ipsi|1h|linear:contra": "worst point 0.06 cm off, palm 3.2°, fingers 9.6°",
   "path|chin|up:ipsi|1h|linear:down": "worst point 0.01 cm off, palm 0.5°, fingers 0.7°",
   "path|chin|up:ipsi|1h|linear:ipsi": "worst point 0.02 cm off, palm 1.2°, fingers 3.7°",
@@ -25666,6 +26555,7 @@ export const FITTED_NOTES = {
   "path|chin|up:ipsi|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.5°",
   "path|chin|up:out+contra|1h|linear:down": "worst point 0.09 cm off, palm 7.7°, fingers 13.6°",
   "path|chin|up:out+contra|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 0.6°",
+  "path|chin|up:out+contra|1h|linear:out": "worst point 0.01 cm off, palm 1.7°, fingers 1.5°",
   "path|chin|up:out+contra|1h|linear:out+contra": "worst point 0.03 cm off, palm 3.3°, fingers 3.3°",
   "path|chin|up:out+contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.4°, fingers 0.2°",
   "path|chin|up:out+contra|1h|linear:up": "worst point 0.29 cm off, palm 17.4°, fingers 21.1°",
@@ -25690,6 +26580,7 @@ export const FITTED_NOTES = {
   "path|chin|up:out|2h|linear:out+contra": "worst point 0.02 cm off, palm 2.4°, fingers 4.1°",
   "path|chin|up:out|2h|linear:out+ipsi": "worst point 0.14 cm off, palm 11.2°, fingers 23.3°",
   "path|chin|up:out|2h|linear:up": "worst point 0.08 cm off, palm 6.8°, fingers 11°",
+  "path|chin|up:out|2h|linear:up+contra": "worst point 0.04 cm off, palm 3.4°, fingers 3.7°",
   "path|eye|contra+down:up+contra|1h|linear:contra": "worst point 0 cm off, palm 0.9°, fingers 0.7°",
   "path|eye|contra+down:up+contra|1h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.4°",
   "path|eye|contra+down:up+contra|1h|linear:down+contra": "worst point 0.01 cm off, palm 1.3°, fingers 0.9°",
@@ -25706,6 +26597,7 @@ export const FITTED_NOTES = {
   "path|eye|contra+down:up+contra|2h|linear:out": "worst point 0 cm off, palm 0.8°, fingers 1.3°",
   "path|eye|contra:out|1h|linear:down": "worst point 0.1 cm off, palm 1.1°, fingers 5.3°",
   "path|eye|contra:out|1h|linear:down+contra": "worst point 0.02 cm off, palm 3.2°, fingers 3.1°",
+  "path|eye|contra:out|1h|linear:up+ipsi": "worst point 2.17 cm off, palm 22°, fingers 27.9°",
   "path|eye|contra:out|1h|tap": "worst point 0.03 cm off, palm 0.5°, fingers 0.5°",
   "path|eye|contra:out|2h|linear:down": "worst point 0.09 cm off, palm 2.9°, fingers 6.6°",
   "path|eye|contra:out|2h|linear:out": "worst point 0.01 cm off, palm 1°, fingers 2.2°",
@@ -25726,8 +26618,11 @@ export const FITTED_NOTES = {
   "path|eye|contra:up|2h|linear:down+contra": "worst point 0.01 cm off, palm 0.9°, fingers 1.3°",
   "path|eye|contra:up|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.3°, fingers 1.1°",
   "path|eye|contra:up|2h|linear:out": "worst point 0 cm off, palm 0.6°, fingers 1.1°",
+  "path|eye|contra:up|2h|linear:out+contra": "worst point 0 cm off, palm 0.5°, fingers 1°",
+  "path|eye|contra:up|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 1°, fingers 0.9°",
   "path|eye|contra:up|2h|linear:up": "worst point 0.02 cm off, palm 1.5°, fingers 1.5°",
   "path|eye|contra:up|2h|linear:up+contra": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
+  "path|eye|contra:up|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.8°",
   "path|eye|contra:up|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.5°",
   "path|eye|down:contra+in|1h|tap": "worst point 0.02 cm off, palm 1.9°, fingers 1.9°",
   "path|eye|down:contra+ipsi4|1h|twist": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
@@ -25738,6 +26633,7 @@ export const FITTED_NOTES = {
   "path|eye|down:contra|2h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.6°",
   "path|eye|down:contra|2h|linear:ipsi": "worst point 0.04 cm off, palm 4.1°, fingers 4°",
   "path|eye|down:contra|2h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 0.8°",
+  "path|eye|down:out+contra|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.4°",
   "path|eye|down:out+out4|2h|linear:out": "worst point 0 cm off, palm 0.7°, fingers 1.6°",
   "path|eye|down:out|1h|linear:contra": "worst point 0.01 cm off, palm 1°, fingers 1.6°",
   "path|eye|in:contra+down|1h|linear:down+contra": "worst point 0.02 cm off, palm 3.8°, fingers 0.8°",
@@ -25750,6 +26646,7 @@ export const FITTED_NOTES = {
   "path|eye|in:contra|1h|linear:up": "worst point 0.47 cm off, palm 4.7°, fingers 36.3°",
   "path|eye|in:contra|1h|tap": "worst point 0.01 cm off, palm 2.1°, fingers 0.7°",
   "path|eye|in:contra|2h|linear:contra": "worst point 0.01 cm off, palm 2.4°, fingers 0.8°",
+  "path|eye|in:contra|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 2.7°",
   "path|eye|in:contra|2h|linear:up": "worst point 0.49 cm off, palm 4.8°, fingers 36.7°",
   "path|eye|in:contra|2h|tap": "worst point 0.01 cm off, palm 2.1°, fingers 0.9°",
   "path|eye|in:down+ipsi|1h|linear:out": "worst point 0.04 cm off, palm 3.2°, fingers 5.8°",
@@ -25767,6 +26664,7 @@ export const FITTED_NOTES = {
   "path|eye|in:up+contra|1h|tap": "worst point 0 cm off, palm 1°, fingers 0.9°",
   "path|eye|in:up+contra|2h|linear:down+contra": "worst point 0.01 cm off, palm 2.3°, fingers 3.1°",
   "path|eye|in:up+contra|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 0.3°",
+  "path|eye|in:up+contra|2h|linear:ipsi": "worst point 0.03 cm off, palm 5.7°, fingers 3.7°",
   "path|eye|in:up+contra|2h|linear:out": "worst point 0.01 cm off, palm 2.2°, fingers 1.6°",
   "path|eye|in:up+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 1.1°, fingers 0.6°",
   "path|eye|in:up+contra|2h|linear:up+contra": "worst point 0.04 cm off, palm 0.4°, fingers 2.7°",
@@ -25777,9 +26675,12 @@ export const FITTED_NOTES = {
   "path|eye|in:up|1h|linear:contra": "worst point 0.01 cm off, palm 0.5°, fingers 1°",
   "path|eye|in:up|1h|linear:down": "worst point 0 cm off, palm 0.4°, fingers 2.6°",
   "path|eye|in:up|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.8°, fingers 1.1°",
+  "path|eye|in:up|1h|linear:ipsi": "worst point 0.01 cm off, palm 1.6°, fingers 2.2°",
   "path|eye|in:up|1h|linear:out": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|eye|in:up|1h|linear:out+contra": "worst point 0 cm off, palm 0.6°, fingers 1.1°",
+  "path|eye|in:up|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.8°, fingers 1°",
   "path|eye|in:up|1h|linear:up": "worst point 0.01 cm off, palm 0.5°, fingers 0.7°",
+  "path|eye|in:up|1h|linear:up+contra": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
   "path|eye|in:up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|eye|in:up|2h|linear:down": "worst point 0 cm off, palm 0.4°, fingers 2.6°",
   "path|eye|in:up|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.9°, fingers 1.3°",
@@ -25799,6 +26700,7 @@ export const FITTED_NOTES = {
   "path|eye|out:up+contra|2h|linear:up+ipsi": "worst point 0.18 cm off, palm 12.7°, fingers 17.6°",
   "path|eye|out:up|1h|linear:down": "worst point 0.01 cm off, palm 0.6°, fingers 0.7°",
   "path|eye|out:up|1h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 1.4°",
+  "path|eye|out:up|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.9°, fingers 1.3°",
   "path|eye|out:up|1h|linear:out": "worst point 0 cm off, palm 1.3°, fingers 0.4°",
   "path|eye|out:up|1h|linear:out+contra": "worst point 0 cm off, palm 0.6°, fingers 0.8°",
   "path|eye|out:up|1h|linear:up": "worst point 0.16 cm off, palm 1.9°, fingers 6.9°",
@@ -25809,6 +26711,7 @@ export const FITTED_NOTES = {
   "path|eye|out:up|2h|linear:up+ipsi": "worst point 0.04 cm off, palm 1.2°, fingers 1.8°",
   "path|eye|up+contra:ipsi+up|1h|linear:down": "worst point 0 cm off, palm 1°, fingers 0.4°",
   "path|eye|up+contra:ipsi+up|1h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
+  "path|eye|up+contra:ipsi+up|2h|linear:out": "worst point 0 cm off, palm 1.2°, fingers 0.2°",
   "path|eye|up:contra|1h|linear:up": "worst point 3.39 cm off, palm 12.5°, fingers 17°",
   "path|eye|up:ipsi|1h|linear:up": "worst point 2.13 cm off, palm 19.1°, fingers 28.7°",
   "path|eye|up:ipsi|1h|tap": "worst point 0.01 cm off, palm 0.4°, fingers 0.2°",
@@ -25836,6 +26739,7 @@ export const FITTED_NOTES = {
   "path|forehead|contra+down:up+contra|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
   "path|forehead|contra+down:up+contra|2h|linear:ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.8°",
   "path|forehead|contra+down:up+contra|2h|linear:out": "worst point 0 cm off, palm 0.8°, fingers 1.2°",
+  "path|forehead|contra+down:up+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.8°",
   "path|forehead|contra+down:up+contra|2h|linear:up": "worst point 0.08 cm off, palm 4.8°, fingers 5.8°",
   "path|forehead|contra+down:up+contra|2h|linear:up+contra": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
   "path|forehead|contra+down:up+contra|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.8°",
@@ -25843,12 +26747,14 @@ export const FITTED_NOTES = {
   "path|forehead|contra+in:out+contra|1h|linear:contra": "worst point 0.01 cm off, palm 0.4°, fingers 1.8°",
   "path|forehead|contra+in:out+contra|1h|linear:down": "worst point 0.08 cm off, palm 5.6°, fingers 5.5°",
   "path|forehead|contra+in:out+contra|1h|linear:down+contra": "worst point 0.04 cm off, palm 1.7°, fingers 2.6°",
+  "path|forehead|contra+in:out+contra|1h|linear:down+ipsi": "worst point 0.05 cm off, palm 1.1°, fingers 0.9°",
   "path|forehead|contra+in:out+contra|1h|linear:out": "worst point 0.01 cm off, palm 1.1°, fingers 2.1°",
   "path|forehead|contra+in:out+contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 1.2°",
   "path|forehead|contra+in:out+contra|1h|linear:up+ipsi": "worst point 0.14 cm off, palm 2.1°, fingers 16°",
   "path|forehead|contra+in:out+contra|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.8°",
   "path|forehead|contra+in:out+contra|2h|linear:contra": "worst point 0.01 cm off, palm 1°, fingers 3.3°",
   "path|forehead|contra+in:out+contra|2h|linear:down": "worst point 0.03 cm off, palm 2.2°, fingers 4°",
+  "path|forehead|contra+in:out+contra|2h|linear:down+contra": "worst point 0.02 cm off, palm 1.8°, fingers 5.1°",
   "path|forehead|contra+in:out+contra|2h|linear:out+contra": "worst point 0.02 cm off, palm 2.3°, fingers 5.6°",
   "path|forehead|contra+in:out+contra|2h|tap": "worst point 0.01 cm off, palm 1.3°, fingers 1.8°",
   "path|forehead|contra:out+out8+ipsi7+up2|2h|linear:out": "worst point 0.01 cm off, palm 1.8°, fingers 2.4°",
@@ -25909,6 +26815,7 @@ export const FITTED_NOTES = {
   "path|forehead|down:contra+in|1h|linear:out": "worst point 0.03 cm off, palm 3.8°, fingers 3.8°",
   "path|forehead|down:contra+in|1h|linear:out+ipsi": "worst point 0.02 cm off, palm 2.3°, fingers 2.3°",
   "path|forehead|down:contra+in|1h|tap": "worst point 0.01 cm off, palm 0.7°, fingers 0.7°",
+  "path|forehead|down:contra+in|2h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|forehead|down:contra+in|2h|linear:out+contra": "worst point 0.02 cm off, palm 2.3°, fingers 2.2°",
   "path|forehead|down:contra+out|1h|linear:up+contra": "worst point 0.16 cm off, palm 12.8°, fingers 16.5°",
   "path|forehead|down:contra+out|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.4°",
@@ -25936,6 +26843,7 @@ export const FITTED_NOTES = {
   "path|forehead|down:in|1h|linear:up": "worst point 0.3 cm off, palm 27.7°, fingers 26°",
   "path|forehead|down:in|1h|tap": "worst point 0.03 cm off, palm 2.8°, fingers 2.8°",
   "path|forehead|down:in|2h|linear:out": "worst point 0.08 cm off, palm 8.7°, fingers 8.6°",
+  "path|forehead|down:ipsi+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 1.5°, fingers 2°",
   "path|forehead|down:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.4°",
   "path|forehead|down:ipsi|1h|linear:contra": "worst point 0.08 cm off, palm 8.6°, fingers 8.7°",
   "path|forehead|down:ipsi|1h|linear:down": "worst point 0 cm off, palm 0.2°, fingers 0°",
@@ -25960,6 +26868,7 @@ export const FITTED_NOTES = {
   "path|forehead|down:out+contra|2h|linear:out+contra": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
   "path|forehead|down:out+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.4°",
   "path|forehead|down:out+contra|2h|linear:up": "worst point 0.28 cm off, palm 24.8°, fingers 20.3°",
+  "path|forehead|down:out+contra|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|forehead|down:out|1h|linear:contra": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
   "path|forehead|down:out|1h|linear:down": "worst point 0.04 cm off, palm 2.7°, fingers 4.3°",
   "path|forehead|down:out|1h|linear:down+contra": "worst point 0.02 cm off, palm 0.7°, fingers 0.9°",
@@ -25984,6 +26893,8 @@ export const FITTED_NOTES = {
   "path|forehead|in:contra+down|1h|linear:down+contra": "worst point 0.01 cm off, palm 2.7°, fingers 1.3°",
   "path|forehead|in:contra+down|1h|linear:down+ipsi": "worst point 0 cm off, palm 1.1°, fingers 0.6°",
   "path|forehead|in:contra+down|1h|linear:out+contra": "worst point 0.01 cm off, palm 4.1°, fingers 1.4°",
+  "path|forehead|in:contra+down|1h|tap": "worst point 0.01 cm off, palm 1.9°, fingers 0.5°",
+  "path|forehead|in:contra+down|2h|linear:up": "worst point 0.22 cm off, palm 4.3°, fingers 29.2°",
   "path|forehead|in:contra+up|1h|linear:out": "worst point 0.01 cm off, palm 1.8°, fingers 0.8°",
   "path|forehead|in:contra|1h|linear:contra": "worst point 0.01 cm off, palm 2.3°, fingers 1.5°",
   "path|forehead|in:contra|1h|linear:down": "worst point 0.01 cm off, palm 1.6°, fingers 0.9°",
@@ -26015,6 +26926,7 @@ export const FITTED_NOTES = {
   "path|forehead|in:down|2h|tap": "worst point 0.01 cm off, palm 2.9°, fingers 2.1°",
   "path|forehead|in:ipsi+up|1h|linear:contra": "worst point 0 cm off, palm 0.3°, fingers 1.1°",
   "path|forehead|in:ipsi+up|1h|linear:down": "worst point 0.01 cm off, palm 0.8°, fingers 0.7°",
+  "path|forehead|in:ipsi+up|1h|linear:down+contra": "worst point 0 cm off, palm 0.5°, fingers 1.2°",
   "path|forehead|in:ipsi+up|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.5°",
   "path|forehead|in:ipsi+up|1h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 0.6°",
   "path|forehead|in:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
@@ -26060,6 +26972,7 @@ export const FITTED_NOTES = {
   "path|forehead|in:up|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.7°, fingers 1°",
   "path|forehead|in:up|1h|linear:out+up": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|forehead|in:up|1h|linear:up": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
+  "path|forehead|in:up|1h|linear:up+contra": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
   "path|forehead|in:up|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 1.1°",
   "path|forehead|in:up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|forehead|in:up|2h|linear:contra": "worst point 0 cm off, palm 0.7°, fingers 1.6°",
@@ -26175,6 +27088,7 @@ export const FITTED_NOTES = {
   "path|forehead|up+contra:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
   "path|forehead|up+contra:ipsi+up|2h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 0.6°",
   "path|forehead|up+contra:ipsi+up|2h|linear:out": "worst point 0 cm off, palm 0.9°, fingers 0.9°",
+  "path|forehead|up+contra:ipsi+up|2h|linear:out+contra": "worst point 0 cm off, palm 0.8°, fingers 0.9°",
   "path|forehead|up+contra:ipsi+up|2h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.3°",
   "path|forehead|up:contra|1h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
   "path|forehead|up:contra|1h|linear:down": "worst point 0 cm off, palm 0.6°, fingers 0.7°",
@@ -26182,6 +27096,7 @@ export const FITTED_NOTES = {
   "path|forehead|up:contra|1h|linear:out": "worst point 0 cm off, palm 1.1°, fingers 0.9°",
   "path|forehead|up:contra|1h|linear:up": "worst point 1.44 cm off, palm 29.5°, fingers 27.6°",
   "path|forehead|up:contra|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
+  "path|forehead|up:contra|2h|linear:contra": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|forehead|up:contra|2h|linear:ipsi": "worst point 0.03 cm off, palm 3.4°, fingers 3.5°",
   "path|forehead|up:contra|2h|linear:up": "worst point 1.55 cm off, palm 26.8°, fingers 26.4°",
   "path|forehead|up:in|1h|linear:out": "worst point 0.01 cm off, palm 1.5°, fingers 3.3°",
@@ -26214,6 +27129,7 @@ export const FITTED_NOTES = {
   "path|forehead|up:out|2h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 0.6°",
   "path|forehead|up:out|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 1°, fingers 1.9°",
   "path|forehead|up:out|2h|linear:ipsi": "worst point 0 cm off, palm 0.7°, fingers 1.3°",
+  "path|forehead|up:out|2h|linear:out": "worst point 0 cm off, palm 1°, fingers 0.5°",
   "path|forehead|up:out|2h|linear:up": "worst point 0.14 cm off, palm 8.7°, fingers 10.6°",
   "path|forehead|up:out|2h|linear:up+ipsi": "worst point 0.56 cm off, palm 9.4°, fingers 15.3°",
   "path|forehead|up:out|2h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
@@ -26318,7 +27234,9 @@ export const FITTED_NOTES = {
   "path|head|down+ipsi:contra+down|1h|linear:out": "worst point 0.02 cm off, palm 2.4°, fingers 3.2°",
   "path|head|down+ipsi:contra+down|1h|linear:out+ipsi": "worst point 0.02 cm off, palm 2°, fingers 4.9°",
   "path|head|down+ipsi:contra+down|1h|linear:up+contra": "worst point 0.16 cm off, palm 11.6°, fingers 21°",
+  "path|head|down+ipsi:contra+down|1h|linear:up+ipsi": "worst point 0.21 cm off, palm 19.7°, fingers 20.9°",
   "path|head|down+ipsi:contra+down|1h|tap": "worst point 0.01 cm off, palm 0.8°, fingers 2.2°",
+  "path|head|down+ipsi:contra+down|2h|linear:down": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|head|down+ipsi:contra+down|2h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|head|down+ipsi:contra+down|2h|linear:ipsi": "worst point 0.24 cm off, palm 8.1°, fingers 12.1°",
   "path|head|down+ipsi:contra+down|2h|linear:out": "worst point 0.02 cm off, palm 2.4°, fingers 3.2°",
@@ -26329,6 +27247,7 @@ export const FITTED_NOTES = {
   "path|head|down:contra+in|1h|linear:out": "worst point 0.08 cm off, palm 4.6°, fingers 4.6°",
   "path|head|down:contra+in|1h|linear:out+contra": "worst point 0.01 cm off, palm 1.5°, fingers 1.2°",
   "path|head|down:contra+in|1h|linear:out+ipsi": "worst point 0.03 cm off, palm 3.2°, fingers 3.2°",
+  "path|head|down:contra+in|1h|tap": "worst point 0.01 cm off, palm 0.6°, fingers 0.7°",
   "path|head|down:contra+in|2h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|head|down:contra+in|2h|linear:out+contra": "worst point 0.01 cm off, palm 1.5°, fingers 1.2°",
   "path|head|down:contra+in|2h|linear:out+ipsi": "worst point 0.03 cm off, palm 3.2°, fingers 3.1°",
@@ -26359,6 +27278,7 @@ export const FITTED_NOTES = {
   "path|head|down:in|1h|linear:out": "worst point 0.07 cm off, palm 7.1°, fingers 7.1°",
   "path|head|down:in|1h|linear:up": "worst point 0.29 cm off, palm 27.1°, fingers 25.7°",
   "path|head|down:in|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
+  "path|head|down:in|2h|linear:down": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|head|down:in|2h|linear:out": "worst point 0.06 cm off, palm 7.1°, fingers 6.7°",
   "path|head|down:ipsi+out|1h|linear:contra": "worst point 0.11 cm off, palm 3.1°, fingers 3°",
   "path|head|down:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
@@ -26370,6 +27290,7 @@ export const FITTED_NOTES = {
   "path|head|down:ipsi+out|1h|tap": "worst point 0.07 cm off, palm 1.8°, fingers 2.2°",
   "path|head|down:ipsi+out|2h|linear:contra": "worst point 0.01 cm off, palm 1.7°, fingers 1.7°",
   "path|head|down:ipsi+out|2h|linear:down": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
+  "path|head|down:ipsi+out|2h|linear:down+contra": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|head|down:ipsi+out|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|head|down:ipsi+out|2h|linear:up": "worst point 0.32 cm off, palm 25.4°, fingers 26°",
   "path|head|down:ipsi|1h|linear:contra": "worst point 0.03 cm off, palm 3.3°, fingers 3.4°",
@@ -26404,11 +27325,13 @@ export const FITTED_NOTES = {
   "path|head|down:out|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 0.6°",
   "path|head|down:out|1h|linear:ipsi": "worst point 0.02 cm off, palm 2°, fingers 1.5°",
   "path|head|down:out|1h|linear:out": "worst point 0.01 cm off, palm 1°, fingers 1.6°",
+  "path|head|down:out|1h|linear:out+contra": "worst point 0.01 cm off, palm 0.8°, fingers 1.1°",
   "path|head|down:out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.6°, fingers 1.1°",
   "path|head|down:out|1h|linear:up": "worst point 0.19 cm off, palm 12.5°, fingers 17.9°",
   "path|head|down:out|1h|tap": "worst point 0.01 cm off, palm 1.4°, fingers 1.3°",
   "path|head|down:out|2h|linear:contra": "worst point 0 cm off, palm 0.6°, fingers 0.8°",
   "path|head|down:out|2h|linear:down": "worst point 0.05 cm off, palm 4.1°, fingers 5.6°",
+  "path|head|down:out|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 1.1°",
   "path|head|down:out|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.5°, fingers 1.4°",
   "path|head|down:out|2h|linear:out": "worst point 0.01 cm off, palm 1°, fingers 1.6°",
   "path|head|down:out|2h|linear:out+contra": "worst point 0.01 cm off, palm 0.8°, fingers 1.1°",
@@ -26475,11 +27398,13 @@ export const FITTED_NOTES = {
   "path|head|in:ipsi+up|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.8°, fingers 1.2°",
   "path|head|in:ipsi+up|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.7°",
   "path|head|in:ipsi+up|1h|linear:out": "worst point 0.01 cm off, palm 1.4°, fingers 0.8°",
+  "path|head|in:ipsi+up|1h|linear:out+contra": "worst point 0.01 cm off, palm 1.1°, fingers 1.2°",
   "path|head|in:ipsi+up|1h|linear:out+ipsi": "worst point 0 cm off, palm 1°, fingers 0.7°",
   "path|head|in:ipsi+up|1h|linear:up": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|head|in:ipsi+up|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.2°, fingers 0.8°",
   "path|head|in:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.4°",
   "path|head|in:ipsi+up|2h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 1.2°",
+  "path|head|in:ipsi+up|2h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.6°",
   "path|head|in:ipsi+up|2h|linear:down+contra": "worst point 0.01 cm off, palm 0.9°, fingers 1.1°",
   "path|head|in:ipsi+up|2h|linear:out": "worst point 0.01 cm off, palm 1.3°, fingers 0.6°",
   "path|head|in:ipsi+up|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.7°",
@@ -26501,6 +27426,7 @@ export const FITTED_NOTES = {
   "path|head|in:up+contra|1h|linear:out+contra": "worst point 0.01 cm off, palm 1.7°, fingers 1.8°",
   "path|head|in:up+contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.5°, fingers 1.1°",
   "path|head|in:up+contra|1h|linear:up": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
+  "path|head|in:up+contra|1h|linear:up+contra": "worst point 0 cm off, palm 0.5°, fingers 1°",
   "path|head|in:up+contra|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.5°, fingers 1.4°",
   "path|head|in:up+contra|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.8°",
   "path|head|in:up+contra|2h|linear:contra": "worst point 0.01 cm off, palm 1.1°, fingers 2°",
@@ -26556,6 +27482,7 @@ export const FITTED_NOTES = {
   "path|head|ipsi:in|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.5°, fingers 1.8°",
   "path|head|ipsi:in|1h|linear:out": "worst point 0.02 cm off, palm 1.3°, fingers 6.8°",
   "path|head|ipsi:in|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
+  "path|head|ipsi:in|2h|linear:down": "worst point 0.01 cm off, palm 0.3°, fingers 2°",
   "path|head|ipsi:in|2h|linear:out": "worst point 0.02 cm off, palm 1.2°, fingers 6.7°",
   "path|head|out+contra:ipsi+out|1h|linear:down": "worst point 0.02 cm off, palm 2.6°, fingers 3.7°",
   "path|head|out+contra:ipsi+out|1h|linear:down+contra": "worst point 0.03 cm off, palm 1.6°, fingers 6.7°",
@@ -26563,9 +27490,11 @@ export const FITTED_NOTES = {
   "path|head|out+contra:ipsi+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 2.2°, fingers 0.9°",
   "path|head|out+contra:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.4°",
   "path|head|out+contra:ipsi+out|1h|linear:up": "worst point 0.19 cm off, palm 10.7°, fingers 11.4°",
+  "path|head|out+contra:ipsi+out|1h|linear:up+ipsi": "worst point 0.09 cm off, palm 6.1°, fingers 11.1°",
   "path|head|out+contra:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.9°, fingers 0.4°",
   "path|head|out+contra:ipsi+out|2h|linear:out": "worst point 0 cm off, palm 1.6°, fingers 0.6°",
   "path|head|out+contra:ipsi+out|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.6°",
+  "path|head|out:contra+down|1h|linear:up": "worst point 0.19 cm off, palm 6.1°, fingers 25.5°",
   "path|head|out:contra+down|1h|tap": "worst point 0.16 cm off, palm 2.7°, fingers 7.9°",
   "path|head|out:contra+down|2h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|head|out:contra+up|1h|linear:out+ipsi": "worst point 0 cm off, palm 1.1°, fingers 0.7°",
@@ -26592,6 +27521,7 @@ export const FITTED_NOTES = {
   "path|head|out:down|2h|linear:up": "worst point 1.33 cm off, palm 20.4°, fingers 56.1°",
   "path|head|out:ipsi+up|1h|linear:contra": "worst point 0 cm off, palm 1.3°, fingers 1°",
   "path|head|out:ipsi+up|1h|linear:down": "worst point 0.01 cm off, palm 2.3°, fingers 1.1°",
+  "path|head|out:ipsi+up|1h|linear:down+contra": "worst point 0.01 cm off, palm 2°, fingers 1.2°",
   "path|head|out:ipsi+up|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 3°, fingers 1.1°",
   "path|head|out:ipsi+up|1h|linear:out": "worst point 0.01 cm off, palm 2.6°, fingers 1.2°",
   "path|head|out:ipsi+up|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 2.3°, fingers 1.5°",
@@ -26665,9 +27595,12 @@ export const FITTED_NOTES = {
   "path|head|up+contra:ipsi+up|1h|linear:out": "worst point 0 cm off, palm 1°, fingers 0.5°",
   "path|head|up+contra:ipsi+up|1h|linear:out+contra": "worst point 0 cm off, palm 0.6°, fingers 0.9°",
   "path|head|up+contra:ipsi+up|1h|linear:up": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
+  "path|head|up+contra:ipsi+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.3°, fingers 0.4°",
   "path|head|up+contra:ipsi+up|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
   "path|head|up+contra:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
+  "path|head|up+contra:ipsi+up|2h|linear:contra": "worst point 0 cm off, palm 0.6°, fingers 0.8°",
   "path|head|up+contra:ipsi+up|2h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.7°",
+  "path|head|up+contra:ipsi+up|2h|linear:down+contra": "worst point 0 cm off, palm 0.6°, fingers 0.9°",
   "path|head|up+contra:ipsi+up|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.5°",
   "path|head|up+contra:ipsi+up|2h|linear:out": "worst point 0 cm off, palm 0.8°, fingers 0.7°",
   "path|head|up+contra:ipsi+up|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.5°",
@@ -26680,6 +27613,7 @@ export const FITTED_NOTES = {
   "path|head|up:contra|1h|linear:out": "worst point 0.01 cm off, palm 1.5°, fingers 1.5°",
   "path|head|up:contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.1°, fingers 1.4°",
   "path|head|up:contra|1h|linear:up": "worst point 0.16 cm off, palm 10.5°, fingers 14.4°",
+  "path|head|up:contra|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.4°",
   "path|head|up:contra|2h|linear:down": "worst point 0.06 cm off, palm 3.5°, fingers 10.2°",
   "path|head|up:contra|2h|linear:ipsi": "worst point 0 cm off, palm 0.6°, fingers 1°",
   "path|head|up:contra|2h|linear:out": "worst point 0.01 cm off, palm 1.5°, fingers 1.5°",
@@ -26690,8 +27624,10 @@ export const FITTED_NOTES = {
   "path|head|up:in|1h|linear:out": "worst point 0 cm off, palm 0.6°, fingers 0.6°",
   "path|head|up:in|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.9°, fingers 0.4°",
   "path|head|up:in|1h|linear:up": "worst point 0.14 cm off, palm 13.2°, fingers 12.2°",
+  "path|head|up:in|2h|linear:out": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
   "path|head|up:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.1°",
   "path|head|up:ipsi+out|1h|linear:down+contra": "worst point 0 cm off, palm 0.6°, fingers 0.5°",
+  "path|head|up:ipsi+out|1h|linear:out+contra": "worst point 0 cm off, palm 0.8°, fingers 0.6°",
   "path|head|up:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|head|up:ipsi+out|1h|linear:up": "worst point 0.18 cm off, palm 13.2°, fingers 13.3°",
   "path|head|up:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
@@ -26722,6 +27658,7 @@ export const FITTED_NOTES = {
   "path|head|up:out+contra|2h|linear:down+contra": "worst point 0.11 cm off, palm 0.4°, fingers 11.2°",
   "path|head|up:out+contra|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.3°, fingers 1.7°",
   "path|head|up:out+contra|2h|linear:out": "worst point 0.01 cm off, palm 1.6°, fingers 2°",
+  "path|head|up:out+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 1.4°, fingers 1.3°",
   "path|head|up:out+contra|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.4°, fingers 1.4°",
   "path|head|up:out+contra|2h|linear:up": "worst point 0.15 cm off, palm 11.2°, fingers 13.8°",
   "path|head|up:out+contra|2h|linear:up+ipsi": "worst point 0.07 cm off, palm 6.1°, fingers 6.3°",
@@ -26755,6 +27692,7 @@ export const FITTED_NOTES = {
   "path|mouth|contra+down:up+contra|2h|linear:contra": "worst point 0.01 cm off, palm 1.2°, fingers 0.9°",
   "path|mouth|contra+down:up+contra|2h|linear:down": "worst point 0.01 cm off, palm 1°, fingers 1.1°",
   "path|mouth|contra+down:up+contra|2h|linear:down+contra": "worst point 0.01 cm off, palm 1.7°, fingers 1.1°",
+  "path|mouth|contra+down:up+contra|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.3°, fingers 1.1°",
   "path|mouth|contra+down:up+contra|2h|linear:out": "worst point 0 cm off, palm 0.8°, fingers 0.7°",
   "path|mouth|contra+down:up+contra|2h|linear:out+contra": "worst point 0.01 cm off, palm 1°, fingers 0.3°",
   "path|mouth|contra+down:up+contra|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
@@ -26762,6 +27700,7 @@ export const FITTED_NOTES = {
   "path|mouth|contra+down:up+contra|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|mouth|contra+in:out+contra|1h|linear:out": "worst point 0.03 cm off, palm 6.7°, fingers 4.9°",
   "path|mouth|contra+in:out+contra|1h|linear:out+ipsi": "worst point 0.03 cm off, palm 5.1°, fingers 5.7°",
+  "path|mouth|contra+in:out+contra|1h|tap": "worst point 0.05 cm off, palm 2.8°, fingers 1.3°",
   "path|mouth|contra+in:out+contra|2h|linear:down": "worst point 0.06 cm off, palm 3.8°, fingers 3.2°",
   "path|mouth|contra+in:out+contra|2h|linear:down+contra": "worst point 0.07 cm off, palm 7°, fingers 6.9°",
   "path|mouth|contra:out+out5|2h|linear:out": "worst point 0.01 cm off, palm 1.1°, fingers 1.5°",
@@ -26773,6 +27712,7 @@ export const FITTED_NOTES = {
   "path|mouth|contra:out|1h|linear:out+ipsi": "worst point 0.08 cm off, palm 5.5°, fingers 9.3°",
   "path|mouth|contra:out|1h|linear:up": "worst point 0.04 cm off, palm 5.5°, fingers 2.6°",
   "path|mouth|contra:out|1h|linear:up+contra": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
+  "path|mouth|contra:out|1h|linear:up+ipsi": "worst point 0.13 cm off, palm 3.6°, fingers 4.7°",
   "path|mouth|contra:out|1h|tap": "worst point 0.08 cm off, palm 2°, fingers 1.9°",
   "path|mouth|contra:out|2h|linear:contra": "worst point 0.01 cm off, palm 2.2°, fingers 1.6°",
   "path|mouth|contra:out|2h|linear:down": "worst point 0.19 cm off, palm 16.5°, fingers 12.4°",
@@ -26866,6 +27806,7 @@ export const FITTED_NOTES = {
   "path|mouth|in:contra+ipsi3|2h|linear:up+ipsi": "worst point 0.03 cm off, palm 0.3°, fingers 5.8°",
   "path|mouth|in:contra+up|1h|linear:down": "worst point 0.03 cm off, palm 1.7°, fingers 6°",
   "path|mouth|in:contra+up|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 1.1°",
+  "path|mouth|in:contra+up|1h|linear:out": "worst point 0 cm off, palm 0.8°, fingers 0.4°",
   "path|mouth|in:contra+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|mouth|in:contra+up|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|mouth|in:contra|1h|linear:contra": "worst point 0.01 cm off, palm 1.2°, fingers 1.4°",
@@ -26875,6 +27816,7 @@ export const FITTED_NOTES = {
   "path|mouth|in:contra|1h|linear:out": "worst point 0.02 cm off, palm 5.7°, fingers 2.6°",
   "path|mouth|in:contra|1h|linear:out+ipsi": "worst point 0.02 cm off, palm 4.3°, fingers 0.4°",
   "path|mouth|in:contra|1h|linear:up": "worst point 0.91 cm off, palm 10.3°, fingers 23.6°",
+  "path|mouth|in:contra|1h|linear:up+ipsi": "worst point 0.02 cm off, palm 1.1°, fingers 4.1°",
   "path|mouth|in:contra|1h|tap": "worst point 0.01 cm off, palm 2.9°, fingers 1.2°",
   "path|mouth|in:contra|2h|linear:contra": "worst point 0.01 cm off, palm 1.1°, fingers 0.4°",
   "path|mouth|in:contra|2h|linear:down": "worst point 0.02 cm off, palm 2.1°, fingers 3.3°",
@@ -26891,10 +27833,13 @@ export const FITTED_NOTES = {
   "path|mouth|in:ipsi+up|1h|linear:contra": "worst point 0.01 cm off, palm 1.5°, fingers 2.2°",
   "path|mouth|in:ipsi+up|1h|linear:down": "worst point 0.02 cm off, palm 3.4°, fingers 1.4°",
   "path|mouth|in:ipsi+up|1h|linear:down+contra": "worst point 0.02 cm off, palm 3.2°, fingers 3.1°",
+  "path|mouth|in:ipsi+up|1h|linear:down+ipsi": "worst point 0.02 cm off, palm 1.7°, fingers 1.9°",
   "path|mouth|in:ipsi+up|1h|linear:ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|mouth|in:ipsi+up|1h|linear:out": "worst point 0.01 cm off, palm 1.7°, fingers 1.4°",
+  "path|mouth|in:ipsi+up|1h|linear:out+contra": "worst point 0.01 cm off, palm 1.9°, fingers 2.4°",
   "path|mouth|in:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.7°, fingers 0.6°",
   "path|mouth|in:ipsi+up|2h|linear:ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
+  "path|mouth|in:ipsi+up|2h|tap": "worst point 0 cm off, palm 0.8°, fingers 0.4°",
   "path|mouth|in:ipsi|1h|linear:down": "worst point 0.01 cm off, palm 1.3°, fingers 1.8°",
   "path|mouth|in:ipsi|1h|linear:out": "worst point 0.08 cm off, palm 5.9°, fingers 8.7°",
   "path|mouth|in:ipsi|1h|linear:up": "worst point 0.17 cm off, palm 6.5°, fingers 26.6°",
@@ -26956,11 +27901,13 @@ export const FITTED_NOTES = {
   "path|mouth|ipsi:down|2h|linear:out+ipsi": "worst point 0.05 cm off, palm 2.2°, fingers 8.7°",
   "path|mouth|ipsi:in|1h|linear:out": "worst point 0.04 cm off, palm 1.7°, fingers 9.3°",
   "path|mouth|ipsi:in|1h|linear:up": "worst point 0.21 cm off, palm 18.9°, fingers 17.4°",
+  "path|mouth|out+contra:ipsi+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 1.7°, fingers 0.7°",
   "path|mouth|out+contra:ipsi+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.2°, fingers 0.5°",
   "path|mouth|out+contra:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.9°, fingers 0.5°",
   "path|mouth|out+contra:ipsi+out|2h|linear:out": "worst point 0.01 cm off, palm 1.7°, fingers 0.4°",
   "path|mouth|out+contra:ipsi+out|2h|linear:out+ipsi": "worst point 0.03 cm off, palm 3.2°, fingers 3.5°",
   "path|mouth|out+contra:ipsi+out|2h|linear:up+ipsi": "worst point 0.04 cm off, palm 5.8°, fingers 4.8°",
+  "path|mouth|out:contra+down|1h|linear:out": "worst point 0 cm off, palm 1°, fingers 0°",
   "path|mouth|out:contra+down|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
   "path|mouth|out:contra|1h|linear:down": "worst point 0.01 cm off, palm 1.5°, fingers 2°",
   "path|mouth|out:contra|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.1°, fingers 2.3°",
@@ -26971,6 +27918,7 @@ export const FITTED_NOTES = {
   "path|mouth|out:down|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|mouth|out:ipsi+up|1h|linear:ipsi": "worst point 0 cm off, palm 0.1°, fingers 0.8°",
   "path|mouth|out:ipsi+up|1h|linear:out": "worst point 0.01 cm off, palm 1.9°, fingers 1.3°",
+  "path|mouth|out:ipsi+up|1h|linear:out+ipsi": "worst point 0 cm off, palm 1°, fingers 0.1°",
   "path|mouth|out:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.7°, fingers 0.5°",
   "path|mouth|out:ipsi+up|2h|linear:out": "worst point 0.01 cm off, palm 1.8°, fingers 0.8°",
   "path|mouth|out:ipsi|1h|linear:down": "worst point 0.01 cm off, palm 2.4°, fingers 2°",
@@ -27021,9 +27969,11 @@ export const FITTED_NOTES = {
   "path|mouth|up+contra:ipsi+up|2h|linear:down+contra": "worst point 0.01 cm off, palm 0.6°, fingers 1.1°",
   "path|mouth|up+contra:ipsi+up|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
   "path|mouth|up:contra|1h|linear:down": "worst point 0.02 cm off, palm 2.4°, fingers 4.2°",
+  "path|mouth|up:contra|1h|linear:ipsi": "worst point 0.01 cm off, palm 1.4°, fingers 2.5°",
   "path|mouth|up:contra|1h|linear:out": "worst point 0.01 cm off, palm 1.4°, fingers 0.5°",
   "path|mouth|up:contra|1h|linear:up": "worst point 0 cm off, palm 0.8°, fingers 0.8°",
   "path|mouth|up:contra|2h|linear:out": "worst point 0.01 cm off, palm 1.4°, fingers 0.5°",
+  "path|mouth|up:contra|2h|linear:up": "worst point 0 cm off, palm 0.8°, fingers 0.9°",
   "path|mouth|up:ipsi+out|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.4°, fingers 1°",
   "path|mouth|up:ipsi+out|2h|linear:down": "worst point 0.01 cm off, palm 0.4°, fingers 0.3°",
   "path|mouth|up:ipsi|1h|linear:contra": "worst point 0 cm off, palm 0.6°, fingers 0.9°",
@@ -27036,6 +27986,7 @@ export const FITTED_NOTES = {
   "path|mouth|up:out+contra|1h|linear:contra": "worst point 0.04 cm off, palm 1.8°, fingers 3.6°",
   "path|mouth|up:out+contra|1h|linear:down": "worst point 0.41 cm off, palm 6.3°, fingers 14.5°",
   "path|mouth|up:out+contra|1h|linear:ipsi": "worst point 0.07 cm off, palm 0.6°, fingers 10.4°",
+  "path|mouth|up:out+contra|1h|linear:out": "worst point 0.02 cm off, palm 0.5°, fingers 1.2°",
   "path|mouth|up:out+contra|1h|linear:up": "worst point 0.05 cm off, palm 3.9°, fingers 7.3°",
   "path|mouth|up:out+contra|2h|linear:up": "worst point 0.02 cm off, palm 1.1°, fingers 4.4°",
   "path|mouth|up:out|1h|linear:down": "worst point 0.05 cm off, palm 2.9°, fingers 4.6°",
@@ -27045,6 +27996,7 @@ export const FITTED_NOTES = {
   "path|mouth|up:out|2h|linear:contra": "worst point 0 cm off, palm 0.5°, fingers 0.9°",
   "path|mouth|up:out|2h|linear:ipsi": "worst point 0.1 cm off, palm 8.1°, fingers 13°",
   "path|mouth|up:out|2h|linear:out": "worst point 0.01 cm off, palm 1.2°, fingers 1°",
+  "path|mouth|up:out|2h|linear:up+ipsi": "worst point 0.04 cm off, palm 4°, fingers 7°",
   "path|mouth|up:out|2h|tap": "worst point 0.01 cm off, palm 0.5°, fingers 1.6°",
   "path|neck|contra+down:up+contra|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|neck|contra:out|1h|linear:down": "worst point 0.05 cm off, palm 1.8°, fingers 3°",
@@ -27211,6 +28163,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|down+ipsi:contra+down|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 1°, fingers 1.1°",
   "path|neutral-space|down+ipsi:contra+down|2h|linear:ipsi": "worst point 0.02 cm off, palm 2.3°, fingers 5.9°",
   "path|neutral-space|down+ipsi:contra+down|2h|linear:out": "worst point 0.25 cm off, palm 7.6°, fingers 7.1°",
+  "path|neutral-space|down+ipsi:contra+down|2h|linear:out+contra": "worst point 0.03 cm off, palm 2.6°, fingers 3°",
   "path|neutral-space|down+ipsi:contra+down|2h|linear:out+ipsi": "worst point 0.02 cm off, palm 1.3°, fingers 1.8°",
   "path|neutral-space|down+ipsi:contra+down|2h|linear:up": "worst point 0.01 cm off, palm 0.4°, fingers 2.1°",
   "path|neutral-space|down+ipsi:contra+down|2h|linear:up+ipsi": "worst point 0.02 cm off, palm 1.7°, fingers 4.4°",
@@ -27226,13 +28179,16 @@ export const FITTED_NOTES = {
   "path|neutral-space|down:contra+in|1h|tap": "worst point 0.01 cm off, palm 0.2°, fingers 1.3°",
   "path|neutral-space|down:contra+in|2h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 1.3°",
   "path|neutral-space|down:contra+in|2h|linear:ipsi": "worst point 0.02 cm off, palm 2.4°, fingers 4.5°",
+  "path|neutral-space|down:contra+in|2h|linear:out+contra": "worst point 0.01 cm off, palm 0.7°, fingers 0.4°",
   "path|neutral-space|down:contra+in|2h|linear:out+ipsi": "worst point 0.05 cm off, palm 3.5°, fingers 10.3°",
   "path|neutral-space|down:contra+in|2h|linear:up": "worst point 0 cm off, palm 0.7°, fingers 0.3°",
   "path|neutral-space|down:contra+in|2h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.9°",
   "path|neutral-space|down:contra+out|1h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.7°",
+  "path|neutral-space|down:contra+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 0.5°, fingers 0.3°",
   "path|neutral-space|down:contra+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.9°",
   "path|neutral-space|down:contra+out|1h|linear:up": "worst point 0 cm off, palm 0.8°, fingers 0.4°",
   "path|neutral-space|down:contra+out|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
+  "path|neutral-space|down:contra+out|2h|linear:contra": "worst point 0 cm off, palm 0.3°, fingers 0.6°",
   "path|neutral-space|down:contra|1h|linear:contra": "worst point 0 cm off, palm 1.1°, fingers 0.7°",
   "path|neutral-space|down:contra|1h|linear:down": "worst point 0.03 cm off, palm 6.9°, fingers 1°",
   "path|neutral-space|down:contra|1h|linear:down+contra": "worst point 0.02 cm off, palm 4.2°, fingers 0.8°",
@@ -27256,6 +28212,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|down:contra|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 1.5°, fingers 4.3°",
   "path|neutral-space|down:contra|2h|tap": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
   "path|neutral-space|down:in+ipsi|1h|linear:down": "worst point 0.01 cm off, palm 1°, fingers 2.5°",
+  "path|neutral-space|down:in+ipsi|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.2°, fingers 0.4°",
   "path|neutral-space|down:in+ipsi|1h|linear:out": "worst point 0.48 cm off, palm 4.3°, fingers 27.4°",
   "path|neutral-space|down:in+ipsi|1h|linear:out+ipsi": "worst point 0.06 cm off, palm 0.7°, fingers 5.6°",
   "path|neutral-space|down:in+ipsi|1h|tap": "worst point 0.02 cm off, palm 0.5°, fingers 3.6°",
@@ -27293,6 +28250,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|down:ipsi+out|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 0.7°",
   "path|neutral-space|down:ipsi+out|2h|linear:up": "worst point 0.01 cm off, palm 3.7°, fingers 1.7°",
   "path|neutral-space|down:ipsi+out|2h|linear:up+contra": "worst point 0.01 cm off, palm 2.4°, fingers 1.3°",
+  "path|neutral-space|down:ipsi+out|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 2.5°, fingers 0.7°",
   "path|neutral-space|down:ipsi+out|2h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
   "path|neutral-space|down:ipsi|1h|linear:contra": "worst point 0.02 cm off, palm 0.9°, fingers 4.6°",
   "path|neutral-space|down:ipsi|1h|linear:down": "worst point 0.01 cm off, palm 1.2°, fingers 2.3°",
@@ -27415,6 +28373,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|in:contra+down|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
   "path|neutral-space|in:contra+up|1h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.8°",
   "path|neutral-space|in:contra+up|1h|linear:out+contra": "worst point 0.11 cm off, palm 3.2°, fingers 3.8°",
+  "path|neutral-space|in:contra+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|neutral-space|in:contra+up|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|neutral-space|in:contra|1h|linear:contra": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|neutral-space|in:contra|1h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.4°",
@@ -27473,6 +28432,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|in:down|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
   "path|neutral-space|in:down|2h|linear:ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.4°",
   "path|neutral-space|in:down|2h|linear:out": "worst point 0.16 cm off, palm 4°, fingers 3.9°",
+  "path|neutral-space|in:down|2h|linear:out+contra": "worst point 0.01 cm off, palm 0.2°, fingers 0.2°",
   "path|neutral-space|in:down|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 0.2°",
   "path|neutral-space|in:down|2h|linear:up": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|neutral-space|in:down|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.1°",
@@ -27506,6 +28466,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|in:ipsi|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|neutral-space|in:ipsi|2h|linear:contra": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|neutral-space|in:ipsi|2h|linear:down": "worst point 0.01 cm off, palm 0.6°, fingers 0.5°",
+  "path|neutral-space|in:ipsi|2h|linear:down+contra": "worst point 0.01 cm off, palm 0.7°, fingers 0.8°",
   "path|neutral-space|in:ipsi|2h|linear:ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|neutral-space|in:ipsi|2h|linear:out": "worst point 0.51 cm off, palm 14.6°, fingers 14.8°",
   "path|neutral-space|in:ipsi|2h|linear:out+ipsi": "worst point 0.06 cm off, palm 1.7°, fingers 1.9°",
@@ -27572,6 +28533,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|ipsi+up:down+ipsi|2h|linear:down+contra": "worst point 0.02 cm off, palm 4.7°, fingers 1.1°",
   "path|neutral-space|ipsi+up:down+ipsi|2h|linear:down+ipsi": "worst point 0 cm off, palm 1.2°, fingers 0.6°",
   "path|neutral-space|ipsi+up:down+ipsi|2h|linear:out": "worst point 0.22 cm off, palm 7.4°, fingers 11°",
+  "path|neutral-space|ipsi+up:down+ipsi|2h|linear:out+contra": "worst point 0.08 cm off, palm 7.8°, fingers 3.3°",
   "path|neutral-space|ipsi+up:down+ipsi|2h|linear:up": "worst point 0.02 cm off, palm 2.7°, fingers 3.8°",
   "path|neutral-space|ipsi+up:down+ipsi|2h|tap": "worst point 0.01 cm off, palm 0.9°, fingers 0.2°",
   "path|neutral-space|ipsi:down|1h|linear:contra": "worst point 0 cm off, palm 0.3°, fingers 0.5°",
@@ -27620,10 +28582,13 @@ export const FITTED_NOTES = {
   "path|neutral-space|out+contra:ipsi+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 0.6°, fingers 0.9°",
   "path|neutral-space|out+contra:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|neutral-space|out+contra:ipsi+out|1h|linear:up": "worst point 0 cm off, palm 0.6°, fingers 0.5°",
+  "path|neutral-space|out+contra:ipsi+out|1h|linear:up+contra": "worst point 0 cm off, palm 0.4°, fingers 0.2°",
+  "path|neutral-space|out+contra:ipsi+out|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.6°",
   "path|neutral-space|out+contra:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
   "path|neutral-space|out+contra:ipsi+out|2h|linear:contra": "worst point 0 cm off, palm 0.3°, fingers 0.4°",
   "path|neutral-space|out+contra:ipsi+out|2h|linear:down": "worst point 0 cm off, palm 0.6°, fingers 0.8°",
   "path|neutral-space|out+contra:ipsi+out|2h|linear:down+contra": "worst point 0 cm off, palm 0.5°, fingers 0.8°",
+  "path|neutral-space|out+contra:ipsi+out|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|neutral-space|out+contra:ipsi+out|2h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|neutral-space|out+contra:ipsi+out|2h|linear:out": "worst point 0.01 cm off, palm 0.5°, fingers 0.9°",
   "path|neutral-space|out+contra:ipsi+out|2h|linear:out+contra": "worst point 0.01 cm off, palm 0.5°, fingers 0.8°",
@@ -27633,6 +28598,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|out+contra:ipsi+out|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.6°",
   "path|neutral-space|out+contra:ipsi+out|2h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.2°",
   "path|neutral-space|out:contra+down|1h|linear:contra": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
+  "path|neutral-space|out:contra+down|1h|linear:down": "worst point 0 cm off, palm 0.3°, fingers 0.3°",
   "path|neutral-space|out:contra+down|1h|linear:down+contra": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|neutral-space|out:contra+down|1h|linear:out": "worst point 0.12 cm off, palm 3.3°, fingers 3°",
   "path|neutral-space|out:contra+down|1h|tap": "worst point 0 cm off, palm 0.3°, fingers 0.1°",
@@ -27669,6 +28635,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|out:down|1h|linear:down+contra": "worst point 0 cm off, palm 0.7°, fingers 0.4°",
   "path|neutral-space|out:down|1h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.3°",
   "path|neutral-space|out:down|1h|linear:out": "worst point 0.22 cm off, palm 6.2°, fingers 6°",
+  "path|neutral-space|out:down|1h|linear:out+ipsi": "worst point 0.02 cm off, palm 0.7°, fingers 0.7°",
   "path|neutral-space|out:down|1h|linear:up": "worst point 0.01 cm off, palm 0.6°, fingers 1.3°",
   "path|neutral-space|out:down|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|neutral-space|out:down|2h|linear:contra": "worst point 0 cm off, palm 0.7°, fingers 0.2°",
@@ -27685,6 +28652,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|out:ipsi+up|1h|linear:out+contra": "worst point 0.32 cm off, palm 9.6°, fingers 9.7°",
   "path|neutral-space|out:ipsi+up|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 0.6°",
   "path|neutral-space|out:ipsi+up|1h|linear:up": "worst point 0 cm off, palm 0.6°, fingers 0.4°",
+  "path|neutral-space|out:ipsi+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.5°, fingers 0°",
   "path|neutral-space|out:ipsi+up|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|neutral-space|out:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
   "path|neutral-space|out:ipsi+up|2h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
@@ -27800,7 +28768,9 @@ export const FITTED_NOTES = {
   "path|neutral-space|up:contra+in|1h|linear:contra": "worst point 0 cm off, palm 0.4°, fingers 0.9°",
   "path|neutral-space|up:contra+in|1h|linear:down": "worst point 0.01 cm off, palm 1°, fingers 1°",
   "path|neutral-space|up:contra+in|1h|linear:down+contra": "worst point 0 cm off, palm 0.6°, fingers 0.1°",
+  "path|neutral-space|up:contra+in|1h|linear:down+ipsi": "worst point 0.02 cm off, palm 1°, fingers 4.5°",
   "path|neutral-space|up:contra+in|1h|linear:out+ipsi": "worst point 0.12 cm off, palm 2.2°, fingers 9.4°",
+  "path|neutral-space|up:contra+in|1h|linear:up": "worst point 0 cm off, palm 0.9°, fingers 1°",
   "path|neutral-space|up:contra+in|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
   "path|neutral-space|up:contra+in|2h|linear:down": "worst point 0.01 cm off, palm 0.9°, fingers 0.7°",
   "path|neutral-space|up:contra+in|2h|linear:down+contra": "worst point 0 cm off, palm 0.6°, fingers 0.2°",
@@ -27815,6 +28785,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|up:contra|1h|linear:down+ipsi": "worst point 0.03 cm off, palm 5.7°, fingers 5.3°",
   "path|neutral-space|up:contra|1h|linear:ipsi": "worst point 0.01 cm off, palm 3°, fingers 2°",
   "path|neutral-space|up:contra|1h|linear:out": "worst point 0.17 cm off, palm 4.5°, fingers 10.9°",
+  "path|neutral-space|up:contra|1h|linear:out+contra": "worst point 0.02 cm off, palm 2.1°, fingers 1.9°",
   "path|neutral-space|up:contra|1h|linear:out+ipsi": "worst point 0.03 cm off, palm 4.9°, fingers 5.5°",
   "path|neutral-space|up:contra|1h|linear:up": "worst point 0.02 cm off, palm 5.3°, fingers 1.3°",
   "path|neutral-space|up:contra|1h|linear:up+contra": "worst point 0.01 cm off, palm 3.1°, fingers 0.9°",
@@ -27829,8 +28800,11 @@ export const FITTED_NOTES = {
   "path|neutral-space|up:contra|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 3.3°, fingers 1°",
   "path|neutral-space|up:contra|2h|tap": "worst point 0.01 cm off, palm 1.5°, fingers 1.2°",
   "path|neutral-space|up:in+ipsi|1h|linear:contra": "worst point 0.04 cm off, palm 1.4°, fingers 7.6°",
+  "path|neutral-space|up:in+ipsi|1h|linear:out+contra": "worst point 0.39 cm off, palm 3.3°, fingers 25.9°",
   "path|neutral-space|up:in+ipsi|1h|tap": "worst point 0.02 cm off, palm 0.2°, fingers 3.9°",
+  "path|neutral-space|up:in+ipsi|2h|linear:down": "worst point 0.02 cm off, palm 0.7°, fingers 2.7°",
   "path|neutral-space|up:in+ipsi|2h|linear:ipsi": "worst point 0.01 cm off, palm 1.3°, fingers 3.1°",
+  "path|neutral-space|up:in+ipsi|2h|linear:out": "worst point 0.56 cm off, palm 4.9°, fingers 30.8°",
   "path|neutral-space|up:in+ipsi|2h|linear:out+contra": "worst point 0.29 cm off, palm 2.6°, fingers 21.4°",
   "path|neutral-space|up:in+ipsi|2h|tap": "worst point 0.02 cm off, palm 0.3°, fingers 3.7°",
   "path|neutral-space|up:in|1h|linear:down": "worst point 0.09 cm off, palm 2.2°, fingers 2.4°",
@@ -27838,12 +28812,14 @@ export const FITTED_NOTES = {
   "path|neutral-space|up:in|1h|linear:up": "worst point 0.03 cm off, palm 2.5°, fingers 0.1°",
   "path|neutral-space|up:in|2h|linear:contra": "worst point 0.01 cm off, palm 0.3°, fingers 1°",
   "path|neutral-space|up:in|2h|linear:down": "worst point 0.02 cm off, palm 3.3°, fingers 0.6°",
+  "path|neutral-space|up:in|2h|linear:down+ipsi": "worst point 0.01 cm off, palm 3.4°, fingers 1.1°",
   "path|neutral-space|up:in|2h|linear:ipsi": "worst point 0 cm off, palm 1°, fingers 0.4°",
   "path|neutral-space|up:in|2h|linear:out": "worst point 0.78 cm off, palm 8.3°, fingers 39.3°",
   "path|neutral-space|up:in|2h|linear:up": "worst point 0.04 cm off, palm 9.4°, fingers 3.1°",
   "path|neutral-space|up:ipsi+out|1h|linear:contra": "worst point 0 cm off, palm 0.2°, fingers 0.9°",
   "path|neutral-space|up:ipsi+out|1h|linear:down": "worst point 0 cm off, palm 0.9°, fingers 0.8°",
   "path|neutral-space|up:ipsi+out|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.8°, fingers 1.2°",
+  "path|neutral-space|up:ipsi+out|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
   "path|neutral-space|up:ipsi+out|1h|linear:ipsi": "worst point 0 cm off, palm 0.1°, fingers 0.7°",
   "path|neutral-space|up:ipsi+out|1h|linear:out": "worst point 0.02 cm off, palm 0.4°, fingers 1.9°",
   "path|neutral-space|up:ipsi+out|1h|linear:out+contra": "worst point 0.01 cm off, palm 0.4°, fingers 1.6°",
@@ -27872,6 +28848,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|up:ipsi|1h|linear:out+contra": "worst point 0.18 cm off, palm 5°, fingers 13.6°",
   "path|neutral-space|up:ipsi|1h|linear:out+ipsi": "worst point 0.02 cm off, palm 0.8°, fingers 1.7°",
   "path|neutral-space|up:ipsi|1h|linear:up": "worst point 0.02 cm off, palm 5°, fingers 1.3°",
+  "path|neutral-space|up:ipsi|1h|linear:up+contra": "worst point 0.01 cm off, palm 4°, fingers 0.7°",
   "path|neutral-space|up:ipsi|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 3°, fingers 1°",
   "path|neutral-space|up:ipsi|1h|tap": "worst point 0.01 cm off, palm 0.8°, fingers 1°",
   "path|neutral-space|up:ipsi|2h|linear:contra": "worst point 0.01 cm off, palm 2°, fingers 2°",
@@ -28071,7 +29048,9 @@ export const FITTED_NOTES = {
   "path|weak-hand|down:contra+in|1h|linear:ipsi": "worst point 0.02 cm off, palm 2.5°, fingers 1.5°",
   "path|weak-hand|down:contra+in|1h|linear:out": "worst point 0.11 cm off, palm 3.9°, fingers 7.7°",
   "path|weak-hand|down:contra+in|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.3°, fingers 1.8°",
+  "path|weak-hand|down:contra+in|1h|linear:up": "worst point 0.01 cm off, palm 2.2°, fingers 1°",
   "path|weak-hand|down:contra+in|1h|tap": "worst point 0 cm off, palm 0.8°, fingers 0.3°",
+  "path|weak-hand|down:contra+out|1h|linear:down": "worst point 0 cm off, palm 0.4°, fingers 0.5°",
   "path|weak-hand|down:contra+out|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 1.2°",
   "path|weak-hand|down:contra+out|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|weak-hand|down:contra+up4|1h|linear:out": "worst point 0.03 cm off, palm 1.5°, fingers 2.4°",
@@ -28094,6 +29073,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|down:contra|2h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.4°, fingers 0.7°",
   "path|weak-hand|down:contra|2h|linear:up+contra": "worst point 0 cm off, palm 0.5°, fingers 0.4°",
   "path|weak-hand|down:in+ipsi|1h|linear:contra": "worst point 0.31 cm off, palm 0.3°, fingers 15°",
+  "path|weak-hand|down:in+ipsi|1h|linear:down": "worst point 0.02 cm off, palm 1.9°, fingers 0.8°",
   "path|weak-hand|down:in+ipsi|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 0.2°",
   "path|weak-hand|down:in+ipsi|1h|tap": "worst point 0 cm off, palm 0.6°, fingers 0.4°",
   "path|weak-hand|down:in+ipsi|2h|linear:down+contra": "worst point 0.23 cm off, palm 2.9°, fingers 10°",
@@ -28112,6 +29092,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|down:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|weak-hand|down:ipsi+out|1h|linear:up": "worst point 0.01 cm off, palm 2°, fingers 0.3°",
   "path|weak-hand|down:ipsi+out|1h|linear:up+contra": "worst point 0 cm off, palm 0.9°, fingers 0.1°",
+  "path|weak-hand|down:ipsi+out|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 1.7°, fingers 0.4°",
   "path|weak-hand|down:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.8°, fingers 0.2°",
   "path|weak-hand|down:ipsi+out|2h|linear:out+ipsi": "worst point 0 cm off, palm 0.4°, fingers 0.4°",
   "path|weak-hand|down:ipsi|1h|linear:contra": "worst point 0.05 cm off, palm 5.5°, fingers 3.9°",
@@ -28119,6 +29100,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|down:ipsi|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.1°, fingers 0.5°",
   "path|weak-hand|down:ipsi|1h|linear:ipsi": "worst point 0.02 cm off, palm 4.6°, fingers 4.3°",
   "path|weak-hand|down:ipsi|1h|linear:out": "worst point 0.32 cm off, palm 2.6°, fingers 19.4°",
+  "path|weak-hand|down:ipsi|1h|linear:out+contra": "worst point 0.51 cm off, palm 1.8°, fingers 29.2°",
   "path|weak-hand|down:ipsi|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 1°",
   "path|weak-hand|down:ipsi|1h|linear:up": "worst point 0.02 cm off, palm 3.3°, fingers 5.3°",
   "path|weak-hand|down:ipsi|1h|linear:up+ipsi": "worst point 0.02 cm off, palm 4.3°, fingers 5.1°",
@@ -28237,6 +29219,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|in:down+ipsi|1h|linear:contra": "worst point 0.02 cm off, palm 0.2°, fingers 0.7°",
   "path|weak-hand|in:down+ipsi|1h|linear:down": "worst point 0.01 cm off, palm 2.2°, fingers 1.8°",
   "path|weak-hand|in:down+ipsi|1h|linear:ipsi": "worst point 0 cm off, palm 1.1°, fingers 0.5°",
+  "path|weak-hand|in:down+ipsi|1h|linear:out": "worst point 0.32 cm off, palm 4.8°, fingers 11°",
   "path|weak-hand|in:down+ipsi|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 2.3°, fingers 1.9°",
   "path|weak-hand|in:down+ipsi|1h|linear:up+contra": "worst point 0.01 cm off, palm 0.3°, fingers 1.5°",
   "path|weak-hand|in:down+ipsi|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.4°",
@@ -28270,9 +29253,11 @@ export const FITTED_NOTES = {
   "path|weak-hand|in:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.1°",
   "path|weak-hand|in:ipsi|1h|linear:contra": "worst point 0.22 cm off, palm 4.1°, fingers 9.6°",
   "path|weak-hand|in:ipsi|1h|linear:down": "worst point 0.01 cm off, palm 1.3°, fingers 2°",
+  "path|weak-hand|in:ipsi|1h|linear:down+contra": "worst point 0.1 cm off, palm 3.1°, fingers 7°",
   "path|weak-hand|in:ipsi|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.3°, fingers 1.9°",
   "path|weak-hand|in:ipsi|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 2.8°",
   "path|weak-hand|in:ipsi|1h|linear:out": "worst point 0.68 cm off, palm 11.8°, fingers 26.8°",
+  "path|weak-hand|in:ipsi|1h|linear:out+contra": "worst point 0.89 cm off, palm 14.7°, fingers 36.5°",
   "path|weak-hand|in:ipsi|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 0.2°, fingers 0.5°",
   "path|weak-hand|in:ipsi|1h|linear:up": "worst point 0.01 cm off, palm 1.1°, fingers 0.8°",
   "path|weak-hand|in:ipsi|1h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 2°",
@@ -28318,6 +29303,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|in:up|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.5°",
   "path|weak-hand|in:up|2h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|weak-hand|ipsi+out:in+ipsi|1h|linear:down": "worst point 0.05 cm off, palm 0.9°, fingers 2.1°",
+  "path|weak-hand|ipsi+out:in+ipsi|1h|linear:out+ipsi": "worst point 0.03 cm off, palm 1.4°, fingers 1.2°",
   "path|weak-hand|ipsi+up:down+ipsi|1h|linear:down": "worst point 0 cm off, palm 0.4°, fingers 0.8°",
   "path|weak-hand|ipsi+up:down+ipsi|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.2°, fingers 0.6°",
   "path|weak-hand|ipsi+up:down+ipsi|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.5°, fingers 0.5°",
@@ -28327,6 +29313,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|ipsi:down|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.7°, fingers 0.2°",
   "path|weak-hand|ipsi:down|1h|linear:out": "worst point 0.12 cm off, palm 2.9°, fingers 2.8°",
   "path|weak-hand|ipsi:down|1h|linear:out+contra": "worst point 0.17 cm off, palm 3.4°, fingers 5°",
+  "path|weak-hand|ipsi:down|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1°, fingers 0.1°",
   "path|weak-hand|ipsi:down|1h|linear:up": "worst point 0.01 cm off, palm 0.6°, fingers 1°",
   "path|weak-hand|ipsi:down|1h|linear:up+contra": "worst point 0.01 cm off, palm 0.5°, fingers 0.5°",
   "path|weak-hand|ipsi:down|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
@@ -28358,6 +29345,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|out:contra+down|1h|tap": "worst point 0 cm off, palm 0.1°, fingers 0.5°",
   "path|weak-hand|out:contra|1h|linear:contra": "worst point 0.01 cm off, palm 0.2°, fingers 0.1°",
   "path|weak-hand|out:contra|1h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
+  "path|weak-hand|out:contra|1h|linear:down+contra": "worst point 0.01 cm off, palm 0.4°, fingers 0.5°",
   "path|weak-hand|out:contra|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 0.6°, fingers 1.2°",
   "path|weak-hand|out:contra|1h|linear:ipsi": "worst point 0.01 cm off, palm 0.4°, fingers 2.1°",
   "path|weak-hand|out:contra|1h|linear:out": "worst point 0.06 cm off, palm 2.2°, fingers 2.3°",
@@ -28386,6 +29374,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|out:ipsi+up|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.6°",
   "path|weak-hand|out:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.2°",
   "path|weak-hand|out:ipsi+up|2h|linear:down": "worst point 0.01 cm off, palm 0.7°, fingers 0.6°",
+  "path|weak-hand|out:ipsi+up|2h|linear:up+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.6°",
   "path|weak-hand|out:ipsi|1h|linear:contra": "worst point 0.09 cm off, palm 2.9°, fingers 3°",
   "path|weak-hand|out:ipsi|1h|linear:down": "worst point 0 cm off, palm 0.7°, fingers 0.3°",
   "path|weak-hand|out:ipsi|1h|linear:ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.6°",
@@ -28411,6 +29400,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|out:up+contra|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.4°, fingers 2.4°",
   "path|weak-hand|out:up+contra|2h|linear:out+contra": "worst point 0.17 cm off, palm 4.6°, fingers 5.1°",
   "path|weak-hand|out:up+contra|2h|linear:up+contra": "worst point 0.01 cm off, palm 0.6°, fingers 1.3°",
+  "path|weak-hand|out:up+contra|2h|linear:up+ipsi": "worst point 0.01 cm off, palm 0.4°, fingers 2.5°",
   "path|weak-hand|out:up+down1|1h|linear:ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.2°",
   "path|weak-hand|out:up|1h|linear:contra": "worst point 0.01 cm off, palm 0.4°, fingers 0.7°",
   "path|weak-hand|out:up|1h|linear:down": "worst point 0.01 cm off, palm 0.7°, fingers 1.2°",
@@ -28439,6 +29429,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|up+contra:ipsi+up|1h|linear:out+contra": "worst point 0.34 cm off, palm 5.6°, fingers 16.9°",
   "path|weak-hand|up+contra:ipsi+up|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.7°",
   "path|weak-hand|up+contra:ipsi+up|1h|linear:up": "worst point 0 cm off, palm 0.5°, fingers 1°",
+  "path|weak-hand|up+contra:ipsi+up|1h|linear:up+contra": "worst point 0 cm off, palm 0.4°, fingers 0.3°",
   "path|weak-hand|up+contra:ipsi+up|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.4°, fingers 1.6°",
   "path|weak-hand|up+contra:ipsi+up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.4°",
   "path|weak-hand|up+contra:ipsi+up|2h|linear:down+contra": "worst point 0.03 cm off, palm 1.6°, fingers 3.7°",
@@ -28457,9 +29448,12 @@ export const FITTED_NOTES = {
   "path|weak-hand|up:contra|1h|linear:out+contra": "worst point 0.02 cm off, palm 1.1°, fingers 0.6°",
   "path|weak-hand|up:contra|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.8°, fingers 0.7°",
   "path|weak-hand|up:contra|1h|linear:up": "worst point 0.01 cm off, palm 3.8°, fingers 2.2°",
+  "path|weak-hand|up:contra|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.5°",
   "path|weak-hand|up:contra|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|weak-hand|up:contra|2h|linear:down": "worst point 0 cm off, palm 1.3°, fingers 0.4°",
+  "path|weak-hand|up:contra|2h|linear:ipsi": "worst point 0 cm off, palm 0.2°, fingers 0.8°",
   "path|weak-hand|up:contra|2h|linear:up": "worst point 0.01 cm off, palm 3.8°, fingers 2.2°",
+  "path|weak-hand|up:in+ipsi|1h|linear:down": "worst point 0.02 cm off, palm 1.2°, fingers 0.5°",
   "path|weak-hand|up:in+ipsi|1h|linear:down+contra": "worst point 0.24 cm off, palm 1.7°, fingers 10.2°",
   "path|weak-hand|up:in+ipsi|1h|linear:down+ipsi": "worst point 0 cm off, palm 0.6°, fingers 0.3°",
   "path|weak-hand|up:in+ipsi|1h|linear:out": "worst point 0.96 cm off, palm 2.5°, fingers 52.6°",
@@ -28479,6 +29473,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|up:ipsi+out|1h|linear:out+ipsi": "worst point 0 cm off, palm 0.5°, fingers 0.5°",
   "path|weak-hand|up:ipsi+out|1h|linear:up": "worst point 0 cm off, palm 1°, fingers 0.3°",
   "path|weak-hand|up:ipsi+out|1h|linear:up+contra": "worst point 0 cm off, palm 0.8°, fingers 0.8°",
+  "path|weak-hand|up:ipsi+out|1h|linear:up+ipsi": "worst point 0 cm off, palm 0.7°, fingers 0.6°",
   "path|weak-hand|up:ipsi+out|1h|tap": "worst point 0 cm off, palm 0.4°, fingers 0.1°",
   "path|weak-hand|up:ipsi+out|2h|linear:ipsi": "worst point 0 cm off, palm 0.1°, fingers 0.8°",
   "path|weak-hand|up:ipsi+out|2h|linear:out": "worst point 0.01 cm off, palm 1.1°, fingers 0.6°",
@@ -28802,6 +29797,7 @@ export const FITTED_NOTES = {
   "turn|cheek|down+ipsi:contra+down|1h": "point 0.41 cm off, palm 41.5°, fingers 61.5°",
   "turn|cheek|down:contra+in|1h": "point 0.11 cm off, palm 13.1°, fingers 13.1°",
   "turn|cheek|down:contra+in|2h": "point 0.11 cm off, palm 13.1°, fingers 13.1°",
+  "turn|cheek|down:contra+out|1h": "point 0.28 cm off, palm 27.4°, fingers 42.9°",
   "turn|cheek|down:contra|1h": "point 0.16 cm off, palm 17.3°, fingers 21.3°",
   "turn|cheek|down:contra|2h": "point 0.16 cm off, palm 17.3°, fingers 21.3°",
   "turn|cheek|down:in|1h": "point 0.1 cm off, palm 14.4°, fingers 14.8°",
@@ -28809,6 +29805,7 @@ export const FITTED_NOTES = {
   "turn|cheek|down:ipsi+out|1h": "point 0.16 cm off, palm 17.1°, fingers 39.8°",
   "turn|cheek|down:ipsi+out|2h": "point 0.16 cm off, palm 17.1°, fingers 39.8°",
   "turn|cheek|down:ipsi|1h": "point 0.1 cm off, palm 13.5°, fingers 14.1°",
+  "turn|cheek|down:ipsi|2h": "point 0.1 cm off, palm 13.5°, fingers 14.1°",
   "turn|cheek|down:out+contra|1h": "point 0.28 cm off, palm 27.4°, fingers 42.9°",
   "turn|cheek|down:out+contra|2h": "point 0.28 cm off, palm 27.4°, fingers 42.9°",
   "turn|cheek|down:out|1h": "point 0.39 cm off, palm 35.7°, fingers 70.5°",
@@ -28846,6 +29843,7 @@ export const FITTED_NOTES = {
   "turn|cheek|out:ipsi+up|1h": "point 0.14 cm off, palm 34°, fingers 9.8°",
   "turn|cheek|out:ipsi+up|2h": "point 0.14 cm off, palm 34°, fingers 9.8°",
   "turn|cheek|out:ipsi|1h": "point 0.11 cm off, palm 24.7°, fingers 16.8°",
+  "turn|cheek|out:ipsi|2h": "point 0.11 cm off, palm 24.7°, fingers 16.8°",
   "turn|cheek|out:up+contra|1h": "point 0.03 cm off, palm 3.9°, fingers 6.3°",
   "turn|cheek|out:up+contra|2h": "point 0.03 cm off, palm 3.9°, fingers 6.3°",
   "turn|cheek|out:up+out6|1h": "point 0.06 cm off, palm 13.6°, fingers 10.6°",
@@ -28860,6 +29858,7 @@ export const FITTED_NOTES = {
   "turn|cheek|up:in|1h": "point 0.09 cm off, palm 18°, fingers 17.4°",
   "turn|cheek|up:in|2h": "point 0.09 cm off, palm 18°, fingers 17.4°",
   "turn|cheek|up:ipsi+out|1h": "point 0.18 cm off, palm 17.3°, fingers 30.1°",
+  "turn|cheek|up:ipsi+out|2h": "point 0.18 cm off, palm 17.3°, fingers 30.1°",
   "turn|cheek|up:ipsi|1h": "point 0.11 cm off, palm 13.3°, fingers 13°",
   "turn|cheek|up:ipsi|2h": "point 0.11 cm off, palm 13.3°, fingers 13°",
   "turn|cheek|up:out+contra|1h": "point 0.26 cm off, palm 53.9°, fingers 46.3°",
@@ -28878,6 +29877,7 @@ export const FITTED_NOTES = {
   "turn|chest-front|down+contra:contra+up|1h": "point 0.03 cm off, palm 7.6°, fingers 1.2°",
   "turn|chest-front|down+ipsi:contra+down|1h": "point 0.01 cm off, palm 1.9°, fingers 2.7°",
   "turn|chest-front|down+ipsi:contra+down|2h": "point 0.01 cm off, palm 1.4°, fingers 3.2°",
+  "turn|chest-front|down:contra+in|1h": "point 0.02 cm off, palm 3.4°, fingers 3.3°",
   "turn|chest-front|down:contra+out|1h": "point 0.02 cm off, palm 8.8°, fingers 6.5°",
   "turn|chest-front|down:contra|1h": "point 0.01 cm off, palm 4.1°, fingers 1.9°",
   "turn|chest-front|down:contra|2h": "point 0.01 cm off, palm 2.5°, fingers 3.3°",
@@ -29144,6 +30144,7 @@ export const FITTED_NOTES = {
   "turn|chin|up+contra:ipsi+up|1h": "point 0.15 cm off, palm 16.5°, fingers 14.6°",
   "turn|chin|up+contra:ipsi+up|2h": "point 0.25 cm off, palm 21.8°, fingers 15°",
   "turn|chin|up:contra+in|1h": "point 0.21 cm off, palm 43.6°, fingers 22.8°",
+  "turn|chin|up:contra+in|2h": "point 0.23 cm off, palm 42.6°, fingers 11.2°",
   "turn|chin|up:contra|1h": "point 0.32 cm off, palm 50.3°, fingers 34.6°",
   "turn|chin|up:contra|2h": "point 0.11 cm off, palm 41°, fingers 9.9°",
   "turn|chin|up:in+ipsi|1h": "point 0.2 cm off, palm 42.3°, fingers 8.3°",
@@ -29172,6 +30173,7 @@ export const FITTED_NOTES = {
   "turn|eye|down:contra|1h": "point 0.33 cm off, palm 30.5°, fingers 31.9°",
   "turn|eye|down:contra|2h": "point 0.33 cm off, palm 30.5°, fingers 31.9°",
   "turn|eye|down:in|1h": "point 0.29 cm off, palm 30.4°, fingers 29.8°",
+  "turn|eye|down:out+contra|1h": "point 0.41 cm off, palm 37.5°, fingers 49.5°",
   "turn|eye|down:out+contra|2h": "point 0.41 cm off, palm 37.5°, fingers 49.5°",
   "turn|eye|down:out+out4|2h": "point 0.42 cm off, palm 43.1°, fingers 61.8°",
   "turn|eye|down:out|1h": "point 0.47 cm off, palm 46.2°, fingers 72.4°",
@@ -29200,6 +30202,7 @@ export const FITTED_NOTES = {
   "turn|eye|out:up|1h": "point 0.16 cm off, palm 16°, fingers 33.2°",
   "turn|eye|out:up|2h": "point 0.16 cm off, palm 16°, fingers 33.2°",
   "turn|eye|up+contra:ipsi+up|1h": "point 0.06 cm off, palm 18.8°, fingers 11.3°",
+  "turn|eye|up+contra:ipsi+up|2h": "point 0.06 cm off, palm 18.8°, fingers 11.3°",
   "turn|eye|up:contra|1h": "point 0.4 cm off, palm 39.6°, fingers 34.8°",
   "turn|eye|up:ipsi|1h": "point 0.24 cm off, palm 38.5°, fingers 22.9°",
   "turn|eye|up:out+contra|1h": "point 0.28 cm off, palm 47°, fingers 47.3°",
@@ -29268,6 +30271,7 @@ export const FITTED_NOTES = {
   "turn|forehead|ipsi:down|1h": "point 0.41 cm off, palm 13.2°, fingers 92.9°",
   "turn|forehead|ipsi:down|2h": "point 0.41 cm off, palm 8.8°, fingers 92.8°",
   "turn|forehead|ipsi:in|1h": "point 0.03 cm off, palm 1.9°, fingers 11.2°",
+  "turn|forehead|ipsi:in|2h": "point 0.02 cm off, palm 1.2°, fingers 7°",
   "turn|forehead|out+contra:ipsi+out|1h": "point 0.12 cm off, palm 6.5°, fingers 29.1°",
   "turn|forehead|out+contra:ipsi+out|2h": "point 0.13 cm off, palm 14.1°, fingers 28°",
   "turn|forehead|out:contra+down|1h": "point 0.3 cm off, palm 22°, fingers 66.6°",
@@ -29340,6 +30344,7 @@ export const FITTED_NOTES = {
   "turn|head|in:contra|1h": "point 0.09 cm off, palm 25.3°, fingers 21.4°",
   "turn|head|in:contra|2h": "point 0.09 cm off, palm 25.3°, fingers 21.4°",
   "turn|head|in:down+ipsi|1h": "point 0.16 cm off, palm 11.4°, fingers 53.6°",
+  "turn|head|in:down+ipsi|2h": "point 0.16 cm off, palm 11.4°, fingers 53.6°",
   "turn|head|in:down|1h": "point 0.3 cm off, palm 29.9°, fingers 90.5°",
   "turn|head|in:down|2h": "point 0.3 cm off, palm 29.9°, fingers 90.5°",
   "turn|head|in:ipsi+up|1h": "point 0.01 cm off, palm 0.4°, fingers 2.6°",

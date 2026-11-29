@@ -198,7 +198,10 @@ try {
       gloss: entry.gloss,
       spoken: desc?.spoken ?? [],
       ...(desc?.gloss_lang ? { gloss_lang: desc.gloss_lang } : {}),
-      meanings: meaningsOf(desc),
+      // a sign named in another language has the English its words lead to, or none: its name is not English
+      meanings: desc?.gloss_lang && desc.gloss_lang !== "eng" && !desc.meanings ? [] : meaningsOf(desc),
+      // the words of that language it is published under, each with its English or null (scripts/fsw_signdesc.py)
+      ...(desc?.words ? { words: desc.words } : {}),
       slug,
       avatar,
       duration: Math.round(cycle * 1000) / 1000,
