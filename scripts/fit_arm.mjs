@@ -31,6 +31,10 @@
  *   node scripts/fit_arm.mjs jobs --kinds path --shard 0/6 & … --shard 5/6 &
  *                                                         each every sixth path, into data/runs/fits/shard-{i}.json
  *   node scripts/fit_arm.mjs jobs --merge                 the shards into src/fitted.js
+ *   node scripts/fit_arm.mjs jobs --refit --match '\|2h'  only the rows whose key matches (here the two-handed ones)
+ *   node scripts/fit_arm.mjs jobs --refit --keep-clear --match '\|2h'   of those, only the rows whose elbow
+ *                                                         or forearm is at the middle, where the other arm's is,
+ *                                                         and what starts from them (data/runs/fits/changed.json)
  * A shard resumes where it stopped.
  */
 import { chromium } from "playwright";
@@ -206,11 +210,26 @@ async function installFitter() {
       const lower0 = pose.rightLowerArm?.[1] ?? 0;
       apply(null, side, null);
       const shoulder = P("rightUpperArm");
+      const middle = P("hips").x;
       apply(pose, side, null);
+      // Both hands held alike: the left arm is this one's mirror, so a part of this arm nearer the
+      // middle than its own thickness meets its twin (Libras COZIDO, palms up and fingers out:
+      // both elbows brought in to the middle, the upper arms through each other).
+      const twin = job.desc.handed !== "1h";
       const wO = job.wOrient ?? 4;
+      // --keep-clear: the rows the sign has now, kept (null) where the elbow and forearm are clear of the middle
+      if (twin && job.keep && job.from) {
+        const clear = job.from.every((d) => {
+          apply(pose, side, d);
+          const fr = frame(side);
+          return [[fr.elbow, 0.03], [fr.elbow.clone().lerp(fr.wrist, 0.5), 0.025]].every(([q, r]) => q.x - (middle - r) <= 0.005);
+        });
+        apply(pose, side, null);
+        if (clear) return null;
+      }
       const out = [];
       let x0 = [0, 0, 0, 0, 0, 0, 0];
-      for (const g of job.goals) {
+      for (const [gi, g] of job.goals.entries()) {
         const at = (fr) => (job.point === "center" ? fr.center : fr.sites[job.point]);
         const goal = g.target ? new V(...g.target) : g.offset ? at(base).clone().add(new V(...g.offset)) : null;
         // A goal can turn the hand from how it is held: flex (fingers toward the palm, about the
@@ -236,22 +255,46 @@ async function installFitter() {
           // ...and outside the torso: in front of the chest wherever it is within the body's width.
           const inside = (q) => (Math.abs(q.x) < 0.13 ? Math.max(0, 0.07 - q.z) / 0.01 : 0) ** 2;
           c += inside(fr.elbow) + inside(fr.elbow.clone().lerp(fr.wrist, 0.5));
+          if (twin) {
+            // The right arm is on the -x side: the elbow and the forearm's middle at least their
+            // half-thickness short of the middle. Not the wrist and hand, which signs bring
+            // together (palms facing at the belly, a few centimetres apart): the retargeter
+            // parts them where they meet (separateArms in src/body.js).
+            const near = (q, r) => (Math.max(0, q.x - (middle - r)) / 0.01) ** 2;
+            c += near(fr.elbow, 0.03) + near(fr.elbow.clone().lerp(fr.wrist, 0.5), 0.025);
+          }
           c += 0.2 * (d[4] ** 2 + d[5] ** 2 + d[6] ** 2) * (job.handOnly ? 0.05 : 1) + 0.03 * (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 + d[3] ** 2);
           return c;
         };
         let best = null;
         const seeds = job.handOnly ? [x0, [0, 0, 0, 0, 0, 0, 0]] : [x0, [0, 0, 0, 0, 0, 0, 0], [-0.8, 0, 0, -0.3, 0, 0, 0], [-1.5, 0.3, 0, -0.5, 0, 0, 0], [0.4, 0, 0.3, 0.4, 0, 0, 0]];
+        // refitting a row (--keep-clear): from where it was too, so that it moves no further than it must
+        if (job.from?.[gi]) seeds.unshift(job.from[gi]);
         for (const seed of seeds) {
           let r = nelderMead(cost, seed);
           r = nelderMead(cost, r.x, 0.05);
           if (!best || r.v < best.v) best = r;
         }
+        // how the row it replaces lands today, to compare
+        let was = null;
+        if (job.from?.[gi]) {
+          apply(pose, side, job.from[gi]);
+          const fw = frame(side);
+          was = {
+            errCm: goal ? +(at(fw).distanceTo(goal) * 100).toFixed(2) : 0,
+            palmDeg: +(fw.palm.angleTo(pG) * 57.3).toFixed(1),
+            fingDeg: +(fw.f.angleTo(fG) * 57.3).toFixed(1),
+            twin: [fw.elbow, fw.elbow.clone().lerp(fw.wrist, 0.5)].map((q) => +((middle - q.x) * 100).toFixed(1)),
+          };
+        }
         const d = job.handOnly ? [0, 0, 0, 0, ...best.x.slice(4)] : best.x;
         apply(pose, side, d);
         const fr = frame(side);
         out.push({
+          ...(was && { was }),
           d: r3(d),
           errCm: goal ? +(at(fr).distanceTo(goal) * 100).toFixed(2) : 0,
+          ...(twin ? { twin: [fr.elbow, fr.elbow.clone().lerp(fr.wrist, 0.5), fr.wrist, fr.center].map((q) => +((middle - q.x) * 100).toFixed(1)) } : {}),
           palmDeg: +(fr.palm.angleTo(pG) * 57.3).toFixed(1),
           fingDeg: +(fr.f.angleTo(fG) * 57.3).toFixed(1),
         });
@@ -532,6 +575,18 @@ try {
     const flag = (name) => rest.indexOf(`--${name}`);
     const ids = flag("ids") >= 0 ? new Set(rest[flag("ids") + 1].split(",")) : null;
     const refit = flag("refit") >= 0;
+    const match = flag("match") >= 0 ? new RegExp(rest[flag("match") + 1]) : null;
+    // With --keep-clear a two-handed row is refitted only where its elbow or forearm is at the
+    // middle, or where the held pose it starts from (its turn, a path's site) was refitted: the
+    // keys refitted so far are in changed.json, for the shards that come after.
+    const keepClear = flag("keep-clear") >= 0;
+    const changedFile = join(root, "data/runs/fits/changed.json");
+    const changed = new Set(keepClear && existsSync(changedFile) ? JSON.parse(readFileSync(changedFile, "utf8")) : []);
+    const dependsOnChanged = (key) => {
+      const [kind, loc, hold] = key.split("|");
+      if (kind === "turn") return false;
+      return changed.has(`turn|${loc}|${hold}|2h`) || (kind === "path" && [...changed].some((k) => k.startsWith(`site|${loc}|${hold}|`)));
+    };
     const kinds = flag("kinds") >= 0 ? rest[flag("kinds") + 1].split(",") : ["turn", "site", "path"];
     const [shard, shards] = flag("shard") >= 0 ? rest[flag("shard") + 1].split("/").map(Number) : [0, 1];
     const merge = flag("merge") >= 0;
@@ -544,6 +599,7 @@ try {
         for (const job of fitJobs(desc)) {
           needed.add(job.key);
           if (ids && !ids.has(desc.id)) continue;
+          if (match && !match.test(job.key)) continue;
           if (refit || !(job.key in FITTED)) jobs.set(job.key, job);
         }
       }
@@ -581,14 +637,32 @@ try {
       if (!todo.length) continue;
       if (fitted) await openPlayer();
       console.log(`${todo.length} ${kind}s to fit`);
+      let kept = 0;
       for (const job of todo) {
-        const rs = await page.evaluate((j) => window.fitter.fit(j), await fitSpec(job));
+        const spec = await fitSpec(job);
+        // two-handed: "turn|belly|contra:up|2h", "path|belly|contra:up|2h|linear:up"
+        if (keepClear && /\|2h(\||$)/.test(job.key) && FITTED[job.key]) {
+          spec.from = FITTED[job.key].map((r) => [...r.UpperArm, r.LowerArm[1], ...r.Hand]);
+          spec.keep = !dependsOnChanged(job.key);
+        }
+        const rs = await page.evaluate((j) => window.fitter.fit(j), spec);
+        if (!rs) {
+          kept++;
+          continue;
+        }
+        // only what a path starts from (turns, sites) is recorded: the path shards run side by side
+        if (keepClear && job.kind !== "path") {
+          changed.add(job.key);
+          mkdirSync(fitsDir, { recursive: true });
+          writeFileSync(changedFile, JSON.stringify([...changed]));
+        }
         const worst = rs.reduce((a, x) => (x.errCm > a.errCm ? x : a));
         const palm = Math.max(...rs.map((x) => x.palmDeg));
         const fing = Math.max(...rs.map((x) => x.fingDeg));
         rows[job.key] = rs.map((x) => row(x.d));
         notes[job.key] = `${job.kind === "path" ? "worst point" : "point"} ${worst.errCm} cm off, palm ${palm}°, fingers ${fing}°`;
-        console.log(`  ${job.key}: ${notes[job.key]}`);
+        const was = rs[0].was ? `; the row it replaces: ${rs[0].was.errCm} cm, palm ${rs[0].was.palmDeg}°, fingers ${rs[0].was.fingDeg}°, elbow and forearm ${rs[0].was.twin.join(", ")} cm` : "";
+        console.log(`  ${job.key}: ${notes[job.key]}${rs[0].twin ? ` (elbow, forearm, wrist, hand: ${rs[0].twin.join(", ")} cm from the middle)` : ""}${was}`);
         if (shardFile) {
           mine[job.key] = { rows: rows[job.key], note: notes[job.key] };
           writeFileSync(shardFile, JSON.stringify(mine));
@@ -597,6 +671,7 @@ try {
         }
         fitted++;
       }
+      if (kept) console.log(`${kept} ${kind}s kept: elbow and forearm clear of the middle`);
     }
   } else if (mode === "locations") {
     for (const job of await locationJobs()) if (!rest.length || rest.includes(job.location)) await fitLocation(job);
