@@ -736,13 +736,52 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
 OWN = frozenset({"own", "sibling"})
 
 
+def no_word(w: str) -> bool:
+    """A piece of a gloss that is no word of the sign's: an ending ("-SE", "-á"), or a letter or a mark
+    however it is written ("D-B", '"P"', Thai ไม้เอก's ่)."""
+    if w.strip().startswith("-"):
+        return True
+    return all(is_letter(r) or not any(ch.isalpha() for ch in r) for r in readings(w) or [w.strip(" -")])
+
+
 def english_of(words: list[str], tables: list) -> str | None:
+    words = [w for w in words if not no_word(w)]  # as in sign_words
     for code, *_ in tables:  # every word in the gloss language before any in another
         for w in words:
             hit = look_up(w, tables, only=code)
             if hit:
                 return hit[1][0]
     return None
+
+
+# The scripts whose one character is a letter of the manual alphabet; a Hangul syllable (개, dog) or a
+# kanji (山) is a word. JSL fingerspells kana, KSL the jamo (ㄱ), Thai Sign Language the consonants.
+LETTER_SCRIPTS = ("LATIN ", "CYRILLIC ", "GREEK ", "HEBREW LETTER", "ARABIC LETTER", "THAI CHARACTER",
+                  "HIRAGANA LETTER", "KATAKANA LETTER", "HANGUL LETTER")
+# How a dictionary names a letter: Slovene "ČRKA A", ASL's "LETTER A", Portuguese "ALFABETO A", Libras "LETRA-D"
+ALPHABET_WORD = (r"(?:letter|letra|lettre|lettera|buchstabe|bokstav|bogstav|bokstaf|letra com|črka|crka|alfabeto|alphabet|"
+                 r"alfabet|abeceda|litera|písmeno|pismeno|буква|harf)")
+LETTER_NAMED = re.compile(rf"^(?:{ALPHABET_WORD}[\s\-_:]+)?(\w)(?:\s*\({ALPHABET_WORD}\))?$", re.I)
+
+
+def is_letter(ch: str) -> bool:
+    import unicodedata
+
+    return len(ch) == 1 and ch.isalpha() and unicodedata.name(ch, "").startswith(LETTER_SCRIPTS)
+
+
+def alphabet_letter(glosses: list[str]) -> str | None:
+    """The letter a sign of the manual alphabet spells, from its first gloss: "D", "d", "LETRA-D",
+    "ČRKA A", "LETTER A", "ALFABETO A", "X (LETRA)", "ㄱ", "あ", as dictionaries write it (a capital where the
+    script has one). A one-letter word of the spoken language is not what a sign dictionary names
+    by one letter: Libras' D is the letter, not Portuguese "d", whose English the tables gave as
+    "q", nor its E "and". A fingerspelled word ("R - D - E - S") is not a letter."""
+    if not glosses:
+        return None
+    m = LETTER_NAMED.match(clean_gloss(glosses[0]).strip(" .!?"))
+    if not m or not is_letter(m.group(1)):
+        return None
+    return m.group(1).upper()
 
 
 def gloss_words(glosses: list[str]) -> tuple[list[str], list[str]]:
@@ -752,8 +791,12 @@ def gloss_words(glosses: list[str]) -> tuple[list[str], list[str]]:
     words, notes = [], []
     if any(g.strip() == "수형" for g in glosses):  # KSL's handshapes ("I형", "칼1+닫는 형태"), not signs of a word
         return [], []
-    for g in glosses:
+    for n, g in enumerate(glosses):
         if NOT_A_WORD.search(g.strip()):
+            continue
+        # KSL names a sign's signer after its word by family name: 아내 "박", 펭귄 "최" (not "gourd", "most");
+        # after a number the syllable is the number's name (4, 사)
+        if n and g.strip() in KOREAN_SURNAMES and not glosses[0].strip().isdigit():
             continue
         w, note = headword(g)
         for part in [w, *SPLIT.split(w)] if SPLIT.search(w) else [w]:
@@ -780,9 +823,17 @@ def sign_words(words: list[str], notes: list[str], tables: list, gloss_lang: str
     Forms of one word side by side ("accepter, accepte, acceptes") are one headword, the first."""
     found = []
     for w in words:
+        # one letter is no word of a sign's: "R - D - E - S" is fingerspelled, its R not Portuguese "r" ("k");
+        # nor is an ending: Catalan "CANSAR/-SE" is not "se" ("oneself"), Czech "zmatený,-á,-é" not "á" ("and")
+        if no_word(w):
+            continue
         hit = look_up(w, tables, only=OWN)
         if hit:
-            found.append([shown_as(w, tables, gloss_lang), hit[1][0]])
+            shown = shown_as(w, tables, gloss_lang)
+            # the same once cleaned ("D-B", '"P"', "FA'EN"'s F), and a mark that is no letter (Thai ไม้เอก's ่)
+            if is_letter(shown) or not any(ch.isalpha() for ch in shown):
+                continue
+            found.append([shown, hit[1][0]])
     whole = [w for w in words if SPLIT.search(w)]
     if whole and len(found) > len(whole):
         found = [f for f in found if not SPLIT.search(f[0])]
@@ -847,6 +898,8 @@ def named_phrase(words: list[str], tables: list, gloss_lang: str) -> str | None:
     defines counts, with no English (Korean 억울하다, defined by 표준국어대사전)."""
     defined = defined_only(gloss_lang)
     for w in words[:1]:
+        if w.strip().startswith("-"):  # an ending ("-LOGI", -logy) is no word: Norwegian logi is lodgings
+            continue
         phrase = shown_as(w, tables, gloss_lang)
         tokens = phrase.split()
         if not 1 <= len(tokens) <= 3 or re.search(r"\d", phrase) or not re.fullmatch(r"[\w' ]+", phrase):
@@ -866,6 +919,12 @@ def named_phrase(words: list[str], tables: list, gloss_lang: str) -> str | None:
             if pieces:
                 return " ".join(pieces)
     return None
+
+
+# KSL keeps each sign of its usage examples as an entry, numbered word, sense, example and place:
+# ['샤워3_1_1', '얘, 너 몸에서 지독한 냄새가 나! 샤워 좀 해!', '1'] is the sentence's first sign, 얘
+# ("hey"), and not 샤워. 41,661 of its 64,908 entries are such. A number sign ("1-2-3-4") is not.
+EXAMPLE_SIGN = re.compile(r"[^\W\d_]\d+[_-]\d+[_-]\d+$")
 
 
 def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, dataset: str | None, learnt: dict,
@@ -893,6 +952,8 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         head = clean_gloss(e["glosses"][0])
         if not head or head.startswith("용례"):  # KSL's usage examples are sentences, not signs
             continue
+        if EXAMPLE_SIGN.search(e["glosses"][0].strip()):  # nor is a sign of one the word's
+            continue
         groups[head.lower()].append(e)
     signs, seen = [], set()
     for key, es in groups.items():
@@ -907,9 +968,15 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
             sid, n = f"{language}/signpuddle/{slug(key)}-{n}", n + 1
         seen.add(sid)
         words, notes = gloss_words(entry["glosses"])
-        meaning = english_of(words + notes, tables) if tables else None
-        named = sign_words(words, notes, tables, gloss_lang) if tables else []
-        if tables and not meaning:
+        letter = alphabet_letter(entry["glosses"])
+        if letter:
+            # a letter of the manual alphabet means the letter, and is not the sign for "alphabet" or "letter"
+            words, notes = [letter], []
+            meaning, named = letter.lower(), [[letter, letter.lower()]]
+        else:
+            meaning = english_of(words + notes, tables) if tables else None
+            named = sign_words(words, notes, tables, gloss_lang) if tables else []
+        if tables and not meaning and not letter:
             phrase = named_phrase(words, tables, gloss_lang)
             if phrase and gloss_lang == "eng":
                 meaning, named = phrase, [[phrase, phrase]]

@@ -214,8 +214,19 @@ try {
   await browser.close();
 }
 
-// Signs drawn before and not asked for this time stay listed.
-for (const [id, sign] of before) if (!signs.some((s) => s.id === id)) signs.push(sign);
+// Signs drawn before and not asked for this time stay listed: those of a run of chosen signs (--ids),
+// and those another clips folder holds (ASL's own signs in clips/, its converted ones in
+// data/clips/converted). A sign of this folder that is no longer baked (no longer approved: Libras'
+// "R - D - E - S", once published as R "k", D "q") goes.
+const folderOf = (id) => id.slice(0, id.lastIndexOf("/"));
+const folders = new Set(clips.filter((c) => c.language === language).map((c) => folderOf(c.id)));
+let dropped = 0;
+for (const [id, sign] of before) {
+  if (signs.some((s) => s.id === id)) continue;
+  if (only || !folders.has(folderOf(id))) signs.push(sign);
+  else dropped++;
+}
+if (dropped) console.log(`${dropped} signs no longer baked leave the manifest`);
 signs.sort((a, b) => a.id.localeCompare(b.id));
 
 const manifest = {
