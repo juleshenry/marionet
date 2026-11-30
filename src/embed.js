@@ -26,6 +26,17 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 if (params.get("theme") === "light") document.documentElement.dataset.theme = "light";
 if (/^[0-9a-f]{6}$/i.test(params.get("bg") || "")) document.documentElement.style.setProperty("--bg", `#${params.get("bg")}`);
+// Where the player loads clips, rosters, kits and avatars by address from: the page's own site and
+// the media bucket. Anyone can make a link to the player, which would otherwise show, on this site,
+// whatever another server sent. A viewer's own .vrm files are read from their disk, not by address.
+const MEDIA_ORIGINS = new Set([location.origin, "https://media.glottosphere.com"]);
+function trusted(url) {
+  try {
+    return MEDIA_ORIGINS.has(new URL(url, location.href).origin);
+  } catch {
+    return false;
+  }
+}
 const OWN = "own:"; // before the id of one of the viewer's own avatars, in the menu and the saved choice
 const UPLOAD = "upload"; // the "add your own" entry of the menu
 const MANAGE = "manage"; // the "rename or remove" entry of the menu
@@ -142,6 +153,7 @@ async function loadRoster(url) {
   if (!url) return [];
   try {
     const base = new URL(url, location.href);
+    if (!trusted(base)) throw new Error(`not loaded from another site: ${base}`);
     const response = await fetch(base);
     if (!response.ok) throw new Error(`${response.status} ${base}`);
     const { avatars = [] } = await response.json();
@@ -202,7 +214,7 @@ async function sourceOf(choice) {
   }
   const listed = state.roster.find((a) => a.id === choice);
   if (listed) return { source: listed.url };
-  if (choice && /[/.]/.test(choice)) return { source: new URL(choice, location.href).href };
+  if (choice && /[/.]/.test(choice)) return trusted(choice) ? { source: new URL(choice, location.href).href } : null;
   return { source: state.roster[0]?.url ?? sampleUrl() };
 }
 
@@ -526,7 +538,9 @@ async function playClip(source) {
   try {
     let clip = source;
     if (typeof source === "string") {
-      const response = await fetch(new URL(source, location.href));
+      const address = new URL(source, location.href);
+      if (!trusted(address)) throw new Error(`not loaded from another site: ${source}`);
+      const response = await fetch(address);
       if (!response.ok) throw new Error(`${response.status} ${source}`);
       clip = await response.json();
     }
@@ -601,9 +615,9 @@ window.addEventListener("message", (event) => {
 new ResizeObserver(() => player.frameSigningSpace()).observe($("stage"));
 
 function kitUrl() {
-  if (params.get("kit")) return params.get("kit");
   const roster = params.get("avatars");
-  return roster ? new URL("kit/kit.json", new URL(roster, location.href)).href : null;
+  const url = params.get("kit") || (roster ? new URL("kit/kit.json", new URL(roster, location.href)).href : null);
+  return url && trusted(url) ? url : null;
 }
 
 async function boot() {
