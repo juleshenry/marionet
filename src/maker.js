@@ -163,15 +163,39 @@ export function offeredRecipe(kit, recipe) {
   return body?.hidden && body.like ? { ...recipe, body: body.like } : recipe;
 }
 
-/** A recipe with one of each part drawn at random. */
-export function randomRecipe(kit) {
-  const any = (list) => list[Math.floor(Math.random() * list.length)];
+/** A seed for randomRecipe(): 32 random bits. */
+export function newSeed() {
+  return crypto.getRandomValues?.(new Uint32Array(1))[0] ?? Math.floor(Math.random() * 2 ** 32);
+}
+
+// mulberry32: numbers in [0, 1) from a 32-bit seed, the same ones every time for the same seed
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+// Hair colours nobody is born with: the dice may draw them, a viewer's first look does not.
+const DYED = new Set(["Blue", "Purple", "Pink", "Green"]);
+
+/**
+ * A recipe with one of each part drawn at random from `seed`: one seed, one avatar. `natural`
+ * leaves out dyed hair; the other parts are drawn the same either way.
+ */
+export function randomRecipe(kit, seed = newSeed(), { natural = false } = {}) {
+  const random = seeded(seed);
+  const any = (list) => list[Math.floor(random() * list.length)];
   const hex = (list) => any(list).hex;
+  const hairColors = natural ? kit.hairColor.filter((c) => !DYED.has(c.name)) : kit.hairColor;
   return {
     body: any(offered(kit.bodies)).id,
     hair: any(kit.hair).id,
     skin: hex(kit.skin),
-    hairColor: hex(kit.hairColor),
+    hairColor: hex(hairColors.length ? hairColors : kit.hairColor),
     eyes: hex(kit.eyes),
     top: hex(kit.top),
   };

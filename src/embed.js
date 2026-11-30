@@ -1,25 +1,32 @@
 import { validateClip } from "./ir.js";
-import { bodyUrl, dress, loadKit, offered, offeredRecipe, randomRecipe, recipeOf, tint, wearHair } from "./maker.js";
+import { bodyUrl, dress, loadKit, newSeed, offered, offeredRecipe, randomRecipe, recipeOf, tint, wearHair } from "./maker.js";
 import { createPlayer } from "./player.js";
 import { sampleUrl } from "./vrm.js";
 
 /**
  * The player as a page another page frames:
  *
- *   embed.html?clip=<clip.json>&avatars=<roster.json>&avatar=<roster id or .vrm url>&speed=0.5
+ *   embed.html?clip=<clip.json>&avatars=<roster.json>&speed=0.5
  *             &kit=<kit.json>            (the avatar maker's parts, src/maker.js; by default
  *                                         kit/kit.json beside the roster, when it is there)
+ *             &seed=<n>                  (the look to start on, drawn from the kit's parts: one
+ *                                         seed, one look; without it, a seed drawn at random)
+ *             &avatar=<roster id or .vrm url>   (an avatar to start on instead of a look)
  *             &theme=light&bg=f4ecd8      (match a light page whatever the viewer's system prefers)
+ *
+ * A viewer's first avatar is a look drawn from a random seed, and it is theirs from then on: the
+ * dice draws another, the palette changes one part at a time, and either is kept as their look.
+ * What the viewer chose wins over the `avatar` or `seed` a page asks for.
  *
  * The framing page (same origin only) can then post
  *   { type: "marionet:play", clip: <url or MarionetClip> }
  *   { type: "marionet:avatar", avatar: <roster id or .vrm url> }
- *   { type: "marionet:make" }      (open the avatar maker, starting from the avatar on stage)
+ *   { type: "marionet:make" }      (open the palette)
  * and hears { type: "marionet:ready" } once an avatar is on stage, and
  * { type: "marionet:error", message } when something fails.
  *
- * A viewer's own avatars, the .vrm files they add and the ones they make (recipes of the kit's
- * parts), are kept in the browser's IndexedDB under names they can change; nothing is uploaded.
+ * A viewer's look, the looks they save and the .vrm files they add are kept in their browser (the
+ * look in localStorage, the others in IndexedDB under names they can change); nothing is uploaded.
  */
 
 const $ = (id) => document.getElementById(id);
@@ -37,11 +44,10 @@ function trusted(url) {
     return false;
   }
 }
-const OWN = "own:"; // before the id of one of the viewer's own avatars, in the menu and the saved choice
-const UPLOAD = "upload"; // the "add your own" entry of the menu
-const MANAGE = "manage"; // the "rename or remove" entry of the menu
-const MAKE = "make"; // the "make your own" entry of the menu
+const OWN = "own:"; // before the id of one of the viewer's own avatars, in the saved choice
+const LOOK = "look"; // the saved choice of the viewer's look, kept under LOOK_KEY
 const CHOICE_KEY = "marionet.avatar";
+const LOOK_KEY = "marionet.look";
 const NAME_LENGTH = 40;
 
 const remember = {
@@ -166,7 +172,9 @@ async function loadRoster(url) {
 
 // No floor: the frame sits on the host page's own background.
 const player = createPlayer($("stage"), { floor: false });
-const state = { roster: [], kit: null, choice: null, own: [], vrm: null, making: null, clip: null, ready: false };
+// choice: what is on stage, or on its way: LOOK, OWN + id, a roster id or a .vrm URL.
+// worn: { vrm, recipe } while the avatar on stage is a body of the kit dressed by a recipe.
+const state = { roster: [], kit: null, choice: null, look: null, own: [], vrm: null, worn: null, clip: null, ready: false };
 let playToken = 0;
 
 const isOwn = (choice) => typeof choice === "string" && choice.startsWith(OWN);
@@ -174,48 +182,34 @@ const ownOf = (choice) => (isOwn(choice) ? state.own.find((a) => a.id === choice
 // a made avatar needs the kit to be shown
 const showable = (avatar) => Boolean(avatar && (avatar.file || state.kit));
 
-function renderMenu() {
-  const menu = $("avatar");
-  menu.innerHTML = "";
-  const add = (value, label, parent = menu) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    parent.append(option);
-  };
-  if (state.roster.length) for (const a of state.roster) add(a.id, a.label);
-  else add("sample", "Sample avatar");
-  // an avatar given by URL rather than from the roster
-  if (state.choice && !isOwn(state.choice) && ![...menu.options].some((o) => o.value === state.choice)) add(state.choice, "This avatar");
-  const yours = document.createElement("optgroup");
-  yours.label = "Yours";
-  for (const a of state.own.filter(showable)) add(OWN + a.id, a.name, yours);
-  if (state.kit) add(MAKE, "Make your own…", yours);
-  add(UPLOAD, "Add your own .vrm…", yours);
-  if (state.own.length) add(MANAGE, "Rename or remove…", yours);
-  menu.append(yours);
-  menu.value = state.choice ?? menu.options[0].value;
+/** The recipe a choice is dressed by: the viewer's look, or one they saved. Null for a file or an address. */
+function recipeFor(choice) {
+  if (!state.kit) return null;
+  if (choice === LOOK) return state.look;
+  const own = ownOf(choice);
+  return own?.recipe ? recipeOf(state.kit, own.recipe) : null;
 }
 
-/**
- * What a choice loads, { source, prepare }: one of the viewer's own files, a body of the kit and
- * how to dress it, a roster avatar, or a .vrm URL. Null when it cannot be loaded.
- */
+/** The recipe of the avatar on stage, or on its way: a look, or a signer's. Null for a file. */
+function recipeOnStage() {
+  const signer = state.kit?.signers?.[state.choice];
+  return recipeFor(state.choice) ?? (signer ? recipeOf(state.kit, signer) : null);
+}
+
+const keepLook = () => remember.set(LOOK_KEY, JSON.stringify(state.look));
+
+function choose(choice) {
+  state.choice = choice;
+  remember.set(CHOICE_KEY, choice);
+}
+
+/** What a choice that is not a look loads: one of the viewer's files, a roster avatar or a .vrm URL. */
 async function sourceOf(choice) {
-  if (isOwn(choice)) {
-    const avatar = ownOf(choice);
-    if (avatar?.recipe) {
-      if (!state.kit) return null;
-      const recipe = recipeOf(state.kit, avatar.recipe);
-      return { source: bodyUrl(state.kit, recipe), prepare: (vrm) => dress(vrm, state.kit, recipe) };
-    }
-    const buffer = await avatar?.file.arrayBuffer().catch(() => null);
-    return buffer ? { source: buffer } : null;
-  }
+  const avatar = ownOf(choice);
+  if (avatar?.file) return avatar.file.arrayBuffer().catch(() => null);
   const listed = state.roster.find((a) => a.id === choice);
-  if (listed) return { source: listed.url };
-  if (choice && /[/.]/.test(choice)) return trusted(choice) ? { source: new URL(choice, location.href).href } : null;
-  return { source: state.roster[0]?.url ?? sampleUrl() };
+  const url = listed?.url ?? (choice && /[/.]/.test(choice) ? new URL(choice, location.href).href : null);
+  return url && trusted(url) ? url : null;
 }
 
 // Put a VRM on stage, dressed by `prepare` (the maker's hair and colours) before it shows. Done here
@@ -234,31 +228,127 @@ async function stage(source, prepare) {
   return token === staging ? vrm : null;
 }
 
-/** Put an avatar on stage: true once it is there, false when it fails, null when a later choice won. */
-async function useAvatar(choice) {
-  const found = await sourceOf(choice);
-  if (!found) return useAvatar(null);
-  const { source, prepare } = found;
-  setStatus("Loading avatar…");
-  try {
-    const vrm = await stage(source, prepare);
-    if (!vrm) return null;
-    state.vrm = vrm;
-  } catch (err) {
-    if (choice === remember.get(CHOICE_KEY)) remember.set(CHOICE_KEY, null);
-    fail(ownOf(choice)?.file ? "That file is not a VRM avatar this player can read." : "Could not load this avatar.", err);
-    return false;
-  }
-  const listed = state.roster.find((a) => a.id === choice);
-  state.choice = isOwn(choice) || listed ? choice : state.roster.find((a) => a.url === source)?.id ?? choice;
+// An avatar is on stage: frame it, and tell the page the first time.
+function arrived() {
   player.frameSigningSpace();
-  renderMenu();
+  markPicked();
   setStatus("");
   if (!state.ready) {
     state.ready = true;
     post({ type: "marionet:ready" });
   }
+}
+
+/**
+ * Put a choice on stage: true once it is there, false when it fails, null when a later choice won.
+ * A look is dressed on a body of the kit (dressUp); a file or an address loads whole. A choice that
+ * is neither falls back on the viewer's look, or without the kit on the roster's first avatar.
+ */
+async function wear(choice) {
+  if (recipeFor(choice)) {
+    state.choice = choice;
+    markPicked();
+    return dressUp();
+  }
+  let source = await sourceOf(choice);
+  if (source == null) {
+    if (state.kit) return wear(LOOK);
+    source = state.roster[0]?.url ?? sampleUrl();
+    choice = state.roster[0]?.id ?? null;
+  }
+  const before = state.choice;
+  state.choice = choice;
+  markPicked();
+  setStatus("Loading avatar…");
+  try {
+    const vrm = await stage(source);
+    if (!vrm) return null;
+    state.vrm = vrm;
+    state.worn = null;
+  } catch (err) {
+    if (state.choice === choice) state.choice = before;
+    if (choice === remember.get(CHOICE_KEY)) remember.set(CHOICE_KEY, null);
+    fail(ownOf(choice)?.file ? "That file is not a VRM avatar this player can read." : "Could not load this avatar.", err);
+    markPicked();
+    return false;
+  }
+  arrived();
   return true;
+}
+
+// One dressing at a time; picks made meanwhile are shown when it is done.
+let dressing = null;
+let again = false;
+function dressUp() {
+  if (dressing) {
+    again = true;
+    return dressing;
+  }
+  dressing = (async () => {
+    let shown;
+    do {
+      again = false;
+      shown = await showRecipe();
+    } while (again);
+    return shown;
+  })().finally(() => (dressing = null));
+  return dressing;
+}
+
+/** Bring the stage up to the chosen look: a new body loads, a new hairstyle is put on, colours are set. */
+async function showRecipe() {
+  const recipe = recipeFor(state.choice);
+  if (!recipe) return null; // a file was chosen meanwhile
+  const { kit, worn } = state;
+  if (!worn || worn.vrm !== state.vrm || worn.recipe.body !== recipe.body) {
+    setStatus("Loading avatar…");
+    let vrm;
+    try {
+      vrm = await stage(bodyUrl(kit, recipe), (v) => dress(v, kit, recipe));
+    } catch (err) {
+      fail("Could not load this avatar.", err);
+      return false;
+    }
+    if (!vrm) return null;
+    state.vrm = vrm;
+    state.worn = { vrm, recipe };
+    arrived();
+    return true;
+  }
+  if (worn.recipe.hair !== recipe.hair) {
+    try {
+      if (!(await wearHair(worn.vrm, kit, recipe))) return null;
+    } catch (err) {
+      fail("Could not load this hairstyle.", err);
+      return false;
+    }
+  }
+  tint(worn.vrm, kit, recipe);
+  worn.recipe = recipe;
+  return true;
+}
+
+/**
+ * A part picked in the palette. It changes the viewer's look, starting from the avatar on stage:
+ * a look saved under "Yours" stays as it was saved.
+ */
+function pick(key, value) {
+  if (!state.kit) return;
+  state.look = { ...(recipeOnStage() ?? state.look), [key]: value };
+  keepLook();
+  choose(LOOK);
+  markPicked();
+  dressUp();
+}
+
+/** The dice: another look, drawn from a new seed. */
+function roll() {
+  if (!state.kit) return;
+  state.look = randomRecipe(state.kit, newSeed());
+  keepLook();
+  choose(LOOK);
+  markPicked();
+  dressUp();
 }
 
 /** A file the viewer picked: kept only once it has loaded as an avatar. */
@@ -266,33 +356,49 @@ async function addOwn(file) {
   const avatar = { id: newId(), name: nameOf(file), file, added: Date.now(), kept: false };
   state.own.push(avatar);
   const choice = OWN + avatar.id;
-  if ((await useAvatar(choice)) === false) {
+  if ((await wear(choice)) === false) {
     state.own = state.own.filter((a) => a !== avatar);
-    renderMenu();
+    renderYours();
     renderMine();
     return;
   }
   remember.set(CHOICE_KEY, choice);
   if (!(await keepOwn(avatar))) setStatus("This browser would not keep the file: the avatar lasts for this visit.", { for: 6000 });
-  renderMenu();
+  renderYours();
+  renderMine();
+}
+
+/** Keep the look on stage under a name, among "Yours", to come back to. */
+async function saveLook() {
+  const recipe = recipeOnStage() ?? state.look;
+  const made = state.own.filter((a) => a.recipe).length;
+  const avatar = { id: newId(), name: `My avatar ${made + 1}`, recipe: { ...recipe }, added: Date.now(), kept: false };
+  state.own.push(avatar);
+  choose(OWN + avatar.id);
+  renderYours();
+  wear(state.choice);
+  if (!(await keepOwn(avatar))) setStatus("This browser would not keep it: the avatar lasts for this visit.", { for: 6000 });
   renderMine();
 }
 
 async function renameOwn(avatar, name) {
   avatar.name = name.trim().slice(0, NAME_LENGTH) || avatar.name;
   if (avatar.kept) await keepOwn(avatar);
-  renderMenu();
+  renderYours();
 }
 
 async function removeOwn(avatar) {
   await forgetOwn(avatar.id);
   state.own = state.own.filter((a) => a !== avatar);
   if (state.choice === OWN + avatar.id) {
-    remember.set(CHOICE_KEY, null);
-    state.choice = null;
-    await useAvatar(params.get("avatar"));
+    if (state.kit) choose(LOOK);
+    else {
+      remember.set(CHOICE_KEY, null);
+      state.choice = null;
+    }
+    await wear(state.kit ? LOOK : params.get("avatar"));
   }
-  renderMenu();
+  renderYours();
   renderMine();
   if (!state.own.length) closeMine();
 }
@@ -326,18 +432,7 @@ function renderMine() {
       clearTimeout(asking);
       removeOwn(avatar);
     });
-    row.append(name);
-    if (avatar.recipe && state.kit) {
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.textContent = "Edit";
-      edit.addEventListener("click", () => {
-        closeMine();
-        openMaker(avatar.recipe, avatar);
-      });
-      row.append(edit);
-    }
-    row.append(remove);
+    row.append(name, remove);
     if (!avatar.kept) {
       const note = document.createElement("small");
       note.textContent = "this visit only";
@@ -354,11 +449,13 @@ function openMine() {
 }
 
 function closeMine() {
+  if ($("mine").hidden) return;
   $("mine").hidden = true;
-  $("avatar").focus();
+  ($("maker").hidden ? $("gear") : $(`mk-tab-${YOURS}`)).focus();
 }
 
-// The maker: a body, a hairstyle and colours from the kit, shown on stage as they are picked.
+// The palette: a body, a hairstyle and colours from the kit, each shown on stage as it is picked,
+// and under "Yours" the looks the viewer saved and the .vrm files they added.
 const PARTS = [
   ["body", "Body", "bodies"],
   ["hair", "Hair", "hair"],
@@ -367,13 +464,14 @@ const PARTS = [
   ["eyes", "Eyes", "eyes"],
   ["top", "Top", "top"],
 ];
+const YOURS = "yours";
+const tabs = [];
 
-function buildMaker() {
-  const tabs = $("mk-tabs");
-  const parts = $("mk-parts");
-  tabs.innerHTML = "";
-  parts.innerHTML = "";
-  for (const [key, label, list] of PARTS) {
+function buildPanel() {
+  $("mk-tabs").innerHTML = "";
+  $("mk-parts").innerHTML = "";
+  tabs.length = 0;
+  const addTab = (key, label) => {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.id = `mk-tab-${key}`;
@@ -381,12 +479,18 @@ function buildMaker() {
     tab.setAttribute("role", "tab");
     tab.setAttribute("aria-controls", `mk-${key}`);
     tab.addEventListener("click", () => showPart(key));
-    tabs.append(tab);
+    $("mk-tabs").append(tab);
     const strip = document.createElement("div");
     strip.className = "strip";
     strip.id = `mk-${key}`;
     strip.setAttribute("role", "tabpanel");
     strip.setAttribute("aria-labelledby", tab.id);
+    $("mk-parts").append(strip);
+    tabs.push(key);
+    return strip;
+  };
+  for (const [key, label, list] of state.kit ? PARTS : []) {
+    const strip = addTab(key, label);
     for (const item of offered(state.kit[list])) {
       const button = document.createElement("button");
       button.type = "button";
@@ -405,14 +509,38 @@ function buildMaker() {
       button.addEventListener("click", () => pick(key, button.dataset.value));
       strip.append(button);
     }
-    parts.append(strip);
   }
-  showPart(PARTS[0][0]);
+  addTab(YOURS, "Yours");
+  renderYours();
+  showPart(tabs[0]);
+}
+
+/** The "Yours" strip: the viewer's own avatars, and what can be done with them. */
+function renderYours() {
+  const strip = $(`mk-${YOURS}`);
+  if (!strip) return;
+  strip.innerHTML = "";
+  const chip = (label, onClick, own) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = own ? "chip" : "chip act";
+    button.textContent = label;
+    if (own) button.dataset.own = own;
+    button.addEventListener("click", onClick);
+    strip.append(button);
+  };
+  for (const avatar of state.own.filter(showable)) {
+    chip(avatar.name, () => wear(OWN + avatar.id).then((worn) => worn && remember.set(CHOICE_KEY, OWN + avatar.id)), avatar.id);
+  }
+  if (state.kit) chip("Save this look", saveLook);
+  chip("Add a .vrm…", () => $("file").click());
+  if (state.own.length) chip("Rename or remove…", openMine);
+  markPicked();
 }
 
 /** Show one part's choices, scrolled to the one picked. */
 function showPart(key) {
-  for (const [part] of PARTS) {
+  for (const part of tabs) {
     $(`mk-tab-${part}`).setAttribute("aria-selected", String(part === key));
     $(`mk-${part}`).hidden = part !== key;
   }
@@ -421,116 +549,32 @@ function showPart(key) {
   if (picked) strip.scrollLeft = picked.offsetLeft - strip.offsetLeft - (strip.clientWidth - picked.offsetWidth) / 2;
 }
 
+/** Mark the parts of the look on stage (none for a file), and the avatar of "Yours" it is. */
 function markPicked() {
-  const recipe = state.making?.recipe;
-  for (const button of $("mk-parts").querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(recipe?.[button.dataset.part] === button.dataset.value));
+  const recipe = recipeOnStage();
+  const shown = recipe && offeredRecipe(state.kit, recipe);
+  for (const button of $("mk-parts").querySelectorAll("[data-part]")) {
+    button.setAttribute("aria-pressed", String(shown?.[button.dataset.part] === button.dataset.value));
+  }
+  for (const button of $("mk-parts").querySelectorAll("[data-own]")) {
+    button.setAttribute("aria-pressed", String(state.choice === OWN + button.dataset.own));
   }
 }
 
-/** Bring the stage up to the draft: a new body loads, a new hairstyle is put on, colours are set. */
-async function showDraft() {
-  const making = state.making;
-  const recipe = { ...making.recipe };
-  if (!making.vrm || making.body !== recipe.body) {
-    setStatus("Loading avatar…");
-    let vrm;
-    try {
-      vrm = await stage(bodyUrl(state.kit, recipe), (v) => dress(v, state.kit, recipe));
-    } catch (err) {
-      fail("Could not load this avatar.", err);
-      return;
-    }
-    if (!vrm) return;
-    Object.assign(making, { vrm, body: recipe.body, hair: recipe.hair });
-    state.vrm = vrm;
-    player.frameSigningSpace();
-    setStatus("");
-  } else if (making.hair !== recipe.hair) {
-    try {
-      if (await wearHair(making.vrm, state.kit, recipe)) making.hair = recipe.hair;
-    } catch (err) {
-      fail("Could not load this hairstyle.", err);
-      return;
-    }
-  }
-  tint(making.vrm, state.kit, making.recipe);
-}
-
-// One showDraft() at a time; picks made meanwhile are shown when it is done.
-let drafting = null;
-let redraft = false;
-function draft() {
-  if (drafting) {
-    redraft = true;
-    return drafting;
-  }
-  drafting = (async () => {
-    do {
-      redraft = false;
-      if (state.making) await showDraft();
-    } while (redraft);
-  })().finally(() => (drafting = null));
-  return drafting;
-}
-
-function pick(key, value) {
-  if (!state.making) return;
-  state.making.recipe[key] = value;
-  markPicked();
-  draft();
-}
-
-/** Open the maker on a recipe: the avatar on stage when it is a signer or one made, else the kit's. */
-function openMaker(start, editing = null) {
-  closeMine();
-  const own = ownOf(state.choice);
-  start ??= own?.recipe ?? state.kit.signers?.[state.choice];
-  state.making = { recipe: offeredRecipe(state.kit, recipeOf(state.kit, start)), editing, vrm: null, body: null, hair: null };
-  const made = state.own.filter((a) => a.recipe).length;
-  $("mk-name").value = editing?.name ?? (made ? `My avatar ${made + 1}` : "My avatar");
-  $("avatar").disabled = true;
+function openPanel() {
+  $("mine").hidden = true;
   $("maker").hidden = false;
   $("gear").setAttribute("aria-expanded", "true");
-  markPicked();
-  showPart(PARTS[0][0]);
-  draft();
-  $(`mk-tab-${PARTS[0][0]}`).focus();
+  renderYours();
+  const open = tabs.find((key) => $(`mk-tab-${key}`).getAttribute("aria-selected") === "true") ?? tabs[0];
+  showPart(open);
+  $(`mk-tab-${open}`).focus();
 }
 
-function closeMaker() {
-  state.making = null;
+function closePanel() {
   $("maker").hidden = true;
   $("gear").setAttribute("aria-expanded", "false");
-  $("avatar").disabled = false;
-  $("avatar").focus();
-}
-
-async function cancelMaker() {
-  closeMaker();
-  await drafting;
-  await useAvatar(state.choice ?? params.get("avatar"));
-}
-
-async function saveMaker() {
-  const making = state.making;
-  $("mk-save").disabled = true;
-  await drafting;
-  $("mk-save").disabled = false;
-  if (state.making !== making) return;
-  const name = $("mk-name").value.trim().slice(0, NAME_LENGTH) || "My avatar";
-  let avatar = making.editing;
-  if (avatar) Object.assign(avatar, { name, recipe: { ...making.recipe } });
-  else {
-    avatar = { id: newId(), name, recipe: { ...making.recipe }, added: Date.now(), kept: false };
-    state.own.push(avatar);
-  }
-  closeMaker();
-  state.choice = OWN + avatar.id;
-  remember.set(CHOICE_KEY, state.choice);
-  renderMenu();
-  if (!(await keepOwn(avatar))) setStatus("This browser would not keep it: the avatar lasts for this visit.", { for: 6000 });
-  renderMine();
+  $("gear").focus();
 }
 
 async function playClip(source) {
@@ -561,19 +605,6 @@ function setSpeed(speed) {
   }
 }
 
-$("avatar").addEventListener("change", (event) => {
-  const choice = event.target.value;
-  if (choice === UPLOAD || choice === MANAGE || choice === MAKE) {
-    event.target.value = state.choice ?? event.target.options[0].value;
-    if (choice === UPLOAD) $("file").click();
-    else if (choice === MANAGE) openMine();
-    else openMaker();
-    return;
-  }
-  remember.set(CHOICE_KEY, choice);
-  useAvatar(choice);
-});
-
 $("file").addEventListener("change", (event) => {
   const file = event.target.files?.[0];
   event.target.value = "";
@@ -583,17 +614,9 @@ $("file").addEventListener("change", (event) => {
 $("mine-add").addEventListener("click", () => $("file").click());
 $("mine-done").addEventListener("click", closeMine);
 $("mine").addEventListener("keydown", (event) => event.key === "Escape" && closeMine());
-$("gear").addEventListener("click", () => (state.making ? cancelMaker() : openMaker()));
-$("mk-save").addEventListener("click", saveMaker);
-$("mk-cancel").addEventListener("click", cancelMaker);
-$("mk-random").addEventListener("click", () => {
-  if (!state.making) return;
-  state.making.recipe = randomRecipe(state.kit);
-  markPicked();
-  draft();
-});
-$("mk-name").addEventListener("keydown", (event) => event.key === "Enter" && saveMaker());
-$("maker").addEventListener("keydown", (event) => event.key === "Escape" && cancelMaker());
+$("gear").addEventListener("click", () => ($("maker").hidden ? openPanel() : closePanel()));
+$("roll").addEventListener("click", roll);
+$("maker").addEventListener("keydown", (event) => event.key === "Escape" && closePanel());
 
 for (const button of document.querySelectorAll("[data-speed]")) {
   button.addEventListener("click", () => setSpeed(Number(button.dataset.speed)));
@@ -607,8 +630,8 @@ window.addEventListener("message", (event) => {
   if (event.origin !== location.origin) return;
   const message = event.data || {};
   if (message.type === "marionet:play" && message.clip) playClip(message.clip);
-  else if (message.type === "marionet:avatar" && message.avatar) useAvatar(message.avatar);
-  else if (message.type === "marionet:make" && state.kit && !state.making) openMaker();
+  else if (message.type === "marionet:avatar" && message.avatar) wear(message.avatar);
+  else if (message.type === "marionet:make" && $("maker").hidden) openPanel();
 });
 
 // The camera's framing depends on the stage's shape; keep it when the frame is resized.
@@ -627,20 +650,50 @@ async function boot() {
   }
   const speed = Number(params.get("speed"));
   if ([0.25, 0.5, 1].includes(speed)) setSpeed(speed);
-  [state.roster, state.kit, state.own] = await Promise.all([
-    loadRoster(params.get("avatars")),
+  const asked = params.get("avatar");
+  [state.kit, state.own] = await Promise.all([
     kitUrl() ? loadKit(kitUrl()).catch(() => null) : null,
     listOwn().catch(() => []),
   ]);
-  if (state.kit) buildMaker();
-  $("gear").hidden = !state.kit;
-  // A choice the viewer made before wins over the avatar the page suggests.
   let saved = remember.get(CHOICE_KEY);
   if (saved === LEGACY) remember.set(CHOICE_KEY, (saved = OWN + LEGACY));
-  const first = showable(ownOf(saved)) || (saved && state.roster.some((a) => a.id === saved)) ? saved : params.get("avatar");
-  renderMenu();
+  // The roster's avatars are loaded whole only when asked for by id, or when there is no kit to dress.
+  if (!state.kit || (asked && !/[/.]/.test(asked)) || (saved && !isOwn(saved) && saved !== LOOK && !state.kit.signers?.[saved])) {
+    state.roster = await loadRoster(params.get("avatars"));
+  }
+  let look = null;
+  try {
+    look = JSON.parse(remember.get(LOOK_KEY));
+  } catch {
+    /* none kept, or not one */
+  }
+  const seed = /^\d+$/.test(params.get("seed") ?? "") ? Number(params.get("seed")) % 2 ** 32 : null;
+  if (state.kit) {
+    // A signer chosen from the list of signers there used to be becomes the viewer's look.
+    const signer = state.kit.signers?.[saved];
+    if (signer) {
+      look = signer;
+      remember.set(CHOICE_KEY, (saved = LOOK));
+    }
+    state.look = look ? recipeOf(state.kit, look) : randomRecipe(state.kit, seed ?? newSeed(), { natural: true });
+    if (look) keepLook();
+  }
+  // What the viewer chose wins over what the page asks for; with neither, the look.
+  let first;
+  if (showable(ownOf(saved)) || (saved === LOOK && look) || (saved && state.roster.some((a) => a.id === saved))) first = saved;
+  else if (asked) first = asked;
+  else if (state.kit) {
+    first = LOOK;
+    // a look drawn from a random seed is the viewer's own from now on; one the page asked for is not
+    if (seed === null) {
+      keepLook();
+      remember.set(CHOICE_KEY, LOOK);
+    }
+  } else first = null;
+  $("roll").hidden = !state.kit;
+  buildPanel();
   const clip = params.get("clip");
-  await Promise.all([useAvatar(first), clip ? playClip(clip) : null]);
+  await Promise.all([wear(first), clip ? playClip(clip) : null]);
 }
 
 boot().catch((err) => fail("The player could not start.", err));
