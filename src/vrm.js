@@ -167,7 +167,7 @@ function lerpEuler(a, b, t) {
   );
 }
 
-function sampleTrack(keys, time) {
+export function sampleTrack(keys, time) {
   if (!keys.length) return [0, 0, 0];
   if (time <= keys[0][0]) return keys[0][1];
   if (time >= keys[keys.length - 1][0]) return keys[keys.length - 1][1];

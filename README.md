@@ -43,9 +43,13 @@ any VRM avatar in the browser
 - **MarionetClip** is the output: per-bone keyframes as rotations relative to an arms-down rest pose. It doesn't depend on any particular avatar. Schema: `schemas/clip.v0.schema.json`.
 - **The player** loads a VRM, puts it in the rest pose and applies the clip on top. Clips are fitted on the sample avatar, so the player retargets each one to the avatar it's playing on:
   - **Arms** (`src/body.js`): the first time a sign plays, the player measures about 20 points on this avatar's face and body, the same points the location fits aimed at. For each keyframe it finds the hand point nearest the body on the sample (a fingertip on the chin, the palm in front of the chest) and carries it to the same place on this body, scaled to this face or torso. It then bends this arm to put the hand there, facing the same way, and lifts the hand off the skin wherever another point would sink in.
+    The whole arm is kept out of the body too. The trunk, neck and head are measured as level 1 cm slices, each the outline of the skin around it, which clothes folded back on themselves do not fool. The arm's middle line keeps clear of that outline by the room an arm needs: none at the body's side, where an arm at rest hangs against it, 2.5 cm in front and behind. Where an arm goes in, at a keyframe or between two, the elbow turns out about the line from shoulder to wrist (never up past the shoulder). Where that is not enough, the hand comes off the body by what is left. The rise from rest to the sign's first pose, and the loop's way back, are followed as the player plays them and cleared the same way, and written into the clip as keyframes (`back` for the way back).
+    The two arms are kept out of each other: where they meet (a hand laid on the other forearm, two elbows brought to the middle), one elbow turns out, the same arm and way from one frame to the next, or the hand that went in moves off the other arm. Every arm track is then written as the euler nearest the key before, so the player never turns an arm the long way round between two keys.
   - **Thumbs** (`src/hands.js`): rigs build the thumb, and space the knuckles, differently. The clip's thumb joints are found among the sample's fingers, curled as the clip curls them, and placed at the same spots among this avatar's fingers, so a thumb on the index's middle joint stays on it.
 
   An avatar built like the sample gets the clip exactly as baked. Everything that plays a clip goes through the retargeting: the player, the dictionary videos and the embed (below).
+
+  `scripts/check_arms.mjs` plays every sign of `dist/signs` on its signer as the player does, loop and all, and measures at each frame how far each part of each arm is into the body or the other arm, and whether an elbow flicks round or is held up like a wing; `--summary` counts the signs past each threshold. On a sample of 1,600 signs, an arm went 1 cm or more into the body or the other arm in 46% of them before these changes, and in 12.7% after (2.7% by 3 cm or more). Over all 112,713 signs drawn, 12.0%: most of them an upper arm 1 to 3 cm into the chest.
 
   `scripts/check_reach.mjs` measures it on the sixteen signers in `avatars/out/`. Played as baked, fingertips sank up to 0.8 cm into their faces, and hands stopped up to 7 cm short of the ear, chest and belly. Retargeted, face and shoulder contacts land within about 0.6 cm of where they do on the sample, and the neck and ear within 1 cm. On the men, chest and belly contacts sit 1.1–1.4 cm further out, scaled to their bigger torsos. No contact ends up under the skin.
 
@@ -141,6 +145,7 @@ When the player changes, and not only a clip, redraw the videos and sync the emb
 | `scripts/fit_arm.mjs` | Fits locations, two-handed spacing, palm orientations and movement paths |
 | `scripts/render_videos.mjs`, `scripts/build_embed.mjs`, `scripts/page_modules.mjs` | glottosphere's sign videos and embeddable player; the modules a page loads |
 | `scripts/check_reach.mjs`, `scripts/measure_body.mjs` | Where hands land on each signer, before and after retargeting; the sample's measurements |
+| `scripts/check_arms.mjs` | Every sign played on its signer: arms into the body or each other, elbows flicking round or held up like wings |
 | `scripts/check_compiler.mjs` | Compiler and schema checks |
 | `scripts/capture_demo_gifs.mjs` | Regenerates the two GIFs above |
 | `scripts/ingest_asllex.py`, `scripts/ingest_signpuddle.py` | Build the ASL-LEX and SignPuddle sign data |
@@ -185,7 +190,7 @@ python3 scripts/ingest_signpuddle.py
 
 ## Known gaps
 
-- **Retargeting places the hand, not the whole arm.** The hand is kept off the skin, but the forearm can still pass through a bigger chest. Hair isn't counted as body, so fingers on the forehead or temple go under fringes.
+- **Arms can still touch the body or each other on some signers.** Where neither turning the elbow nor moving the hand 10 cm clears it, the arm is left as near clear as it came (`check_arms.mjs` lists these signs). Hair isn't counted as body, so fingers on the forehead or temple go under fringes.
 - **Hand-on-hand contact is approximate on other avatars.** Each hand is fitted to the body on its own; two-handed spacing stays within about 1 cm of the sample's.
 - **ASL-LEX motion is generic where a sign has not been filled out.** The data says "straight", "arc" or "circle" but not which way, so in the lexicon pack every straight movement goes forward, every arc goes toward the midline and every circle runs in the body's plane. Signs in `core.json` say which way.
 - **Some palm orientations can't be reached at some locations.** For example, palm-up with a fingertip on the face: the fit gets within about 50°.

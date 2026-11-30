@@ -304,6 +304,153 @@ function skinGrid(baked, rest, centers) {
   };
 }
 
+// --- the body as a solid ------------------------------------------------------------------
+
+const SLICE = 0.01;
+// The trunk up to this far over the hips bone is where the arms hang at rest, the forearm 1 to
+// 2 cm inside a flared shirt's outline: the arm's clearance leaves it out, as the skin's does.
+const HIPS_OPEN = 0.06;
+// The parts an arm must not pass through, each a stack of level slices of the baked body: the
+// trunk (hips to upper chest, which no clip bends, so it moves as one with the hips), the
+// neck, and the head.
+const SOLID_PARTS = { trunk: ["hips", "spine", "chest", "upperChest"], neck: ["neck"], head: ["head"] };
+
+/** The convex hull of points [x, z], counter-clockwise (Andrew's monotone chain). */
+function hull2(points) {
+  const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return null;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const chain = (pts) => {
+    const out = [];
+    for (const q of pts) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+      out.push(q);
+    }
+    out.pop();
+    return out;
+  };
+  const h = chain(p).concat(chain(p.reverse()));
+  return h.length >= 3 ? h : null;
+}
+
+/** Signed distance from (x, z) to a counter-clockwise hull (negative inside), and the outward direction. */
+function hullDistance(h, x, z) {
+  let d = Infinity;
+  let inside = true;
+  let nx = 0;
+  let nz = 0;
+  for (let i = 0; i < h.length; i++) {
+    const [ax, az] = h[i];
+    const [bx, bz] = h[(i + 1) % h.length];
+    const ex = bx - ax;
+    const ez = bz - az;
+    if (ex * (z - az) - ez * (x - ax) < 0) inside = false;
+    const len = ex * ex + ez * ez;
+    const u = len > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / len)) : 0;
+    const dx = x - ax - u * ex;
+    const dz = z - az - u * ez;
+    const di = Math.hypot(dx, dz);
+    if (di < d) [d, nx, nz] = [di, dx, dz];
+  }
+  const k = d > 1e-9 ? (inside ? -1 : 1) / d : 0;
+  return { d: inside ? -d : d, nx: nx * k, nz: nz * k };
+}
+
+/**
+ * The trunk, neck and head as solids, for keeping the arms out of them: each part a stack of
+ * level slices 1 cm high, each slice the convex hull of where the skin crosses it. A point is
+ * inside or not by its slice, however deep and however the clothes are layered (the skin
+ * grid's "inside" is a guess near the skin and says nothing deeper than a few cells). The
+ * hull fills the hollows of a slice: between the breasts, between the nose and the ears.
+ */
+function bodySolid(baked, rest) {
+  const parts = [];
+  for (const [name, bones] of Object.entries(SOLID_PARTS)) {
+    const own = new Set(bones);
+    const frame = bones.find((b) => rest[b]);
+    if (!frame) continue;
+    const tris = [];
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let t = 0; t < baked.groups.length; t++) {
+      if (!own.has(baked.groups[t])) continue;
+      const o = t * 9;
+      const v = [0, 1, 2].map((k) => [baked.tris[o + 3 * k], baked.tris[o + 3 * k + 1], baked.tris[o + 3 * k + 2]]);
+      tris.push(v);
+      for (const q of v) [lo, hi] = [Math.min(lo, q[1]), Math.max(hi, q[1])];
+    }
+    if (!tris.length) continue;
+    const pts = Array.from({ length: Math.floor((hi - lo) / SLICE) + 1 }, () => []);
+    for (const v of tris) {
+      const ys = v.map((q) => q[1]);
+      const i0 = Math.floor((Math.min(...ys) - lo) / SLICE);
+      const i1 = Math.floor((Math.max(...ys) - lo) / SLICE);
+      for (let i = i0; i <= i1; i++) {
+        const y0 = lo + i * SLICE;
+        const yc = y0 + SLICE / 2;
+        for (const q of v) if (q[1] >= y0 && q[1] < y0 + SLICE) pts[i].push([q[0], q[2]]);
+        // where the triangle crosses the slice's middle
+        for (let e = 0; e < 3; e++) {
+          const [a, b] = [v[e], v[(e + 1) % 3]];
+          if ((a[1] - yc) * (b[1] - yc) < 0) {
+            const u = (yc - a[1]) / (b[1] - a[1]);
+            pts[i].push([a[0] + (b[0] - a[0]) * u, a[2] + (b[2] - a[2]) * u]);
+          }
+        }
+      }
+    }
+    const slices = pts.map(hull2);
+    // each slice's box, to pass it by quickly when a point is nowhere near
+    const boxes = slices.map((h) => h && h.reduce((b, [x, z]) => [Math.min(b[0], x), Math.max(b[1], x), Math.min(b[2], z), Math.max(b[3], z)], [Infinity, -Infinity, Infinity, -Infinity]));
+    parts.push({ name, frame, lo, slices, boxes, rest: rest[frame].clone(), floor: name === "trunk" && rest.hips ? rest.hips.y + HIPS_OPEN : -Infinity });
+  }
+  const local = new V();
+  const inv = new Q();
+  return {
+    parts: parts.map((p) => p.name),
+    /**
+     * How far p is outside the body for pose P (negative: inside), level with it, the part it
+     * is nearest or deepest in, and the outward direction there in world terms; d is
+     * Infinity above and below every part. `open`: not the trunk low on the hips, where the
+     * hands hang at rest (HIPS_OPEN).
+     */
+    signed(p, P, open = false) {
+      let best = { d: Infinity, part: null, n: null };
+      for (const part of parts) {
+        inv.copy(P.q[part.frame]).invert();
+        local.copy(p).sub(P.p[part.frame]).applyQuaternion(inv).add(part.rest);
+        if (open && local.y < part.floor) continue;
+        const h = part.slices[Math.floor((local.y - part.lo) / SLICE)];
+        if (!h) continue;
+        const r = hullDistance(h, local.x, local.z);
+        if (r.d < best.d) best = { d: r.d, part: part.name, n: new V(r.nx, 0, r.nz).applyQuaternion(P.q[part.frame]) };
+      }
+      return best;
+    },
+    /**
+     * Whether no skin is within r of p for pose P: no slice within r above or below comes within
+     * r of it across. A point of skin lies in its own slice, so this never misses one (to the
+     * slice's thickness); it spares the skin grid's search where the arm is in the open.
+     */
+    clear(p, P, r) {
+      for (const part of parts) {
+        inv.copy(P.q[part.frame]).invert();
+        local.copy(p).sub(P.p[part.frame]).applyQuaternion(inv).add(part.rest);
+        const i0 = Math.max(0, Math.floor((local.y - r - part.lo) / SLICE));
+        const i1 = Math.min(part.slices.length - 1, Math.floor((local.y + r - part.lo) / SLICE));
+        for (let i = i0; i <= i1; i++) {
+          const b = part.boxes[i];
+          if (!b) continue;
+          const dx = Math.max(b[0] - local.x, 0, local.x - b[1]);
+          const dz = Math.max(b[2] - local.z, 0, local.z - b[3]);
+          if (Math.hypot(dx, dz) <= r && hullDistance(part.slices[i], local.x, local.z).d <= r) return false;
+        }
+      }
+      return true;
+    },
+  };
+}
+
 /** Run fn with the avatar at T-pose, unscaled and unmirrored at the origin; then put it back. */
 function atTPose(vrm, fn) {
   const h = vrm.humanoid;
@@ -330,6 +477,8 @@ function atTPose(vrm, fn) {
 }
 
 /** The avatar's face and body at T-pose as one static mesh, without hair or limbs. */
+export { bodySolid, armsGap };
+
 export function bodySurface(vrm) {
   const skel = { bones: readSkeleton(vrm) };
   return atTPose(vrm, () => bakeSurface(vrm).mesh);
@@ -421,6 +570,7 @@ export function measureBody(vrm, skel = { bones: readSkeleton(vrm) }, { skin = f
       const centers = Object.fromEntries(TORSO.filter((b) => P[b]).map((b) => [b, P[b].clone()]));
       if (centers.head) centers.head = new V(P.head.x, E.y, P.head.z);
       out.skin = skinGrid(baked, P, centers);
+      out.solid = bodySolid(baked, P);
     }
     return out;
   });
@@ -521,28 +671,59 @@ const WRIST = 0.025;
 // The skin's "inside" is a guess (collars and layered clothes fold back on themselves), and a
 // point this far off the nearest skin that seems inside is not: an arm is not that deep in a body.
 const DEEPEST = 0.06;
+// How far the arm's middle line must keep out of the body's outline (bodySolid), by which way
+// the outline faces there: at the side, where an arm at rest hangs against the body with its
+// middle about on the outline, nothing; in front and behind, where an arm half in the body is
+// an arm hidden in it, the arm's own thickness, less a little. `n` is the outline's outward
+// direction there.
+export const FRONT_ROOM = 0.025;
+export const room = (n) => FRONT_ROOM * n.z * n.z;
+// how far the skin grid's search for the forearm reaches: four cells and the rest of its own
+const SKIN_REACH = 5 * CELL + 0.005;
 const MIN_STRETCH = 0.06; // seconds between keyframes too few to fit another between them
 const SWING_STEP = 0.1; // radians the elbow is turned out by at a time,
 const MAX_SWING = 1.0; // and at most
 const RAMP = 0.2; // seconds the elbow takes to turn out before the frame that needs it, and back
 
 /**
- * How far the forearm keeps from the body, less its thickness (negative: through it), for clip
- * eulers `eul`, and the skin it comes nearest. The hips are left out: an arm at rest hangs
- * against them, as it should.
+ * How far the arm keeps out of the body (negative: in it) for clip eulers `eul`, and the way out
+ * where it is worst. The forearm by the skin near it, less its thickness: the hips are left out
+ * there, since an arm at rest hangs against them. And the upper arm and forearm by the body as a
+ * solid, their middle line against the outline (room()): the skin says nothing of an arm deeper
+ * than a few centimetres, and an upper arm swept down across the chest, between a raised elbow
+ * and an arm held out (Libras ESSE), went through it unseen.
  */
-function forearmGap(skel, skin, eul, side) {
+function armGap(skel, body, eul, side, back = false) {
   const P = posed(skel, eul);
+  const shoulder = P.p[`${side}UpperArm`];
   const elbow = P.p[`${side}LowerArm`];
   const wrist = P.p[`${side}Hand`];
-  let worst = null;
-  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
-    const hit = skin.nearest(elbow.clone().lerp(wrist, u), P, 4);
+  let worst = { gap: Infinity, n: null };
+  // `back`: on the way back to rest, by the solid only, the hand too: the skin's 3 cm for the
+  // forearm is more than an arm hanging at the waist keeps
+  for (const u of back ? [] : [0, 0.25, 0.5, 0.75, 1]) {
+    const q = elbow.clone().lerp(wrist, u);
+    // the search reaches four cells, 6 cm and part of a cell: nothing there, nothing found
+    if (body.solid?.clear(q, P, SKIN_REACH)) continue;
+    const hit = body.skin.nearest(q, P, 4);
     if (!hit || hit.g === "hips" || (hit.inside && hit.d > DEEPEST)) continue;
     const gap = (hit.inside ? -hit.d : hit.d) - (u === 1 ? WRIST : FOREARM);
-    if (!worst || gap < worst.gap) worst = { gap, n: hit.n };
+    if (gap < worst.gap) worst = { gap, n: hit.n };
   }
-  return worst ?? { gap: Infinity, n: null };
+  if (body.solid) {
+    // not nearer the shoulder: hanging at rest, the upper arm's top lies against the chest's side
+    const lines = [[shoulder, elbow, [0.6, 0.8, 1]], [elbow, wrist, [0.25, 0.5, 0.75]]];
+    // the hand, where it is not meant to touch anything (on the way back to rest)
+    const knuckle = P.p[`${side}MiddleProximal`];
+    if (back && knuckle) lines.push([wrist, knuckle, [0.5, 1]]);
+    for (const [a, b, us] of lines) {
+      for (const u of us) {
+        const s = body.solid.signed(a.clone().lerp(b, u), P, true);
+        if (s.n && s.d - room(s.n) < worst.gap) worst = { gap: s.d - room(s.n), n: s.n };
+      }
+    }
+  }
+  return worst;
 }
 
 /**
@@ -560,30 +741,74 @@ function swung(skel, P, side, upperEul, angle) {
   return { upper: e.map((x, i) => x - r[i]), turn };
 }
 
+const WING_DROP = 0.05; // metres below the shoulder an elbow may be turned up to
+
 /**
- * Keep the forearm out of the body, the hand where it was put: a hand flat on the heart had the
+ * Whether turning the elbow by `angle` about the shoulder–wrist line lifts it above the shoulder
+ * (less WING_DROP) and above where it was: a forearm kept off the chest by an elbow raised level
+ * with the shoulder, the forearm hanging from it (Spanish HAMBURGUESA's base arm on a signer
+ * broader than the sample), is no way to hold an arm, and the hand comes off the body instead.
+ */
+function raisesElbow(P, side, angle) {
+  const shoulder = P.p[`${side}UpperArm`];
+  const elbow = P.p[`${side}LowerArm`];
+  const axis = P.p[`${side}Hand`].clone().sub(shoulder).normalize();
+  const y = elbow.clone().sub(shoulder).applyAxisAngle(axis, angle).add(shoulder).y;
+  return y > Math.max(elbow.y, shoulder.y - WING_DROP) + 1e-4;
+}
+
+/**
+ * Keep the arm out of the body, the hand where it was put: a hand flat on the heart had the
  * forearm across the chest, through it (Libras AMOR, 3 cm into a woman signer's chest). The
  * elbow is turned out, the least that clears the body, the way it turned at the keyframe before
  * first (`prefer`, so it does not flip from one side to the other); where no turn clears it,
  * the turn that comes nearest.
  */
-function clearForearm(skel, skin, side, eul, r, prefer) {
+function clearArm(skel, body, side, eul, r, prefer, back = false) {
   const upper = `${side}UpperArm`;
   const lower = `${side}LowerArm`;
   const at = { ...eul, [upper]: r.upper, [lower]: r.lower };
-  const before = forearmGap(skel, skin, at, side);
+  const before = armGap(skel, body, at, side, back);
   if (before.gap >= 0) return { ...r, turn: null, angle: 0, gap: before.gap, sign: prefer };
   const P = posed(skel, at);
   let best = { gap: before.gap, upper: r.upper, turn: null, angle: 0, sign: prefer };
   for (let angle = SWING_STEP; angle <= MAX_SWING + 1e-9; angle += SWING_STEP) {
     for (const sign of [prefer, -prefer]) {
+      if (raisesElbow(P, side, sign * angle)) continue;
       const s = swung(skel, P, side, r.upper, sign * angle);
-      const { gap } = forearmGap(skel, skin, { ...at, [upper]: s.upper }, side);
+      const { gap } = armGap(skel, body, { ...at, [upper]: s.upper }, side, back);
       if (gap > best.gap) best = { gap, upper: s.upper, turn: s.turn, angle: sign * angle, sign };
       if (gap >= 0) return { ...r, upper: s.upper, turn: s.turn, angle: sign * angle, gap, sign };
     }
   }
   return { ...r, ...best };
+}
+
+const LIFT_ROUNDS = 3;
+
+/**
+ * clearArm, and where no turn of the elbow is enough, the hand brought off the body by what is
+ * left, the way out from where the arm is deepest, the arm bent to put it there, and the elbow
+ * turned again: up to LIFT_ROUNDS times (a hand held up before the chest, the other forearm
+ * under it, had its arm through the chest at every turn). Returns clearArm's answer with the
+ * arm as last reached (`r`) and how far the hand came off (`lift`, m).
+ */
+function clearHard(skel, body, side, eul, r, prefer, back = false) {
+  const upper = `${side}UpperArm`;
+  const lower = `${side}LowerArm`;
+  let c = clearArm(skel, body, side, eul, r, prefer, back);
+  let lift = 0;
+  for (let round = 0; round < LIFT_ROUNDS && c.gap < 0; round++) {
+    const { n, gap } = armGap(skel, body, { ...eul, [upper]: c.upper, [lower]: c.lower }, side, back);
+    if (!n) break;
+    const at = { ...eul, [upper]: r.upper, [lower]: r.lower };
+    const P = posed(skel, at);
+    const step = -gap + 0.005;
+    lift += step;
+    r = reach(skel, P, side, at, P.p[`${side}Hand`].clone().addScaledVector(n, step));
+    c = clearArm(skel, body, side, eul, r, c.sign, back);
+  }
+  return { ...c, r, lift };
 }
 
 function mapper(ref, mine) {
@@ -620,6 +845,7 @@ function retargetClip(clip, ref, mine, body) {
   // retargeted: per side, the hand point placed and the worst miss (cm), for checking.
   const out = { ...clip, bones: { ...clip.bones }, retargeted: {} };
   const all = Object.keys(clip.bones);
+  const swings = {};
   for (const side of SIDES) {
     const arm = ARM.map((b) => side + b).filter((n) => clip.bones[n]);
     if (!arm.length || !mine.bones[`${side}UpperArm`] || !mine.bones[`${side}LowerArm`] || !mine.bones[`${side}Hand`]) continue;
@@ -685,17 +911,10 @@ function retargetClip(clip, ref, mine, body) {
       report.missCm = Math.max(report.missCm, +(r.miss * 100).toFixed(1));
       let angle = 0;
       if (body.skin) {
-        let c = clearForearm(mine, body.skin, side, eul, r, swing);
         // No turn of the elbow clears the body: the hand comes off it by what is left.
-        if (c.gap < 0) {
-          const { n } = forearmGap(mine, body.skin, { ...eul, [`${side}UpperArm`]: c.upper, [`${side}LowerArm`]: c.lower }, side);
-          if (n) {
-            wristGoal.addScaledVector(n, -c.gap);
-            report.liftCm = Math.max(report.liftCm, +(-c.gap * 100).toFixed(1));
-            r = reach(mine, f.M, side, eul, wristGoal);
-            c = clearForearm(mine, body.skin, side, eul, r, c.sign);
-          }
-        }
+        const c = clearHard(mine, body, side, eul, r, swing);
+        r = c.r;
+        if (c.lift) report.liftCm = Math.max(report.liftCm, +(c.lift * 100).toFixed(1));
         swing = c.sign;
         angle = c.angle;
         report.clearCm = Math.min(report.clearCm ?? Infinity, +(c.gap * 100).toFixed(1));
@@ -750,7 +969,7 @@ function retargetClip(clip, ref, mine, body) {
             const t = a.t + (b.t - a.t) * u;
             const between = Object.fromEntries(all.map((n) => [n, track(clip.bones[n], t)]));
             PARTS.forEach((part, k) => (between[side + part] = a.arm[k].map((x, j) => x + (b.arm[k][j] - x) * u)));
-            const { gap } = forearmGap(mine, body.skin, between, side);
+            const { gap } = armGap(mine, body, between, side);
             if (gap < 0 && (!worst || gap < worst.gap)) worst = { t, gap };
           }
           if (!worst) continue;
@@ -764,8 +983,433 @@ function retargetClip(clip, ref, mine, body) {
     }
     PARTS.forEach((part, k) => (out.bones[side + part] = keys.map(({ t, arm }) => [t, arm[k]])));
     out.retargeted[side] = report;
+    swings[side] = swing;
+  }
+  // The arms are parted before the way back is worked out, which starts where they end.
+  if (body.solid) {
+    separateArms(out, mine, body);
+    for (const side of SIDES) {
+      if (!out.retargeted[side]) continue;
+      riseClear(out, clip, mine, body, side, all, swings[side], out.retargeted[side]);
+      returnClear(out, mine, body, side, all, swings[side], out.retargeted[side]);
+    }
+    separateReturn(out, mine, body);
+  }
+  unwrapArms(out);
+  return out;
+}
+
+/**
+ * The player moves a bone along a straight line between two keyframes' eulers, and one
+ * orientation has many: reaching for the hand adds to the angles without wrapping them, and a
+ * key could read -3.73 where the one before read 1.47, the same arm a little further on, which
+ * the player played as a turn of five radians, the upper arm swept round through the chest
+ * (Spanish HAMBURGUESA's rise). Each key of the arms' tracks, and of their way back, is written
+ * as the euler of its orientation nearest the key before.
+ */
+function unwrapTrack(name, keys, from = null) {
+  const r = restOf(name);
+  let prev = from ? from.map((x, i) => x + r[i]) : null;
+  return keys.map(([t, e]) => {
+    if (!prev) {
+      prev = e.map((x, i) => x + r[i]);
+      return [t, e];
+    }
+    const n = nearestEuler(localQ(name, e), prev);
+    prev = n;
+    return [t, n.map((x, i) => x - r[i])];
+  });
+}
+
+function unwrapArms(out) {
+  for (const side of SIDES) {
+    for (const n of ["UpperArm", "LowerArm", "Hand"].map((b) => side + b)) {
+      if (!out.bones[n]) continue;
+      out.bones[n] = unwrapTrack(n, out.bones[n]);
+      if (out.back?.bones?.[n]) out.back.bones[n] = unwrapTrack(n, out.back.bones[n], out.bones[n].at(-1)[1]);
+    }
+  }
+}
+
+// --- the two arms -------------------------------------------------------------------------
+
+/** Every bone's eulers at u of the loop's way back: `back.bones` where the clip has them, else as the player turns it. */
+function backAt(out, all, end, u) {
+  const way = out.back?.bones ?? {};
+  return Object.fromEntries(
+    all.map((n) => {
+      if (way[n]) return [n, track(way[n], u)];
+      const r = restOf(n);
+      const q = localQ(n, end[n]).slerp(localQ(n, ZERO), u);
+      return [n, nearestEuler(q, end[n].map((x, i) => x * (1 - u) + r[i])).map((x, i) => x - r[i])];
+    }),
+  );
+}
+
+const ARM_HALF = 0.03; // an arm's half-thickness, upper arm and forearm alike
+const HAND_HALF = 0.012; // a hand's
+const SEPARATE_MAX = 1.2; // radians an elbow is turned out by at most to keep the arms apart
+const PUSH_MAX = 0.1; // metres a hand is moved by at most to keep it out of the other arm
+// seconds a parting eases in before the frame that needs it, and out after: an elbow turned out
+// by a radian over 0.2 s swung 15 cm while the hand held still, a flick
+const PART_RAMP = 0.4;
+
+/** Where the segments ab and cd come nearest: the distance, and the two points (on ab, on cd). */
+function nearestPoints(a, b, c, d) {
+  const u = b.clone().sub(a);
+  const w = d.clone().sub(c);
+  const r = a.clone().sub(c);
+  const A = u.dot(u);
+  const E = w.dot(w);
+  const F = w.dot(r);
+  const C = u.dot(r);
+  const B = u.dot(w);
+  const den = A * E - B * B;
+  let s = den > 1e-12 ? Math.min(1, Math.max(0, (B * F - C * E) / den)) : 0;
+  let t = E > 1e-12 ? (B * s + F) / E : 0;
+  if (t < 0) [t, s] = [0, A > 1e-12 ? Math.min(1, Math.max(0, -C / A)) : 0];
+  else if (t > 1) [t, s] = [1, A > 1e-12 ? Math.min(1, Math.max(0, (B - C) / A)) : 0];
+  const p = a.clone().addScaledVector(u, s);
+  const q = c.clone().addScaledVector(w, t);
+  return { d: p.distanceTo(q), p, q, u, w };
+}
+
+/**
+ * Where the two arms come nearest, less their thickness (`gap`, negative: one through the
+ * other), for clip eulers `eul`: upper arms and forearms against each other, and each hand
+ * against the other arm. `mover` is the arm to move to part them: the one whose hand went in,
+ * or either (null) where two arms meet; `away`, the direction from the other part to the mover's
+ * (right arm's where null). Hands against hands are left out: signs clasp them, lay one on the
+ * other, lock their fingers.
+ */
+function armsWorst(skel, eul) {
+  const P = posed(skel, eul);
+  const arm = (side) => [
+    [P.p[`${side}UpperArm`], P.p[`${side}LowerArm`]],
+    [P.p[`${side}LowerArm`], P.p[`${side}Hand`]],
+  ];
+  let worst = { gap: Infinity };
+  const consider = (n, less, mover) => {
+    if (n.d - less >= worst.gap) return;
+    let away = n.p.clone().sub(n.q);
+    // through each other: across both, forward
+    if (away.length() < 1e-4) away = n.u.clone().cross(n.w);
+    if (away.length() < 1e-8) away = new V(0, 0, 1);
+    if (n.d < 1e-4 && away.z < 0) away.negate();
+    worst = { gap: n.d - less, mover, away: away.normalize() };
+  };
+  for (const [a, b] of arm("right")) for (const [c, d] of arm("left")) consider(nearestPoints(a, b, c, d), 2 * ARM_HALF, null);
+  for (const [side, other] of [["right", "left"], ["left", "right"]]) {
+    const knuckle = P.p[`${side}MiddleProximal`];
+    if (!knuckle) continue;
+    for (const [c, d] of arm(other)) consider(nearestPoints(P.p[`${side}Hand`], knuckle, c, d), HAND_HALF + ARM_HALF, side);
+  }
+  return worst;
+}
+
+const armsGap = (skel, eul) => armsWorst(skel, eul).gap;
+
+/** `eul` with one arm's elbow turned about the line from its shoulder to its wrist, the hand facing as it did. */
+function swingArm(skel, eul, side, angle) {
+  const upper = `${side}UpperArm`;
+  const lower = `${side}LowerArm`;
+  const hand = `${side}Hand`;
+  const P = posed(skel, eul);
+  const s = swung(skel, P, side, eul[upper] ?? ZERO, angle);
+  const qHand = s.turn.clone().multiply(P.q[lower]).invert().multiply(P.q[hand]);
+  return { ...eul, [upper]: s.upper, [hand]: nearestEuler(qHand, eul[hand] ?? ZERO) };
+}
+
+/** `eul` with one arm's wrist moved by `move` (world, metres), the hand facing as it did. */
+function moveHand(skel, eul, side, move) {
+  const upper = `${side}UpperArm`;
+  const lower = `${side}LowerArm`;
+  const hand = `${side}Hand`;
+  const P = posed(skel, eul);
+  const r = reach(skel, P, side, eul, P.p[hand].clone().add(move));
+  const qHand = r.qLower.clone().invert().multiply(P.q[hand]);
+  return { ...eul, [upper]: r.upper, [lower]: r.lower, [hand]: nearestEuler(qHand, eul[hand] ?? ZERO) };
+}
+
+/** A parting (see partArms) applied to `eul`, scaled by w (0 to 1). */
+function applyParting(skel, eul, part, w = 1) {
+  let out = eul;
+  if (part.swing && !isRest(out, part.swing.side)) out = swingArm(skel, out, part.swing.side, part.swing.angle * w);
+  if (part.move && !isRest(out, part.move.side)) out = moveHand(skel, out, part.move.side, new V(...part.move.by).multiplyScalar(w));
+  return out;
+}
+
+/**
+ * What parts the arms in pose `eul`, or null where they do not meet or an arm is at rest:
+ * { gap (what it leaves), swing: { side, angle } (an elbow turned out, the hand where it was),
+ * move: { side, by } (where no turn is enough, a hand moved off the other arm, at most PUSH_MAX) }.
+ * A turn or a move that takes the arm further into the body is not taken.
+ */
+function partArms(skel, body, eul, back = false, prefer = null) {
+  if (SIDES.some((side) => isRest(eul, side))) return null;
+  const before = armsGap(skel, eul);
+  if (before >= 0) return null;
+  const inBody = Object.fromEntries(SIDES.map((side) => [side, Math.min(0, armGap(skel, body, eul, side, back).gap)]));
+  const deeper = (pose, side) => armGap(skel, body, pose, side, back).gap < inBody[side] - 0.005;
+  let best = { gap: before, swing: null, move: null };
+  const P = posed(skel, eul);
+  // the arm and the way the frame before turned first, so that the elbow does not turn one way
+  // and then the other from one frame to the next
+  const sides = prefer?.side === "left" ? ["left", "right"] : SIDES;
+  const signs = prefer?.angle < 0 ? [-1, 1] : [1, -1];
+  for (const side of sides) {
+    for (let a = SWING_STEP; a <= SEPARATE_MAX + 1e-9 && best.gap < 0; a += SWING_STEP) {
+      for (const sign of side === prefer?.side ? signs : [1, -1]) {
+        if (raisesElbow(P, side, sign * a)) continue;
+        const turned = swingArm(skel, eul, side, sign * a);
+        const gap = armsGap(skel, turned);
+        if (gap <= best.gap + 1e-4 || deeper(turned, side)) continue;
+        best = { gap, swing: { side, angle: sign * a }, move: null };
+        if (gap >= 0) break;
+      }
+    }
+    if (best.gap >= 0) return best;
+  }
+  // No turn is enough: from the best turn, the hand that went in moves out of the other arm
+  // (where two arms meet, either hand, the one that parts them with less).
+  const from = best.swing ? applyParting(skel, eul, best) : eul;
+  const w = armsWorst(skel, from);
+  let pushed = null;
+  for (const side of w.mover ? [w.mover] : SIDES) {
+    let pose = from;
+    const by = new V();
+    for (let round = 0; round < LIFT_ROUNDS; round++) {
+      const now = armsWorst(skel, pose);
+      if (now.gap >= 0) break;
+      const dir = now.mover === side || (now.mover === null && side === "right") ? now.away : now.away.clone().negate();
+      const step = dir.multiplyScalar(-now.gap + 0.005);
+      if (by.clone().add(step).length() > PUSH_MAX) break;
+      by.add(step);
+      pose = moveHand(skel, from, side, by);
+    }
+    if (!by.lengthSq() || deeper(pose, side)) continue;
+    const gap = armsGap(skel, pose);
+    if (gap > (pushed?.gap ?? best.gap) + 1e-4 || (pushed && gap >= 0 && pushed.gap >= 0 && by.length() < pushed.by.length())) pushed = { gap, side, by };
+  }
+  if (pushed) best = { gap: pushed.gap, swing: best.swing, move: { side: pushed.side, by: pushed.by.toArray() } };
+  return best.swing || best.move ? best : null;
+}
+
+/** partArms at each of `times` (pose `at(t)`), each preferring the turn of the one before. */
+function probeParts(times, at, skel, body, back = false) {
+  const found = [];
+  let prefer = null;
+  for (const t of times) {
+    const part = partArms(skel, body, at(t), back, prefer);
+    if (!part) continue;
+    found.push({ t, part });
+    if (part.swing) prefer = part.swing;
+  }
+  return found;
+}
+
+/**
+ * The partings found at times `at` (each { t, part }), at time t: the strongest of them near t,
+ * each eased in and out over `ramp`, per side, swing and move apart.
+ */
+function partingAt(found, t, ramp) {
+  const out = { swing: null, move: null };
+  let ws = 0;
+  let wm = 0;
+  for (const { t: u, part } of found) {
+    const k = Math.max(0, 1 - Math.abs(t - u) / ramp);
+    if (!k) continue;
+    if (part.swing && k * Math.abs(part.swing.angle) > ws) {
+      ws = k * Math.abs(part.swing.angle);
+      out.swing = { side: part.swing.side, angle: part.swing.angle * k };
+    }
+    const len = part.move ? Math.hypot(...part.move.by) : 0;
+    if (len && k * len > wm) {
+      wm = k * len;
+      out.move = { side: part.move.side, by: part.move.by.map((x) => x * k) };
+    }
   }
   return out;
+}
+
+const brief = (found, key) =>
+  found.map((f) => ({
+    [key]: +f.t.toFixed(3),
+    gapCm: +(f.part.gap * 100).toFixed(1),
+    ...(f.part.swing && { swing: `${f.part.swing.side} ${f.part.swing.angle.toFixed(1)}` }),
+    ...(f.part.move && { move: `${f.part.move.side} ${(Math.hypot(...f.part.move.by) * 100).toFixed(1)}cm` }),
+  }));
+
+/** A pose's bones of the sides a parting changes: the side of its swing and of its move. */
+const partedSides = (found) => SIDES.filter((side) => found.some(({ part }) => part.swing?.side === side || part.move?.side === side));
+
+const BACK_PROBE = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+const BACK_RAMP = 0.2;
+
+/**
+ * The same for the way back to rest: arms crossed at the end of a sign (one forearm over the
+ * other) are turned back each the shortest way, through each other. Where they meet on the way,
+ * they are parted as during the sign, eased in and out, and the arm's way back is written as keys
+ * (`back.bones`), nothing changed at its two ends (the sign's last pose, already parted, and rest).
+ */
+function separateReturn(out, skel, body) {
+  const all = Object.keys(out.bones);
+  const end = Object.fromEntries(all.map((n) => [n, track(out.bones[n], out.duration)]));
+  if (SIDES.some((side) => !out.bones[`${side}UpperArm`] || isRest(end, side))) return;
+  const found = probeParts(BACK_PROBE, (u) => backAt(out, all, end, u), skel, body, true);
+  if (!found.length) return;
+  const sides = partedSides(found);
+  const had = sides.flatMap((side) => out.back?.bones?.[`${side}UpperArm`]?.map((k) => k[0]) ?? []);
+  const steps = [...new Set([0, ...BACK_PROBE, 1, ...had])].sort((x, y) => x - y);
+  const keys = steps.map((u) => {
+    const eul = backAt(out, all, end, u);
+    const ends = Math.min(1, u / BACK_PROBE[0], (1 - u) / BACK_PROBE[0]);
+    return [u, ends > 0 ? applyParting(skel, eul, partingAt(found, u, BACK_RAMP), ends) : eul];
+  });
+  out.back ??= { bones: {} };
+  for (const side of sides) for (const n of ["UpperArm", "LowerArm", "Hand"].map((b) => side + b)) out.back.bones[n] = keys.map(([u, eul]) => [u, eul[n]]);
+  out.separatedBack = brief(found, "u");
+}
+
+/**
+ * Keep the two arms out of each other. A hand put on the other (French-Swiss TEXTE: the right
+ * hand on the left forearm, both forearms level across the body) went 4 cm into it on a signer
+ * whose arms are not the sample's; two arms brought to the middle went through each other. At
+ * each keyframe and between them, where the arms meet, an elbow is turned out, the least that
+ * parts them, the hand where the sign puts it (the dominant arm's first); where no turn is
+ * enough, the hand that went in moves off the other arm. Eased in and out over PART_RAMP.
+ */
+function separateArms(out, skel, body) {
+  const all = Object.keys(out.bones);
+  const parts = (side) => ["UpperArm", "LowerArm", "Hand"].map((b) => side + b);
+  if (!SIDES.every((side) => parts(side).every((n) => out.bones[n]))) return;
+  const at = (t) => Object.fromEntries(all.map((n) => [n, track(out.bones[n], t)]));
+  const times = [...new Set(SIDES.flatMap((side) => parts(side).flatMap((n) => out.bones[n].map((k) => k[0]))))].sort((a, b) => a - b);
+  // keyframes, and halfway between them
+  const probe = times.flatMap((t, i) => (i ? [(times[i - 1] + t) / 2, t] : [t]));
+  const found = probeParts(probe, at, skel, body);
+  if (!found.length) return;
+  const sides = partedSides(found);
+  const own = [...new Set([...sides.flatMap((side) => parts(side).flatMap((n) => out.bones[n].map((k) => k[0]))), ...found.map((x) => x.t)])].sort((a, b) => a - b);
+  const keys = own.map((t) => [t, applyParting(skel, at(t), partingAt(found, t, PART_RAMP))]);
+  for (const side of sides) for (const n of parts(side)) out.bones[n] = keys.map(([t, eul]) => [t, eul[n]]);
+  out.separated = brief(found, "t");
+}
+
+const BACK_STEPS = [0, 0.25, 0.5, 0.75, 1];
+
+/**
+ * The loop's return to rest (src/player.js applyCycle) turns every bone back the shortest way,
+ * and that can take the arm through the body as a stretch between keyframes could: a hand held
+ * out under a raised elbow, swept down past the chest (Libras ESSE). It is followed here as the
+ * player plays it; where it goes in, the elbow turns out, and where that is not enough the hand
+ * comes off the body. Then the clip carries the arm's way back as keyframes over the return's
+ * course, 0 to 1 (`back.bones`), which the player plays in place of turning it back.
+ */
+function returnClear(out, mine, body, side, all, swing, report) {
+  const end = Object.fromEntries(all.map((n) => [n, track(out.bones[n], out.duration)]));
+  if (isRest(end, side)) return;
+  // every bone at u of the way back, as the player turns it (the clip's eulers on the rest pose)
+  const along = (u) =>
+    Object.fromEntries(
+      all.map((n) => {
+        const r = restOf(n);
+        const q = localQ(n, end[n]).slerp(localQ(n, ZERO), u);
+        return [n, nearestEuler(q, end[n].map((x, i) => x * (1 - u) + r[i])).map((x, i) => x - r[i])];
+      }),
+    );
+  const PARTS = ["UpperArm", "LowerArm", "Hand"].map((b) => side + b);
+  const upper = `${side}UpperArm`;
+  const lower = `${side}LowerArm`;
+  // one frame of the way back, kept out of the body, the hand too
+  const clear = (eul) => {
+    const P = posed(mine, eul);
+    const c = clearHard(mine, body, side, eul, { upper: eul[upper], lower: eul[lower], qLower: P.q[lower] }, swing, true);
+    report.backCm = Math.min(report.backCm ?? Infinity, +(c.gap * 100).toFixed(1));
+    return { ...eul, [upper]: c.upper, [lower]: c.lower };
+  };
+  let changed = false;
+  const keys = BACK_STEPS.map((u) => {
+    const eul = along(u);
+    if (u === 0 || u === 1 || armGap(mine, body, eul, side, true).gap >= 0) return { u, eul };
+    changed = true;
+    return { u, eul: clear(eul) };
+  });
+  // between two of them the arm moves along a straight line of eulers, as between keyframes
+  for (let round = 0; round < 2 && changed; round++) {
+    for (let i = keys.length - 2; i >= 0; i--) {
+      const u = (keys[i].u + keys[i + 1].u) / 2;
+      const eul = along(u);
+      for (const n of PARTS) if (eul[n]) eul[n] = keys[i].eul[n].map((x, j) => (x + keys[i + 1].eul[n][j]) / 2);
+      if (armGap(mine, body, eul, side, true).gap < 0) keys.splice(i + 1, 0, { u, eul: clear(along(u)) });
+    }
+  }
+  if (!changed) return;
+  out.back ??= { bones: {} };
+  for (const n of PARTS) if (out.bones[n]) out.back.bones[n] = keys.map(({ u, eul }) => [u, eul[n]]);
+}
+
+/**
+ * The rise from rest to the sign's first pose is the way back played forwards, and it went
+ * through the body the same way: a base hand brought before the other side of the chest swept
+ * its forearm through the belly and its upper arm through the chest's side (Spanish HAMBURGUESA,
+ * 8 cm in), and the keyframes fitted between followed the sample's own rise, through its body
+ * too. Where it goes in, the arm rises instead as the bones turn the shortest way from rest,
+ * each step kept out of the body as on the way back, written as keyframes.
+ */
+function riseClear(out, clip, mine, body, side, all, swing, report) {
+  const PARTS = ["UpperArm", "LowerArm", "Hand"].map((b) => side + b);
+  if (!PARTS.every((n) => out.bones[n] && clip.bones[n])) return;
+  const at = (t) => Object.fromEntries(all.map((n) => [n, track(out.bones[n], t)]));
+  // from the last time at rest to the sign's first pose, as the clip has them (not the keyframes
+  // fitted between, which follow the sample's rise)
+  const inClip = (t) => Object.fromEntries(PARTS.map((n) => [n, track(clip.bones[n], t)]));
+  const times = [...new Set(PARTS.flatMap((n) => clip.bones[n].map((k) => k[0])))].sort((a, b) => a - b);
+  const i = times.findIndex((t) => !isRest(inClip(t), side));
+  if (i < 1 || !isRest(inClip(times[i - 1]), side)) return;
+  const [t0, t1] = [times[i - 1], times[i]];
+  const end = at(t1);
+  const upper = `${side}UpperArm`;
+  const lower = `${side}LowerArm`;
+  // the arm u of the way up, turned the shortest way; the rest of the body as the clip has it
+  const along = (u) => {
+    const eul = at(t0 + (t1 - t0) * u);
+    for (const n of PARTS) {
+      const r = restOf(n);
+      const q = localQ(n, ZERO).slerp(localQ(n, end[n]), u);
+      eul[n] = nearestEuler(q, end[n].map((x, j) => x * u + r[j])).map((x, j) => x - r[j]);
+    }
+    return eul;
+  };
+  const clear = (eul) => {
+    const P = posed(mine, eul);
+    const c = clearHard(mine, body, side, eul, { upper: eul[upper], lower: eul[lower], qLower: P.q[lower] }, swing, true);
+    report.riseCm = Math.min(report.riseCm ?? Infinity, +(c.gap * 100).toFixed(1));
+    return { ...eul, [upper]: c.upper, [lower]: c.lower };
+  };
+  // does the rise as the clip has it go in?
+  const clipGoesIn = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].some((u) => armGap(mine, body, at(t0 + (t1 - t0) * u), side, true).gap < 0);
+  if (!clipGoesIn) return;
+  const keys = BACK_STEPS.map((u) => {
+    const eul = along(u);
+    if (u === 0 || u === 1 || armGap(mine, body, eul, side, true).gap >= 0) return { u, eul };
+    return { u, eul: clear(eul) };
+  });
+  for (let round = 0; round < 2; round++) {
+    for (let k = keys.length - 2; k >= 0; k--) {
+      const u = (keys[k].u + keys[k + 1].u) / 2;
+      const eul = along(u);
+      for (const n of PARTS) eul[n] = keys[k].eul[n].map((x, j) => (x + keys[k + 1].eul[n][j]) / 2);
+      if (armGap(mine, body, eul, side, true).gap < 0) keys.splice(k + 1, 0, { u, eul: clear(along(u)) });
+    }
+  }
+  // the keys between t0 and t1 give way to the rise's
+  for (const n of PARTS) {
+    const kept = out.bones[n].filter(([t]) => t <= t0 || t >= t1);
+    const rise = keys.filter(({ u }) => u > 0 && u < 1).map(({ u, eul }) => [t0 + (t1 - t0) * u, eul[n]]);
+    out.bones[n] = [...kept, ...rise].sort((a, b) => a[0] - b[0]);
+  }
+  report.rise = keys.length - 2;
 }
 
 const sameBones = (a, b) =>
@@ -789,7 +1433,7 @@ export function armRetargeter(vrm, reference = SAMPLE_BODY) {
     if (out) return out;
     if (!body) {
       const measured = measureBody(vrm, mine, { skin: true });
-      body = { ...mapper(reference.body, measured), skin: measured.skin };
+      body = { ...mapper(reference.body, measured), skin: measured.skin, solid: measured.solid };
     }
     out = retargetClip(clip, ref, mine, body);
     cache.set(clip, out);

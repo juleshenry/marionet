@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { VRMUtils } from "@pixiv/three-vrm";
 import { LOOP_HOLD, LOOP_RETURN, cycleLength } from "./loop.js";
-import { applyClip, applyRestPose, loadVrm, restorePose, snapshotPose } from "./vrm.js";
+import { applyClip, applyRestPose, axisSign, loadVrm, restorePose, retargetedClip, sampleTrack, snapshotPose } from "./vrm.js";
 
 /**
  * A VRM stage that lives inside one element: renderer, camera, lights, the avatar and the clip
@@ -23,9 +23,23 @@ export function applyCycle(vrm, clip, rest, t, { hold = LOOP_HOLD, ret = LOOP_RE
   const back = t - clip.duration - hold;
   if (back <= 0 || ret <= 0) return;
   const u = smoothstep(Math.min(back / ret, 1));
+  // The arm's own way back where the retargeting gave one, so as not to pass through the body
+  // (src/body.js returnClear): the clip's eulers on the rest pose, as applyClip adds them.
+  const way = retargetedClip(vrm, clip).back?.bones ?? {};
+  const s = axisSign(vrm);
   for (const [name, quat] of rest) {
     const node = vrm.humanoid.getNormalizedBoneNode(name);
     if (!node) continue;
+    if (way[name]) {
+      const [x, y, z] = sampleTrack(way[name], u);
+      node.quaternion.copy(quat);
+      node.rotation.setFromQuaternion(quat);
+      node.rotation.x += s * x;
+      node.rotation.y += y;
+      node.rotation.z += s * z;
+      node.quaternion.setFromEuler(node.rotation);
+      continue;
+    }
     node.quaternion.slerp(quat, u);
     node.rotation.setFromQuaternion(node.quaternion);
   }
