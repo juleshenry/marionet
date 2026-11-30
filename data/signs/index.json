@@ -61,6 +61,7 @@
     { "language": "nzs", "path": "./data/signs/nzs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
     { "language": "ukl", "path": "./data/signs/ukl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
     { "language": "isr", "path": "./data/signs/isr/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "jos", "path": "./data/signs/jos/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" }
+    { "language": "jos", "path": "./data/signs/jos/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
+    { "language": "dse", "path": "./data/signs/dse/signbank.json", "kind": "lexicon", "clips": "data/clips/converted" }
   ]
 }
