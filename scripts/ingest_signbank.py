@@ -170,13 +170,28 @@ def plain_gloss(gloss: str) -> str:
     return g.upper() or gloss.upper()
 
 
-def keywords(senses: dict | None) -> list[list[str]]:
-    """Signbank's numbered senses, {"1": "bestellen, bestelling", "2": …}, as their keyword lists in order."""
-    out = []
-    for _, text in sorted((senses or {}).items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999):
-        words = [w.strip() for w in re.split(r"\s*[,;]\s*", text or "") if w.strip()]
+def outside_brackets(text: str) -> list[str]:
+    """A sense's keywords: split at commas and semicolons, not inside brackets ("touch (e.g. a screen,
+    button)" is one keyword, not "touch (e.g. a screen" and "button)")."""
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        depth += (ch in "([") - (ch in ")]")
+        if ch in ",;" and depth <= 0:
+            out.append(text[start:i])
+            start, depth = i + 1, 0
+    out.append(text[start:])
+    return out
+
+
+def keywords(senses: dict | None) -> dict[str, list[str]]:
+    """Signbank's numbered senses, {"1": "bestellen, bestelling", "2": …}, as their keyword lists by number,
+    in order. The Dutch and English senses are numbered alike and either may lack one: KERMIS-A has
+    Dutch 1 "kermis, draaien, draaimolen" and 2 "Auckland", and English only 2 "Auckland"."""
+    out = {}
+    for number, text in sorted((senses or {}).items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 999):
+        words = [w.strip() for w in outside_brackets(text or "") if w.strip()]
         if words:
-            out.append(words)
+            out[number] = words
     return out
 
 
@@ -185,25 +200,29 @@ def _bare(english: str) -> str:
     return e[3:] if e.startswith("to ") else e
 
 
-def word_pairs(dutch: list[list[str]], english: list[list[str]], table: dict | None, at_most: int = 4) -> list[list]:
+def word_pairs(dutch: dict[str, list[str]], english: dict[str, list[str]], table: dict | None, at_most: int = 4) -> list[list]:
     """[[Dutch keyword, its English or None], …], one per distinct Dutch keyword, its English taken from
-    the same sense's: the keyword glottosphere's Dutch table gives the word; else, where the sense lists
-    as many English keywords as Dutch, the one in the same place unless another word took it; else the
-    sense's first. The table comes first because the two lists are not always in step (JAMMER-A:
-    helaas, shit, jammer, spijtig / too bad, unfortunate, shit, a shame)."""
+    the sense of the same number: the keyword glottosphere's Dutch table gives the word; else, where the
+    sense lists as many English keywords as Dutch, the one in the same place unless another word took
+    it; else the sense's first. The table comes first because the two lists are not always in step
+    (JAMMER-A: helaas, shit, jammer, spijtig / too bad, unfortunate, shit, a shame). A Dutch sense with
+    no English sense takes the table's first English for each word: KERMIS-A's kermis is "fair", not
+    sense 2's "Auckland", which it had been given when the senses were paired by their place."""
     pairs, seen = [], set()
-    for n, words in enumerate(dutch):
-        en = english[n] if n < len(english) else []
+    for number, words in dutch.items():
+        en = english.get(number, [])
         known = lambda w: {_bare(e) for e in (table or {}).get(w) or (table or {}).get(w.casefold()) or []}
         chosen = {w: next((e for e in en if _bare(e) in known(w)), None) for w in words}
         taken = {e for e in chosen.values() if e}
         for i, w in enumerate(words):
-            if w.casefold() in seen:
+            if w.casefold() in seen or (len(w) == 1 and w.isalpha()):  # "o" (HOOFDPIJN's "o jee!") is no headword
                 continue
             seen.add(w.casefold())
             e = chosen[w]
             if e is None and en:
                 e = en[i] if len(en) == len(words) and en[i] not in taken else en[0]
+            if e is None and not en:
+                e = next(iter((table or {}).get(w) or (table or {}).get(w.casefold()) or []), None)
             pairs.append([w, e])
             if len(pairs) == at_most:
                 return pairs
@@ -449,11 +468,15 @@ def convert_gloss(gid: str, row: dict, page: dict | None, t: Tables, reach: dict
                                           for x in lost)
     gloss_id = row["Annotation ID Gloss: Dutch"]
     words = word_pairs(dutch, english, table)
+    letter = plain_gloss(gloss_id)
+    if len(letter) == 1 and letter.isalpha():  # a letter of the manual alphabet means the letter (fsw_signdesc.py)
+        words = [[letter, letter.lower()]]
     spoken = []
-    for w in (w for sense in dutch for w in sense):
+    for w in (w for sense in dutch.values() for w in sense):
         if w not in spoken:
             spoken.append(w)
-    meaning = english[0][0] if english else None
+    # what the sign means: its first sense's English (Signbank's sense 1, or the table's for its words)
+    meaning = next((e for _, e in words if e), None)
     # without English senses, Signbank's English ID gloss names the sign: GROOTOUDER-A is GRANDPARENT-B
     en_id = row.get("Annotation ID Gloss: English") or ""
     from_id = not meaning and en_id and en_id != gloss_id and re.search(r"[A-Za-z]{2}", en_id)
