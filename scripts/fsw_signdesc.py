@@ -1019,9 +1019,15 @@ def spelled(word: str, tables: list, code: str) -> str:
         low = word.lower()
         if low in english:
             return word
-        for ending in ENDINGS.get(code, ()):  # a root of any length: IS's dom, domo
+        twins = spellings(english).get(fold(low), [])
+        if code in ENDINGS and len(twins) == 1:  # antau is antaŭ, a word, before antaŭi
+            return recase(word, twins[0])
+        for ending in ENDINGS.get(code, ()):  # a root of any length: IS's dom, domo; aud, aŭdi (not Aude)
             if low + ending in english:
                 return recase(word, low + ending)
+            ended = spellings(english).get(fold(low + ending), [])
+            if len(ended) == 1:
+                return recase(word, ended[0])
         if len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ
             return word
         twins = spellings(english).get(fold(low), [])
