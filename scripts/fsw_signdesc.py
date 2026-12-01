@@ -628,7 +628,7 @@ SIBLINGS = {"slv": ["hrv", "srp"], "nor": ["dan"]}
 
 class Forms(dict):
     """A table's inflected forms, and its verbs' forms by their spelling without marks, where only one
-    verb's form folds to it: Maltese NAHDEM is naħdem, a form of ħadem, NIDDECIEDI niddeċiedi, of ddeċieda. Those are
+    verb's form folds to it (a verb: its first English is "to …"): Maltese NAHDEM is naħdem, a form of ħadem, NIGRI nigri, of ġera. Those are
     read only in a dictionary that writes almost none of its marks (RARELY_MARKED): elsewhere a word
     without them is more often a name (Olten is not ölten, of ölen; Flavia not flávia, of flávio), and a
     noun's form a place (Maltese Xagħra, Baħrija)."""
@@ -673,7 +673,7 @@ def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) 
         forms = Forms(forms)
         forms.unmarked = {f: next(iter(lemmas)) for f, lemmas in unmarked.items()
                           if len(lemmas) == 1 and f not in english and f not in folded
-                          and all(g.startswith("to ") for g in english.get(next(iter(lemmas))) or ["-"])}
+                          and (english.get(next(iter(lemmas))) or ["-"])[0].startswith("to ")}
         tables.append((code, kind, english, folded, forms))
     return tables
 
@@ -756,7 +756,7 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
                 if not hit:
                     # a form of two letters is too often another word's: Slovene "ok" is a form of oko, "eye", and OK is okay
                     lemma = forms.get(form.lower()) if len(form) > 2 and forms.get(form.lower()) in english else None
-                    by_fold = folded.get(fold(form))
+                    by_fold = folded.get(fold(form)) if code not in TONAL else None
                     if lemma and (not by_fold or lemma_rather(form, english[lemma], by_fold, english, code)):
                         hit = english[lemma]
                     else:
@@ -780,6 +780,9 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
 
 
 OWN = frozenset({"own", "sibling"})
+# Languages whose marks are tones, written on every word: a word is only itself, never another of its
+# letters with other marks (Vietnamese lá thư, a letter, is not la thứ, A minor; con bò, a cow, not con bọ, a beetle)
+TONAL = frozenset({"vie"})
 
 
 def no_word(w: str) -> bool:
@@ -814,7 +817,9 @@ def english_of(words: list[str], tables: list) -> str | None:
 # The scripts whose one character is a letter of the manual alphabet; a Hangul syllable (개, dog) or a
 # kanji (山) is a word. JSL fingerspells kana, KSL the jamo (ㄱ), Thai Sign Language the consonants.
 LETTER_SCRIPTS = ("LATIN ", "CYRILLIC ", "GREEK ", "HEBREW LETTER", "ARABIC LETTER", "THAI CHARACTER",
-                  "HIRAGANA LETTER", "KATAKANA LETTER", "HANGUL LETTER")
+                  "HIRAGANA LETTER", "KATAKANA LETTER", "HANGUL LETTER", "BENGALI LETTER")
+# Bengali letters written with the nukta, which Unicode does not compose: য় is YYA
+NUKTA = {"\u09af\u09bc": "\u09df", "\u09a1\u09bc": "\u09dc", "\u09a2\u09bc": "\u09dd"}
 # How a dictionary names a letter: Slovene "ČRKA A", ASL's "LETTER A", Portuguese "ALFABETO A", Libras "LETRA-D"
 ALPHABET_WORD = (r"(?:letter|letra|lettre|lettera|buchstabe|bokstav|bogstav|bokstaf|letra com|črka|crka|alfabeto|alphabet|"
                  r"alfabet|abeceda|litera|písmeno|pismeno|буква|harf)")
@@ -871,7 +876,10 @@ def alphabet_letter(glosses: list[str]) -> str | None:
     "q", nor its E "and". A fingerspelled word ("R - D - E - S") is not a letter."""
     if not glosses:
         return None
-    m = LETTER_NAMED.match(clean_gloss(glosses[0]).strip(" .!?"))
+    gloss = clean_gloss(glosses[0]).strip(" .!?")
+    for pair, letter in NUKTA.items():
+        gloss = gloss.replace(pair, letter)
+    m = LETTER_NAMED.match(gloss)
     if not m or not is_letter(m.group(1)):
         return None
     return m.group(1).upper()
@@ -1113,7 +1121,7 @@ def spelled_as(word: str, tables: list, code: str) -> str:
         hatted = with_hats(low) if code == "epo" else low
         if hatted != low and hatted in english:
             return recase(word, hatted)  # IS's REGH_IN, BALDAU: reĝino, baldaŭ, not the h-system's reghino
-        if low in english:
+        if low in english or code in TONAL:  # a Vietnamese word as written: con bò is not con bọ
             return word
         twins = spellings(english).get(fold(low), [])
         if code in ENDINGS and len(twins) == 1:  # antau is antaŭ, a word, before antaŭi
@@ -1254,7 +1262,8 @@ EXAMPLE_SIGN = re.compile(r"[^\W\d_]\d+[_-]\d+[_-]\d+$")
 
 
 def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, dataset: str | None, learnt: dict,
-                   tables: list[tuple[str, dict, dict, dict]] | None = None, reach: dict | None = None) -> list[dict]:
+                   tables: list[tuple[str, dict, dict, dict]] | None = None, reach: dict | None = None,
+                   entries: list[dict] | None = None, to_desc=None, pack: str = "signpuddle") -> list[dict]:
     """One SignDesc per headword (an entry's first gloss): of its variants, the one most like the others.
     A language with several dictionaries (ASL's five, Libras' two) reads them in order, the first's
     signs keeping their ids; each sign names the dictionary its SignWriting is from.
@@ -1264,11 +1273,17 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
     labelled as not checked by a signer. The others stay drafts. `reach` ({English: languages},
     reach.json beside the tables) goes in the sign's source, for render_videos.mjs --videos to draw the
     commonest signs first.
+
+    `entries` ({"glosses", "dataset", and the notation: "fsw" or "hamnosys"}) and `to_desc(entry, gloss)`
+    convert a dictionary written in another notation the same way (scripts/hamnosys_signdesc.py), its
+    signs' ids under `pack` ({language}/{pack}/{slug}).
     """
     groups: dict[str, list[dict]] = collections.defaultdict(list)
-    spmls = spml if isinstance(spml, list) else [spml]
-    entries = [dict(e, dataset=dataset if dataset and len(spmls) == 1 else f"signpuddle-{path.stem}")
-               for path in spmls for e in read_spml(path)]
+    if entries is None:
+        spmls = spml if isinstance(spml, list) else [spml]
+        entries = [dict(e, dataset=dataset if dataset and len(spmls) == 1 else f"signpuddle-{path.stem}")
+                   for path in spmls for e in read_spml(path)]
+    to_desc = to_desc or (lambda e, gloss: convert(e["fsw"], gloss, language, learnt))
     letters = dropped_letters(entries, gloss_lang) if tables else ""
     if letters:
         known = (set(tables[0][2]), set(tables[0][4]))
@@ -1297,15 +1312,15 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
     signs, seen = [], set()
     # after the others, so that no sign takes the id of one published before: ASL's "1/", one fourth, is ase/signpuddle/1
     for key, es in sorted(groups.items(), key=lambda group: group[0] in digits):
-        pairs = [(c, e) for c, e in ((convert(e["fsw"], clean_gloss(e["glosses"][0]) or key.lstrip("#"), language, learnt), e) for e in es) if c]
+        pairs = [(c, e) for c, e in ((to_desc(e, clean_gloss(e["glosses"][0]) or key.lstrip("#")), e) for e in es) if c]
         if not pairs:
             continue
         chosen = choose([c for c, _ in pairs])
         entry = next(e for c, e in pairs if c is chosen)
-        sid = f"{language}/signpuddle/{slug(key)}"
+        sid = f"{language}/{pack}/{slug(key)}"
         n = 2
         while sid in seen:
-            sid, n = f"{language}/signpuddle/{slug(key)}-{n}", n + 1
+            sid, n = f"{language}/{pack}/{slug(key)}-{n}", n + 1
         seen.add(sid)
         words, notes = gloss_words(entry["glosses"])
         letter = alphabet_letter(entry["glosses"])
@@ -1341,7 +1356,8 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
                       **({"meanings": [{"text": meaning}]} if meaning else {}),
                       **({"words": named} if named else {}), "handed": chosen["handed"],
                       "dominant": chosen["dominant"], **({"nondominant": chosen["nondominant"]} if "nondominant" in chosen else {}),
-                      "review": review, "source": {"dataset": entry["dataset"], "fsw": entry["fsw"], "variants": len(pairs),
+                      "review": review, "source": {"dataset": entry["dataset"],
+                                                   **{k: entry[k] for k in ("fsw", "hamnosys") if k in entry}, "variants": len(pairs),
                                                    **({"reach": reach.get(meaning, 0)} if meaning and reach else {})}})
     return signs
 

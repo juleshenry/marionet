@@ -149,6 +149,7 @@ When the player changes, and not only a clip, redraw the videos and sync the emb
 | `scripts/check_compiler.mjs` | Compiler and schema checks |
 | `scripts/capture_demo_gifs.mjs` | Regenerates the two GIFs above |
 | `scripts/ingest_asllex.py`, `scripts/ingest_signpuddle.py` | Build the ASL-LEX and SignPuddle sign data |
+| `scripts/hamnosys_signdesc.py` | Converts HamNoSys dictionaries (Vietnamese, Bangla) into sign data |
 | `scripts/draft_core.py`, `data/sources/core_batch.json` | Draft the everyday signs to fill out by hand |
 | `scripts/video_to_marionet.py`, `scripts/marionet_pose.py`, `scripts/phonology.py`, `python/marionet/` | Video → clip experiment (below) |
 | `data/sources/` | Licence allowlist and citations |
@@ -181,6 +182,7 @@ Data comes in only through the licence gate in `dataingestplan.md`: official dum
 
 - **ASL-LEX 2.0** (OSF files, used under CC BY 4.0 as the OSF deposit states; asl-lex.org says CC BY-NC. Decided 2026-10-24, #33) gives 2,723 signs in `data/signs/ase/asllex_signdesc.json`. 2,470 of them compile with today's vocabulary; the rest stay as data with no invented motion.
 - **SignPuddle** ASL notation (`sgn4.spml`) is used for gloss coverage.
+- **HamNoSys** dictionaries, converted by `scripts/hamnosys_signdesc.py`: the Vietnamese Sign Language dictionary of research project B2013-16-31 (raianrido/VSL, GPL-3.0, kept under it in `data/signs/hos/hamnosys.json`) and IsharaKotha's Bangla Sign Language (CC BY 4.0, `data/signs/qbs/hamnosys.json`).
 - Citations are in `data/sources/CITATIONS.md` and the allowlist is in `data/sources/allowlist.jsonl`.
 
 ```sh

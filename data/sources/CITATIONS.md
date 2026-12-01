@@ -7,6 +7,8 @@ Keep these with the data. Catalog CC BY does not license the underlying corpora.
 - Kopf, Schulder, Hanke. Sign Language Dataset Compendium. Catalog: CC BY 4.0. https://doi.org/10.25592/dgs.sldc
 - Rudra Sarker. SignLanguage-Dataset-Hub. Catalog: CC BY 4.0. Underlying datasets: their own licenses.
 - Crasborn et al. NGT dataset in Global Signbank. Public subset: CC BY 4.0.
+- raianrido. VSL: Vietnamese Sign Language HamNoSys dictionary, research project B2013-16-31 led by Nguyen Chi Ngon. https://github.com/raianrido/VSL. GPL-3.0: the signs converted from it (`data/signs/hos/hamnosys.json`) stay under GPL-3.0, apart from marionet's code, which does not use it.
+- IsharaKotha: Avatar-based Bangla Sign Language Corpus. Mendeley Data, doi:10.17632/6ykgx65ks5.2. CC BY 4.0. Converted into `data/signs/qbs/hamnosys.json` (Bangla Sign Language, under ISO's local-use code qbs).
 - Ranum, Otterspeer, Andersen, Belleman, Roelofsen. 3D-LEX v1.0. CC BY 4.0. Deferred for size.
 - Li et al. WLASL. C-UDA; academic/computational; no commercial; videos are third-party YouTube.
 - Pavlakos et al. HaMeR. Code: MIT. Requires MANO (`MANO_RIGHT.pkl`). Official: `geopavlakos/hamer`.

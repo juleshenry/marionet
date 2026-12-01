@@ -43,6 +43,8 @@ export const LANGUAGES = Object.freeze({
   csn: "Colombian Sign Language",
   ise: "Italian Sign Language (LIS)",
   sls: "Singapore Sign Language",
+  hos: "Ho Chi Minh City Sign Language",
+  qbs: "Bangla Sign Language",
 });
 
 export function languageName(code) {
