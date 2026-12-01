@@ -543,10 +543,15 @@ def clean_gloss(g: str) -> str:
     return g.strip()
 
 
+# Letters a keyboard without them is written around, which NFKD does not take apart: Maltese ħ (Oht for
+# oħt), the ligatures (oeuvre for œuvre). Not ß: Swiss German writes ss.
+UNLIGATED = str.maketrans({"ħ": "h", "œ": "oe", "æ": "ae"})
+
+
 def fold(word: str) -> str:
     import unicodedata
 
-    return "".join(ch for ch in unicodedata.normalize("NFKD", word.lower()) if not unicodedata.combining(ch))
+    return "".join(ch for ch in unicodedata.normalize("NFKD", word.lower().translate(UNLIGATED)) if not unicodedata.combining(ch))
 
 
 BRACKET = re.compile(r"\s*\(([^()]*)\)\s*$")
@@ -866,11 +871,60 @@ def gloss_words(glosses: list[str]) -> tuple[list[str], list[str]]:
 
 
 def shown_as(word: str, tables: list, code: str) -> str:
-    """How a word goes on the page: its first reading that has English, else its spelling with spaces."""
+    """How a word goes on the page: its first reading that has English, else its spelling with spaces;
+    spelled as the language spells it (spelled())."""
     rs = readings(word, code)
     if not rs:
         return ""
-    return next((r for r in rs[1:] if look_up(r, tables, only=OWN)), rs[1] if len(rs) > 1 and " " in rs[1] else rs[0])
+    shown = next((r for r in rs[1:] if look_up(r, tables, only=OWN)), rs[1] if len(rs) > 1 and " " in rs[1] else rs[0])
+    return spelled(shown, tables, code)
+
+
+_SPELLINGS: dict[int, dict] = {}
+
+
+def spellings(english: dict) -> dict:
+    """{folded spelling: the one word of the table that folds to it}; None where two do (papa, papá)."""
+    key = id(english)
+    if key not in _SPELLINGS:
+        out = {}
+        for word in english:
+            f = fold(word)
+            out[f] = None if f in out and out[f] != word else word
+        _SPELLINGS[key] = out
+    return _SPELLINGS[key]
+
+
+def recase(written: str, word: str) -> str:
+    """`word` in the capitals the dictionary wrote it with: HABIB ĦABIB, Sabado Sábado, cafe café."""
+    if len(written) > 1 and written.isupper():
+        return word.upper()
+    if written[:1].isupper():
+        return word[:1].upper() + word[1:]
+    return word
+
+
+def spelled(word: str, tables: list, code: str) -> str:
+    """A sign's word as its language spells it, where the dictionary wrote it otherwise and its English was
+    found the other way: without marks (cafe, dia, arbol: café, día, árbol), without Maltese's letters (Bongu,
+    Oht: bonġu, oħt), as Esperanto's root (IS's dom, hund: domo, hundo), or as a form of the word (vou,
+    gehst, amarela: ir, gehen, amarelo). A spelling two words fold to stays as written, and so does a word
+    of under four letters."""
+    for c, kind, english, folded, forms in tables:
+        if c != code or kind != "own":
+            continue
+        low = word.lower()
+        if low in english or len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ
+            return word
+        for ending in ENDINGS.get(code, ()):
+            if low + ending in english:
+                return recase(word, low + ending)
+        known = spellings(english)
+        if fold(low) in known:  # one word (cafe: café), or two, and then as written (experiencia, not experienciar)
+            return recase(word, known[fold(low)]) if known[fold(low)] else word
+        if low in forms and forms[low] in english:
+            return recase(word, forms[low])
+    return word
 
 
 def sign_words(words: list[str], notes: list[str], tables: list, gloss_lang: str) -> list[list]:
