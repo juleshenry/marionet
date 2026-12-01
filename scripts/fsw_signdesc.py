@@ -724,8 +724,9 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
     for code, kind, english, folded, forms in tables:
         if only and code != only and not (isinstance(only, (set, frozenset)) and kind in only):
             continue
-        for reading in readings(word, code):
-            for form in (reading, *(reading + e for e in ENDINGS.get(code, ()))):
+        rs = readings(word, code)
+        for reading in rs:
+            for form in (reading,):
                 hit = english.get(form.lower())
                 lemma = None
                 if not hit:
@@ -748,6 +749,9 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
                     hit = english.get(bare) or english.get(forms.get(bare, ""))
                     if hit:
                         return code, hit
+        found = ended(rs, english, forms, code)
+        if found:
+            return code, found[1]
     return None
 
 
@@ -883,7 +887,10 @@ def shown_as(word: str, tables: list, code: str) -> str:
     if not rs:
         return ""
     shown = next((r for r in rs[1:] if look_up(r, tables, only=OWN)), rs[1] if len(rs) > 1 and " " in rs[1] else rs[0])
-    return spelled(shown, tables, code)
+    word = spelled(shown, tables, code)
+    if NO_ESZETT and word.replace("ß", "ss").replace("ẞ", "SS").lower() == shown.lower():
+        return shown  # Switzerland writes gross, not groß, and means "big" by it
+    return word
 
 
 _SPELLINGS: dict[int, tuple] = {}  # id of a table: (the table, kept alive so that its id is not reused, its spellings)
@@ -918,6 +925,9 @@ def recase(written: str, word: str) -> str:
 # and a form goes before a folded spelling; a dictionary that drops them (NUMERO, INGLES) is read the
 # other way round (número, not numerar)
 FORMS_FIRST = False
+# A dictionary of Switzerland, whose German has no ß (DSGS's GROSS is gross)
+SWISS = {"sgg"}
+NO_ESZETT = False
 WRITES_MARKS = 0.95
 REACH: dict = {}  # {English: languages}, reach.json: how common a meaning is
 COMMONER = 4  # how much commoner the other word's meaning must be to go against the dictionary's order
@@ -927,6 +937,29 @@ def reach_of(english: list[str]) -> int:
     """How common a word's first meaning is: the languages that have a word for it."""
     first = (english or [""])[0].lower()
     return max(REACH.get(first, 0), REACH.get(f"to {first}", 0), REACH.get(f"a {first}", 0))
+
+
+def ended(rs: list[str], english: dict, forms: dict, code: str) -> tuple[str, list[str]] | None:
+    """(word, English) of a root a dictionary writes without its ending (ENDINGS: International Sign's
+    SignPuddle writes Esperanto so), by any of its readings (`rs`; "fish" is fiŝ in the h-system): of the
+    words it is the root of, the one whose English the most languages have a concept for, and on a tie
+    the first ending (the verb). FISH is fiŝo "fish", not fiŝi "to fish"; FELICH feliĉa "happy", not
+    feliĉi "to be happy"; aud aŭdi "to hear", not Aude. look_up() and spelled() both choose by it, so a
+    sign's word and its English are of one word (FISH had been fiŝi, "fish")."""
+    found: dict[str, int] = {}
+    for reading in rs:
+        for place, ending in enumerate(ENDINGS.get(code, ())):
+            form = (reading + ending).lower()
+            word = form if form in english else forms.get(form) if forms.get(form) in english else None
+            if word is None:
+                twins = spellings(english).get(fold(form), [])
+                word = twins[0] if len(twins) == 1 else None
+            if word:
+                found[word] = min(found.get(word, place), place)
+    if not found:
+        return None
+    word = max(found, key=lambda w: (REACH.get((english[w] or [""])[0].lower(), 0), -found[w]))
+    return word, english[word]
 
 
 def lemma_rather(word: str, lemma_english: list[str], folded_english: list[str], english: dict, code: str) -> bool:
@@ -1022,12 +1055,9 @@ def spelled(word: str, tables: list, code: str) -> str:
         twins = spellings(english).get(fold(low), [])
         if code in ENDINGS and len(twins) == 1:  # antau is antaŭ, a word, before antaŭi
             return recase(word, twins[0])
-        for ending in ENDINGS.get(code, ()):  # a root of any length: IS's dom, domo; aud, aŭdi (not Aude)
-            if low + ending in english:
-                return recase(word, low + ending)
-            ended = spellings(english).get(fold(low + ending), [])
-            if len(ended) == 1:
-                return recase(word, ended[0])
+        found = ended(readings(low, code), english, forms, code)  # a root of any length: IS's dom, domo
+        if found:
+            return recase(word, found[0])
         if len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ
             return word
         twins = spellings(english).get(fold(low), [])
@@ -1175,7 +1205,8 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         known = (set(tables[0][2]), set(tables[0][4]))
         entries = [dict(e, glosses=[restore_gloss(g, letters, known) for g in e["glosses"]]) for e in entries]
         print(f"  {language}: glosses with {', '.join(letters)} put back where one way gives a word", flush=True)
-    global FORMS_FIRST
+    global FORMS_FIRST, NO_ESZETT
+    NO_ESZETT = language in SWISS
     share = writes_marks(entries, tables, gloss_lang) if tables else None
     FORMS_FIRST = share is not None and share >= WRITES_MARKS
     if share is not None:
