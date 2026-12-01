@@ -223,6 +223,8 @@ def word_pairs(dutch: dict[str, list[str]], english: dict[str, list[str]], table
                 e = en[i] if len(en) == len(words) and en[i] not in taken else en[0]
             if e is None and not en:
                 e = next(iter((table or {}).get(w) or (table or {}).get(w.casefold()) or []), None)
+            if e and len(e.strip()) == 1 and e.strip().isalpha() and e.strip().lower() not in ("a", "i", "o"):  # a letter's
+                e = None
             pairs.append([w, e])
             if len(pairs) == at_most:
                 return pairs

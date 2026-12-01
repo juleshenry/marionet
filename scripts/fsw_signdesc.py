@@ -650,6 +650,12 @@ def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) 
 # What a dictionary writes besides its words: ".LSC vocab Alfabeto" (a note), "#fysikk" (a tag),
 # "liste: ADJECTIF", "S3-05007-K" (a catalogue number), "EAP_targa", "22-6006-359516"
 # "성폭행1_보류": a KSL sign the dictionary holds back (보류, on hold)
+# Thai Sign Language names the vowels and tone marks of the alphabet (สระอี, the vowel ii; ไม้เอก,
+# the first tone mark): letters, not words; their syllables are not อี "it" and โอ "tuna"
+# (a vowel is named on its carrier อ: สระอา, สระเอ; สระว่ายน้ำ is a swimming pool)
+THAI_LETTER_NAME = re.compile(r"^(?:สระ[เแโใไ]?อ|ไม้(?:เอก|โท|ตรี|จัตวา|ไต่คู้|ยมก|หันอากาศ|มลาย|ม้วน|ทัณฑฆาต))")
+# The hand a sign is made with, noted after its word: VGT's "kus in hand (re)" and "(li)" (rechts, links)
+SIDE_NOTE = re.compile(r"(?:re|li|rechts|links|izq|der|izda|dcha|esq|dir|rh|lh)", re.I)
 NOT_A_WORD = re.compile(r"^(?:[.#]|[Ll]iste\s*:|[A-Z]\d-\d|[A-Z]{2}_\d)|^[\d\s\-_.:/]+$|_보류$")
 # LSC and others mark a sign's grammar on its word: cuánto-INT, alumno-PL, chico-PL
 GRAMMAR_TAG = re.compile(r"-(?:INT|PL|NEG|POS|LOC|CL|IMP|DIR|INTERR|QU)\b")
@@ -744,13 +750,24 @@ def no_word(w: str) -> bool:
     return all(is_letter(r) or not any(ch.isalpha() for ch in r) for r in readings(w) or [w.strip(" -")])
 
 
+# English of one letter is a letter's (fingerspelled signs mean their letter, alphabet_letter()), save
+# the two English words of one letter: solfège "re" is "d" and "do" "c", texting "vc" (você) is "u"
+ONE_LETTER_WORDS = {"a", "i", "o"}  # the article, the pronoun, the vocative (Arabic يا)
+
+
+def english_words(english: list[str]) -> list[str]:
+    """A word's English as a sign's meaning: without a lone letter (a digit is a number's)."""
+    return [e for e in english if not (len(e.strip()) == 1 and e.strip().isalpha()) or e.strip().lower() in ONE_LETTER_WORDS]
+
+
 def english_of(words: list[str], tables: list) -> str | None:
     words = [w for w in words if not no_word(w)]  # as in sign_words
     for code, *_ in tables:  # every word in the gloss language before any in another
         for w in words:
             hit = look_up(w, tables, only=code)
-            if hit:
-                return hit[1][0]
+            english = english_words(hit[1]) if hit else []
+            if english:
+                return english[0]
     return None
 
 
@@ -791,6 +808,8 @@ def gloss_words(glosses: list[str]) -> tuple[list[str], list[str]]:
     words, notes = [], []
     if any(g.strip() == "수형" for g in glosses):  # KSL's handshapes ("I형", "칼1+닫는 형태"), not signs of a word
         return [], []
+    if glosses and THAI_LETTER_NAME.search(glosses[0].strip()):  # ['สระอี', 'อี', 'vowel /iː/', 'e', 'ี']: a letter
+        return [], []
     for n, g in enumerate(glosses):
         if NOT_A_WORD.search(g.strip()):
             continue
@@ -803,7 +822,8 @@ def gloss_words(glosses: list[str]) -> tuple[list[str], list[str]]:
             part = part.strip()
             if part and len(part.split()) <= 4 and not part.isdigit() and not NOT_A_WORD.search(part):
                 words.append(part)
-        if note and len(note.split()) <= 4:
+        # a note of one or two capitals is a tag (VGT's "KUS IN HAND (RE)"), not solfège re, "d"
+        if note and len(note.split()) <= 4 and not re.fullmatch(r"[A-Z]{1,2}", note) and not SIDE_NOTE.fullmatch(note):
             notes.append(note)
     return list(dict.fromkeys(words)), list(dict.fromkeys(notes))
 
@@ -828,12 +848,13 @@ def sign_words(words: list[str], notes: list[str], tables: list, gloss_lang: str
         if no_word(w):
             continue
         hit = look_up(w, tables, only=OWN)
-        if hit:
+        english = english_words(hit[1]) if hit else []
+        if english:
             shown = shown_as(w, tables, gloss_lang)
             # the same once cleaned ("D-B", '"P"', "FA'EN"'s F), and a mark that is no letter (Thai ไม้เอก's ่)
             if is_letter(shown) or not any(ch.isalpha() for ch in shown):
                 continue
-            found.append([shown, hit[1][0]])
+            found.append([shown, english[0]])
     whole = [w for w in words if SPLIT.search(w)]
     if whole and len(found) > len(whole):
         found = [f for f in found if not SPLIT.search(f[0])]
