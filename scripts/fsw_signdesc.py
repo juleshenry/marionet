@@ -626,6 +626,22 @@ def restore_gloss(gloss: str, letters: str, known) -> str:
 SIBLINGS = {"slv": ["hrv", "srp"], "nor": ["dan"]}
 
 
+class Forms(dict):
+    """A table's inflected forms, and its verbs' forms by their spelling without marks, where only one
+    verb's form folds to it: Maltese NAHDEM is naħdem, a form of ħadem, NIDDECIEDI niddeċiedi, of ddeċieda. Those are
+    read only in a dictionary that writes almost none of its marks (RARELY_MARKED): elsewhere a word
+    without them is more often a name (Olten is not ölten, of ölen; Flavia not flávia, of flávio), and a
+    noun's form a place (Maltese Xagħra, Baħrija)."""
+    unmarked: dict = {}
+
+    def get(self, key, default=None):
+        if key in self:
+            return self[key]
+        if RARELY_MARKED and key in self.unmarked:
+            return self.unmarked[key]
+        return default
+
+
 def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) -> list[tuple[str, str, dict, dict, dict]]:
     """The English of the gloss language's words, then of its SIBLINGS', then of the languages a
     dictionary mixes in (Maltese's "Hobz / Bread"), from glottosphere's scripts/build/export_gloss_meanings.py:
@@ -650,6 +666,14 @@ def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) 
         folded = {}
         for word, meanings in english.items():
             folded.setdefault(fold(word), meanings)
+        unmarked = {}
+        for form, lemma in forms.items():
+            if fold(form) != form and len(form) > 3:  # three letters fold to too much: mea, "medium-sized"
+                unmarked.setdefault(fold(form), set()).add(lemma)
+        forms = Forms(forms)
+        forms.unmarked = {f: next(iter(lemmas)) for f, lemmas in unmarked.items()
+                          if len(lemmas) == 1 and f not in english and f not in folded
+                          and all(g.startswith("to ") for g in english.get(next(iter(lemmas))) or ["-"])}
         tables.append((code, kind, english, folded, forms))
     return tables
 
@@ -886,7 +910,14 @@ def shown_as(word: str, tables: list, code: str) -> str:
     rs = readings(word, code)
     if not rs:
         return ""
-    shown = next((r for r in rs[1:] if look_up(r, tables, only=OWN)), rs[1] if len(rs) > 1 and " " in rs[1] else rs[0])
+    # (not in English, where a sign's gloss joins its words with hyphens: ASL's THANK-YOU is "thank you")
+    own = [t[2] for t in tables if t[0] == code and t[1] == "own" and code != "eng"]
+    # a reading joined by a hyphen that is a word of the table, as written or without its marks: Libras
+    # QUARTA-FEIRA is quarta-feira and Maltese IT-TNEJN it-tnejn, not "quarta feira", "It Tnejn"
+    joined = [r for r in rs if "-" in r]
+    shown = next((r for r in joined for english in own if r.lower() in english), None) or \
+        next((r for r in joined for english in own if spellings(english).get(fold(r.lower()))), None) or \
+        next((r for r in rs[1:] if look_up(r, tables, only=OWN)), rs[1] if len(rs) > 1 and " " in rs[1] else rs[0])
     word = spelled(shown, tables, code)
     if NO_ESZETT and word.replace("ß", "ss").replace("ẞ", "SS").lower() == shown.lower():
         return shown  # Switzerland writes gross, not groß, and means "big" by it
@@ -925,6 +956,10 @@ def recase(written: str, word: str) -> str:
 # and a form goes before a folded spelling; a dictionary that drops them (NUMERO, INGLES) is read the
 # other way round (número, not numerar)
 FORMS_FIRST = False
+# A dictionary that writes almost none of its marks (Maltese 6%, Nicaraguan 0%, LSF 8%, LSE 11%), where a
+# word of three letters gets them back too: Maltese OHT is oħt, LSF THE thé, LSE OIR oír
+RARELY = 0.15
+RARELY_MARKED = False
 # A dictionary of Switzerland, whose German has no ß (DSGS's GROSS is gross)
 SWISS = {"sgg"}
 NO_ESZETT = False
@@ -951,14 +986,17 @@ def ended(rs: list[str], english: dict, forms: dict, code: str) -> tuple[str, li
         for place, ending in enumerate(ENDINGS.get(code, ())):
             form = (reading + ending).lower()
             word = form if form in english else forms.get(form) if forms.get(form) in english else None
-            if word is None:
+            if word is None and with_hats(form) in english:  # kauĉuk: kaŭĉuko
+                word = with_hats(form)
+            if word is None and not HATS.search(form):  # a hat is a letter: paĝi is not pagi, "to pay"
                 twins = spellings(english).get(fold(form), [])
                 word = twins[0] if len(twins) == 1 else None
             if word:
                 found[word] = min(found.get(word, place), place)
     if not found:
         return None
-    word = max(found, key=lambda w: (REACH.get((english[w] or [""])[0].lower(), 0), -found[w]))
+    # and of two spellings of one word, the one printed with its hats (reĝino, not the h-system's reghino)
+    word = max(found, key=lambda w: (REACH.get((english[w] or [""])[0].lower(), 0), -found[w], with_hats(w) == w))
     return word, english[word]
 
 
@@ -1037,7 +1075,29 @@ def script_of(word: str) -> str:
     return next((unicodedata.name(ch, "").split()[0] for ch in word if ch.isalpha()), "")
 
 
+HATS = re.compile("[ĉĝĥĵŝŭĈĜĤĴŜŬ]")
+H_SYSTEM = (("ch", "ĉ"), ("gh", "ĝ"), ("hh", "ĥ"), ("jh", "ĵ"), ("sh", "ŝ"), ("au", "aŭ"), ("eu", "eŭ"))
+
+
+def with_hats(word: str) -> str:
+    """Esperanto written in the h-system, or without its breve, as it is printed: reghino reĝino, baldau
+    baldaŭ. Used only where the table has the result (the concepts list reghino and baldau too)."""
+    for plain, hat in H_SYSTEM:
+        word = word.replace(plain, hat)
+    return word
+
+
 def spelled(word: str, tables: list, code: str) -> str:
+    """spelled_as(), and Esperanto with its hats where the table has the word so (IS's AUTUN: aŭtuno)."""
+    out = spelled_as(word, tables, code)
+    if code == "epo":
+        hatted = with_hats(out.lower())
+        if hatted != out.lower() and any(hatted in t[2] for t in tables if t[0] == code and t[1] == "own"):
+            return recase(out, hatted)
+    return out
+
+
+def spelled_as(word: str, tables: list, code: str) -> str:
     """A sign's word as its language spells it, where the dictionary wrote it otherwise and its English was
     found the other way: as Esperanto's root (IS's dom, hund: domo, hundo), as a form of the word (vou,
     spricht, Kunden, bebidas: ir, sprechen, Kunde, bebida), or without marks (cafe, dia, arbol: café, día,
@@ -1050,6 +1110,9 @@ def spelled(word: str, tables: list, code: str) -> str:
         if c != code or kind != "own":
             continue
         low = word.lower()
+        hatted = with_hats(low) if code == "epo" else low
+        if hatted != low and hatted in english:
+            return recase(word, hatted)  # IS's REGH_IN, BALDAU: reĝino, baldaŭ, not the h-system's reghino
         if low in english:
             return word
         twins = spellings(english).get(fold(low), [])
@@ -1058,7 +1121,10 @@ def spelled(word: str, tables: list, code: str) -> str:
         found = ended(readings(low, code), english, forms, code)  # a root of any length: IS's dom, domo
         if found:
             return recase(word, found[0])
-        if len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ
+        if len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ, ASL not AGE
+            twins = spellings(english).get(fold(low), [])
+            if len(low) == 3 and RARELY_MARKED and len(twins) == 1 and twins[0] != low and written(twins[0], code):
+                return recase(word, twins[0])  # Maltese OHT is oħt where the dictionary writes almost no marks
             return word
         twins = spellings(english).get(fold(low), [])
         if unmarked(low, english, code):  # слы́шащий is слышащий: the word as written
@@ -1104,12 +1170,13 @@ def sign_words(words: list[str], notes: list[str], tables: list, gloss_lang: str
 def inflected(word: str, other: str) -> bool:
     """Whether two of a sign's words are forms of one word, as a dictionary lists them side by side:
     LSQ's "accepter, accepte, acceptes, acceptons", "épice, épices", "lesbien, lesbienne". They
-    share the start of the shorter, all but its last two letters at most and four at least."""
+    share the start of the shorter, all but its last two letters at most and four at least. A word of two
+    joined by a hyphen is a word of its own: Libras' desculpar-se ("to apologize") and desculpa ("excuse")."""
     a, b = word.casefold(), other.casefold()
     n = 0
     while n < min(len(a), len(b)) and a[n] == b[n]:
         n += 1
-    return n >= 4 and n >= min(len(a), len(b)) - 2 and " " not in a + b
+    return n >= 4 and n >= min(len(a), len(b)) - 2 and not re.search(r"[\s-]", a + b)
 
 
 # The commonest Korean family names: a name of three syllables that starts with one (조미주, 안재현) is a
@@ -1161,6 +1228,8 @@ def named_phrase(words: list[str], tables: list, gloss_lang: str) -> str | None:
         tokens = phrase.split()
         if not 1 <= len(tokens) <= 3 or re.search(r"\d", phrase) or not re.fullmatch(r"[\w' ]+", phrase):
             continue
+        if len(tokens) == 1 and is_letter(phrase):  # Czech "R (UPOL)" is no word r; Korean 농 is a word
+            continue
         if phrase[:1].isupper() and gloss_lang != "deu" and not HANGUL.search(phrase):
             continue
         def english(t):
@@ -1205,10 +1274,11 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         known = (set(tables[0][2]), set(tables[0][4]))
         entries = [dict(e, glosses=[restore_gloss(g, letters, known) for g in e["glosses"]]) for e in entries]
         print(f"  {language}: glosses with {', '.join(letters)} put back where one way gives a word", flush=True)
-    global FORMS_FIRST, NO_ESZETT
+    global FORMS_FIRST, NO_ESZETT, RARELY_MARKED
     NO_ESZETT = language in SWISS
     share = writes_marks(entries, tables, gloss_lang) if tables else None
     FORMS_FIRST = share is not None and share >= WRITES_MARKS
+    RARELY_MARKED = share is not None and share < RARELY and gloss_lang != "eng"  # English has next to no marks
     if share is not None:
         print(f"  {language}: {share:.0%} of marked words written with their marks; "
               f"{'a form before a folded spelling' if FORMS_FIRST else 'a folded spelling before a form'}", flush=True)
