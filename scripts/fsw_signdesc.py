@@ -633,6 +633,8 @@ def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) 
     entries ({iso}.forms.json: estrellas, estrella)), so that a sign named by a form has its word's
     English. English mixed into another language's dictionary counts only for the words a concept is
     named by (`reach`): "woman", "elephant", not "tst" or "bh"."""
+    global REACH
+    REACH = reach or REACH
     tables = []
     kinds = [(gloss_lang, "own")] + [(c, "sibling") for c in SIBLINGS.get(gloss_lang, [])] + [(c, "also") for c in also]
     for code, kind in kinds:
@@ -724,12 +726,16 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
             continue
         for reading in readings(word, code):
             for form in (reading, *(reading + e for e in ENDINGS.get(code, ()))):
-                hit = english.get(form.lower()) or folded.get(fold(form))
+                hit = english.get(form.lower())
                 lemma = None
-                # a form of two letters is too often another word's: Slovene "ok" is a form of oko, "eye", and OK is okay
-                if not hit and len(form) > 2 and form.lower() in forms:
-                    lemma = forms[form.lower()]
-                    hit = english.get(lemma)
+                if not hit:
+                    # a form of two letters is too often another word's: Slovene "ok" is a form of oko, "eye", and OK is okay
+                    lemma = forms.get(form.lower()) if len(form) > 2 and forms.get(form.lower()) in english else None
+                    by_fold = folded.get(fold(form))
+                    if lemma and (not by_fold or lemma_rather(form, english[lemma], by_fold, english, code)):
+                        hit = english[lemma]
+                    else:
+                        lemma, hit = None, by_fold
                 if hit:
                     # a dictionary glossed in English names its sign by what it means: CUDDLE is "cuddle",
                     # whatever concept the word is filed under first, and "makers" "maker"; a name as English
@@ -880,19 +886,22 @@ def shown_as(word: str, tables: list, code: str) -> str:
     return spelled(shown, tables, code)
 
 
-_SPELLINGS: dict[int, dict] = {}
+_SPELLINGS: dict[int, tuple] = {}  # id of a table: (the table, kept alive so that its id is not reused, its spellings)
 
 
 def spellings(english: dict) -> dict:
-    """{folded spelling: the one word of the table that folds to it}; None where two do (papa, papá)."""
+    """{folded spelling: the words of the table that fold to it} (papa, papá)."""
     key = id(english)
-    if key not in _SPELLINGS:
+    if key not in _SPELLINGS or _SPELLINGS[key][0] is not english:
+        import unicodedata
+
         out = {}
         for word in english:
-            f = fold(word)
-            out[f] = None if f in out and out[f] != word else word
-        _SPELLINGS[key] = out
-    return _SPELLINGS[key]
+            twins = out.setdefault(fold(word), [])
+            if unicodedata.normalize("NFC", word) not in twins:  # raġel twice, ġ composed and not
+                twins.append(unicodedata.normalize("NFC", word))
+        _SPELLINGS[key] = (english, out)
+    return _SPELLINGS[key][1]
 
 
 def recase(written: str, word: str) -> str:
@@ -904,26 +913,126 @@ def recase(written: str, word: str) -> str:
     return word
 
 
+# Whether the dictionary being converted writes its language's marks (writes_marks()): then a word
+# written without them is another word or a form (German Kunden, "customers", is not künden, "to tell"),
+# and a form goes before a folded spelling; a dictionary that drops them (NUMERO, INGLES) is read the
+# other way round (número, not numerar)
+FORMS_FIRST = False
+WRITES_MARKS = 0.95
+REACH: dict = {}  # {English: languages}, reach.json: how common a meaning is
+COMMONER = 4  # how much commoner the other word's meaning must be to go against the dictionary's order
+
+
+def reach_of(english: list[str]) -> int:
+    """How common a word's first meaning is: the languages that have a word for it."""
+    first = (english or [""])[0].lower()
+    return max(REACH.get(first, 0), REACH.get(f"to {first}", 0), REACH.get(f"a {first}", 0))
+
+
+def lemma_rather(word: str, lemma_english: list[str], folded_english: list[str], english: dict, code: str) -> bool:
+    """For a word that is a form of one word and, without its marks, another (Kunden: Kunde, künden;
+    camera: camer, caméra; numero: numerar, número), whether it is the form. In a dictionary that drops
+    its marks it is not (NUMERO is número, TOMAS Tomás and not tomar, TANNE tanné "fed up"); in one that
+    writes them it is, unless the other's meaning is far commoner (camera is the camera, not "to take
+    drugs"; handicape "disabled", not "to handicap"). A word the table has with only marks its language
+    does not write (слышащий) is that word."""
+    if not FORMS_FIRST or unmarked(word, english, code):
+        return False
+    return reach_of(folded_english) + 1 < COMMONER * (reach_of(lemma_english) + 1)
+
+
+def writes_marks(entries: list[dict], tables: list, code: str) -> float | None:
+    """The share of a dictionary's marked words that it writes with their marks: of its headwords' words
+    that the language's table has with a mark, those it writes so (Korean, German, French 0.98; Libras
+    0.79; Spanish ssp 0.11, Maltese 0.07; NCS none)."""
+    own = next((t for t in tables if t[0] == code and t[1] == "own"), None)
+    if not own:
+        return None
+    _, _, english, folded, _ = own
+    written_so = dropped = 0
+    for e in entries:
+        for reading in readings(e["glosses"][0], code) if e["glosses"] else []:
+            low = reading.lower()
+            if low in english and fold(low) != low.translate(UNLIGATED):
+                written_so += 1
+            elif low not in english and fold(low) == low and low in folded:
+                dropped += 1
+    return written_so / (written_so + dropped) if written_so + dropped else None
+
+
+# Marks a language's tables write that its spelling does not: Russian stress (слы́шащий), Slovene tone
+# (agresívnost; only č, š, ž are letters), Arabic and Hebrew vowel points (يَمُوتُ)
+STRESS = {"\u0300", "\u0301"}
+UNWRITTEN = {"rus": STRESS, "ukr": STRESS, "bel": STRESS, "bul": STRESS, "mkd": STRESS, "srp": STRESS | {"\u030f", "\u0311", "\u0304"},
+             "hrv": {"\u0300", "\u030f", "\u0311", "\u0304"}, "slv": "all but caron",
+             "ara": {chr(c) for c in range(0x064B, 0x0653)} | {"\u0670"}, "heb": {chr(c) for c in range(0x05B0, 0x05C8)}}
+
+
+def written(word: str, code: str) -> bool:
+    """Whether a spelling has only the marks its language writes."""
+    import unicodedata
+
+    marks = {ch for ch in unicodedata.normalize("NFD", word) if unicodedata.combining(ch)}
+    banned = UNWRITTEN.get(code)
+    if banned == "all but caron":
+        return marks <= {"\u030c"}
+    return not (marks & (banned or set()))
+
+
+def unwritten_off(word: str, code: str) -> str:
+    """A spelling without the marks its language does not write: слы́шащий, слышащий."""
+    import unicodedata
+
+    banned = UNWRITTEN.get(code)
+    if not banned:
+        return word
+    keep = (lambda ch: ch == "\u030c") if banned == "all but caron" else (lambda ch: ch not in banned)
+    return unicodedata.normalize("NFC", "".join(ch for ch in unicodedata.normalize("NFD", word)
+                                                 if not unicodedata.combining(ch) or keep(ch)))
+
+
+def unmarked(word: str, english: dict, code: str) -> bool:
+    """Whether a word is one of the table's written without the marks its language does not write:
+    слышащий is слы́шащий, the same word, not another one without its marks."""
+    low = word.lower()
+    return any(unwritten_off(twin, code) == low for twin in spellings(english).get(fold(low), []))
+
+
+def script_of(word: str) -> str:
+    import unicodedata
+
+    return next((unicodedata.name(ch, "").split()[0] for ch in word if ch.isalpha()), "")
+
+
 def spelled(word: str, tables: list, code: str) -> str:
     """A sign's word as its language spells it, where the dictionary wrote it otherwise and its English was
-    found the other way: without marks (cafe, dia, arbol: café, día, árbol), without Maltese's letters (Bongu,
-    Oht: bonġu, oħt), as Esperanto's root (IS's dom, hund: domo, hundo), or as a form of the word (vou,
-    gehst, amarela: ir, gehen, amarelo). A spelling two words fold to stays as written, and so does a word
-    of under four letters."""
+    found the other way: as Esperanto's root (IS's dom, hund: domo, hundo), as a form of the word (vou,
+    spricht, Kunden, bebidas: ir, sprechen, Kunde, bebida), or without marks (cafe, dia, arbol: café, día,
+    árbol; Maltese Ragel: Raġel), in the order look_up() found its English: in a dictionary that writes its
+    marks a form first (Kunden is Kunde, not künden), in one that drops them the marked spelling first
+    (NUMERO is número, not numerar). A spelling two words fold to stays as written (experiencia: experiência,
+    experienciar), and so does a word of under four letters (God, MA); no mark is put in that the
+    language does not write (Russian stress, Slovene tone, Arabic vowels)."""
     for c, kind, english, folded, forms in tables:
         if c != code or kind != "own":
             continue
         low = word.lower()
-        if low in english or len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ
+        if low in english:
             return word
-        for ending in ENDINGS.get(code, ()):
+        for ending in ENDINGS.get(code, ()):  # a root of any length: IS's dom, domo
             if low + ending in english:
                 return recase(word, low + ending)
-        known = spellings(english)
-        if fold(low) in known:  # one word (cafe: café), or two, and then as written (experiencia, not experienciar)
-            return recase(word, known[fold(low)]) if known[fold(low)] else word
-        if low in forms and forms[low] in english:
-            return recase(word, forms[low])
+        if len(low) < 4:  # "God" is not Swiss Göd, MA not MÁ
+            return word
+        twins = spellings(english).get(fold(low), [])
+        if unmarked(low, english, code):  # слы́шащий is слышащий: the word as written
+            return word
+        lemma = forms.get(low) if forms.get(low) in english else None
+        by_fold = folded.get(fold(low))
+        if lemma and (not by_fold or lemma_rather(low, english[lemma], by_fold, english, code)):
+            return recase(word, lemma) if written(lemma, code) else word
+        if len(twins) == 1 and written(twins[0], code) and script_of(twins[0]) == script_of(low):
+            return recase(word, twins[0])
     return word
 
 
@@ -1060,6 +1169,12 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         known = (set(tables[0][2]), set(tables[0][4]))
         entries = [dict(e, glosses=[restore_gloss(g, letters, known) for g in e["glosses"]]) for e in entries]
         print(f"  {language}: glosses with {', '.join(letters)} put back where one way gives a word", flush=True)
+    global FORMS_FIRST
+    share = writes_marks(entries, tables, gloss_lang) if tables else None
+    FORMS_FIRST = share is not None and share >= WRITES_MARKS
+    if share is not None:
+        print(f"  {language}: {share:.0%} of marked words written with their marks; "
+              f"{'a form before a folded spelling' if FORMS_FIRST else 'a folded spelling before a form'}", flush=True)
     numbers = number_words(gloss_lang) if tables else {}
     digits = set()  # the signs named by a numeral alone, read since 2026-11-30
     for e in entries:

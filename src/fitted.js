@@ -20651,6 +20651,10 @@ export const FITTED = {
   "path|weak-hand|up:contra+down14|1h|tap": [
     { UpperArm: [0.116, -0.017, 0.093], LowerArm: [0, 0.234, 0], Hand: [0.007, -0.152, -0.04] },
   ],
+  // worst point 0.01 cm off, palm 1.5°, fingers 2.9°
+  "path|weak-hand|up:contra+in|1h|linear:down": [
+    { UpperArm: [0.053, 0.349, -0.058], LowerArm: [0, -0.271, 0], Hand: [0.004, 0.343, 0.234] },
+  ],
   // worst point 0.02 cm off, palm 1.5°, fingers 2.5°
   "path|weak-hand|up:contra+in|1h|linear:down+contra": [
     { UpperArm: [-0.222, 0.255, 0.244], LowerArm: [0, -0.436, 0], Hand: [0.027, 0.307, 0.132] },
@@ -31367,6 +31371,7 @@ export const FITTED_NOTES = {
   "path|weak-hand|up+contra:ipsi+up|2h|linear:down+contra": "worst point 1.37 cm off, palm 30.8°, fingers 43.7°",
   "path|weak-hand|up+contra:ipsi+up|2h|linear:up": "worst point 0 cm off, palm 0.4°, fingers 0.9°",
   "path|weak-hand|up:contra+down14|1h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.2°",
+  "path|weak-hand|up:contra+in|1h|linear:down": "worst point 0.01 cm off, palm 1.5°, fingers 2.9°",
   "path|weak-hand|up:contra+in|1h|linear:down+contra": "worst point 0.02 cm off, palm 1.5°, fingers 2.5°",
   "path|weak-hand|up:contra+in|1h|linear:down+ipsi": "worst point 0.01 cm off, palm 1.3°, fingers 3.2°",
   "path|weak-hand|up:contra+in|1h|linear:out+contra": "worst point 0.42 cm off, palm 1.4°, fingers 21.9°",
