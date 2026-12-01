@@ -727,8 +727,9 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
                     hit = english.get(lemma)
                 if hit:
                     # a dictionary glossed in English names its sign by what it means: CUDDLE is "cuddle",
-                    # whatever concept the word is filed under first, and "makers" "maker"
-                    word = lemma or (form if len(form) == 1 else form.lower())
+                    # whatever concept the word is filed under first, and "makers" "maker"; a name as English
+                    # writes it (VALERIE is "Valerie")
+                    word = lemma or (form if len(form) == 1 else next((h for h in hit if h.lower() == form.lower()), form.lower()))
                     return code, ([word, *hit] if code == "eng" else hit)
             for pronoun in REFLEXIVE.get(code, ()):
                 if reading.lower().endswith(pronoun):
@@ -779,6 +780,42 @@ LETTER_SCRIPTS = ("LATIN ", "CYRILLIC ", "GREEK ", "HEBREW LETTER", "ARABIC LETT
 ALPHABET_WORD = (r"(?:letter|letra|lettre|lettera|buchstabe|bokstav|bogstav|bokstaf|letra com|črka|crka|alfabeto|alphabet|"
                  r"alfabet|abeceda|litera|písmeno|pismeno|буква|harf)")
 LETTER_NAMED = re.compile(rf"^(?:{ALPHABET_WORD}[\s\-_:]+)?(\w)(?:\s*\({ALPHABET_WORD}\))?$", re.I)
+
+
+# A sign a dictionary names by its numeral: "3", "15 (UPOL)", "0 (NUMBER)", "1 (ONE)"; not "1 CORINTIOS",
+# "2 HEURES", "1.없다" (a sense's number) or "1/" (a fraction)
+NUMERAL = re.compile(r"^\s*(\d{1,7})\s*(?:\(([^()\d]{1,30})\))?\s*$")
+
+
+def numeral(gloss: str) -> int | None:
+    m = NUMERAL.match(re.sub(r"\s*\(\d+\)\s*$", "", gloss))  # "2 (2)": the second sign for 2
+    return int(m.group(1)) if m else None
+
+
+def number_words(gloss_lang: str) -> dict[int, list[str]]:
+    """{number: [the gloss language's word for it, its English]} from glottosphere's export
+    ({iso}.numbers.json): Spanish 3, ["tres", "three"]."""
+    path = GLOSSES / f"{gloss_lang}.numbers.json"
+    return {int(n): pair for n, pair in json.loads(path.read_text()).items()} if path.exists() else {}
+
+
+def number_sign(n: int, entries: list[dict], numbers: dict, tables: list) -> list[str] | None:
+    """[word, English] of a sign named by the numeral n: the word for the number the dictionary gives
+    with it, in any entry of the numeral (KSL ['3', '삼', '셋', 'three']: 삼; Libras ['2', 'dois',
+    'número']: dois, and not the sign for "number"), or else the language's own (Honduran ['3']:
+    tres). None where the language's word for the number is not known. Only the gloss language's
+    own table counts (`tables[:1]`): Thai Sign Language's 80 also says "eighty", and is แปดสิบ."""
+    if n not in numbers:
+        return None
+    word, english = numbers[n]
+    given = [w for e in entries for g in e["glosses"][1:] for w in gloss_words([g])[0]]
+    for w in given:  # the language's word, as the dictionary spells it
+        if w.casefold() == word.casefold():
+            return [w, english]
+    for w in given:  # another of its words for the number (KSL 삼 beside 셋), not English (Thai "eighty")
+        if english_of([w], tables[:1]) == english:
+            return [w, english]
+    return [word, english]
 
 
 def is_letter(ch: str) -> bool:
@@ -969,16 +1006,22 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         known = (set(tables[0][2]), set(tables[0][4]))
         entries = [dict(e, glosses=[restore_gloss(g, letters, known) for g in e["glosses"]]) for e in entries]
         print(f"  {language}: glosses with {', '.join(letters)} put back where one way gives a word", flush=True)
+    numbers = number_words(gloss_lang) if tables else {}
+    digits = set()  # the signs named by a numeral alone, read since 2026-11-30
     for e in entries:
         head = clean_gloss(e["glosses"][0])
+        if not head and numeral(e["glosses"][0]) is not None:  # "3": clean_gloss takes numbering off
+            head = f"#{numeral(e['glosses'][0])}"  # a group of its own: NSL's "1000 000" is "1000" too
+            digits.add(head)
         if not head or head.startswith("용례"):  # KSL's usage examples are sentences, not signs
             continue
         if EXAMPLE_SIGN.search(e["glosses"][0].strip()):  # nor is a sign of one the word's
             continue
         groups[head.lower()].append(e)
     signs, seen = [], set()
-    for key, es in groups.items():
-        pairs = [(c, e) for c, e in ((convert(e["fsw"], clean_gloss(e["glosses"][0]), language, learnt), e) for e in es) if c]
+    # after the others, so that no sign takes the id of one published before: ASL's "1/", one fourth, is ase/signpuddle/1
+    for key, es in sorted(groups.items(), key=lambda group: group[0] in digits):
+        pairs = [(c, e) for c, e in ((convert(e["fsw"], clean_gloss(e["glosses"][0]) or key.lstrip("#"), language, learnt), e) for e in es) if c]
         if not pairs:
             continue
         chosen = choose([c for c, _ in pairs])
@@ -990,14 +1033,24 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         seen.add(sid)
         words, notes = gloss_words(entry["glosses"])
         letter = alphabet_letter(entry["glosses"])
-        if letter:
+        number = numeral(entry["glosses"][0])
+        counted = number_sign(number, es, numbers, tables) if number is not None and tables else None
+        if counted:
+            # a numeral means its number, in the language's word: "0 (NUMBER)" is not the sign for "number"
+            words, notes = [counted[0]], []
+            meaning, named = counted[1], [counted]
+        elif number is not None and tables:
+            # nor, where the language's word for it is not known, the English of what is written beside it
+            # (Libras' 134, "número": "numeric")
+            words, notes, meaning, named = [], [], None, []
+        elif letter:
             # a letter of the manual alphabet means the letter, and is not the sign for "alphabet" or "letter"
             words, notes = [letter], []
             meaning, named = letter.lower(), [[letter, letter.lower()]]
         else:
             meaning = english_of(words + notes, tables) if tables else None
             named = sign_words(words, notes, tables, gloss_lang) if tables else []
-        if tables and not meaning and not letter:
+        if tables and not meaning and not letter and number is None:
             phrase = named_phrase(words, tables, gloss_lang)
             if phrase and gloss_lang == "eng":
                 meaning, named = phrase, [[phrase, phrase]]
