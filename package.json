@@ -8,7 +8,7 @@
     "render-clips": "node scripts/render_clips.mjs http://127.0.0.1:8765 data/runs/renders",
     "build:embed": "node scripts/build_embed.mjs",
     "capture-demos": "node scripts/capture_demo_gifs.mjs http://127.0.0.1:8765",
-    "check": "node scripts/check_compiler.mjs && node scripts/bake_clips.mjs --check && python3 scripts/phonology.py self-test && python3 scripts/video_to_marionet.py --self-test && python3 scripts/hamnosys_signdesc.py self-test"
+    "check": "node scripts/check_compiler.mjs && node scripts/bake_clips.mjs --check && python3 scripts/phonology.py self-test && python3 scripts/video_to_marionet.py --self-test && python3 scripts/hamnosys_signdesc.py self-test && python3 scripts/solve_video.py self-test && python3 scripts/ingest_video_signs.py self-test"
   },
   "dependencies": {
     "@pixiv/three-vrm": "3.4.2",

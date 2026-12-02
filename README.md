@@ -176,6 +176,41 @@ Backends:
 
 HaMeR hands need the MANO model, which is licensed for non-commercial research only, so keep any pose data derived from it local.
 
+### Dictionaries filmed sign by sign
+
+Where a dictionary is a video of each sign under an open licence, its signs are measured, not described. Three scripts do it, on the CPU (`.venv-pose`: `pip install mediapipe opencv-python numpy`, with the Holistic, pose and hand `.task` models of MediaPipe in `data/runs/models/`):
+
+1. `scripts/extract_pose.py` tracks each video, or each folder of stills, with MediaPipe's Holistic Landmarker into one `.npz` a sign: body, hands and a few face points per frame. A run resumes.
+2. `scripts/solve_video.py` turns one sign's landmarks into a clip on the sample avatar. The wrist and elbow are placed relative to the nearest of the face, shoulders and hip, scaled to the sample's face and torso, so a hand at the signer's chin lands at the sample's. A two-bone solve then sets the arm. Each frame's hand is matched to the nearest of the library's 40 handshapes in the palm's own frame, and the fingers take that shape's angles (`node scripts/handshape_table.mjs` writes them). Depth is MediaPipe's, scaled by `DEPTH`. A frame where the body was not found takes the nearest found frame's wrist and elbow.
+   - The sample's chest is deep for its height, so hands in front of the body are brought forward 8 cm (`FORWARD`, less toward the face).
+   - A wrist inside the sample's body, or within 5 cm of its front, goes 5 cm in front of it (`out_of_body()`, from `data/sample_trunk.json`, which `node scripts/measure_trunk.mjs` writes).
+   - Keys go in wherever the player's angle-by-angle blend would stray from the short way by more than 8°, and at most 0.1 s apart (`keyed_closely()`).
+3. `scripts/ingest_video_signs.py` solves a whole dictionary and writes its pack. It writes each clip to `data/clips/recorded/{language}/{key}.json`, out of git. Each sign carries its clip's path as `recorded` and its words and English as a converted dictionary's are found (`fsw_signdesc.convert_puddle`). A take goes in only when its moving hands were found in half its frames or more.
+
+`bake_clips.mjs` copies a sign with `recorded` into its pack's clips folder instead of compiling it, and writes only the clips that changed. The rest is as for a converted dictionary: `render_videos.mjs`, then `check_arms.mjs --ids` on a sample of the language's signs (it reads their signers from the render's manifest).
+
+```sh
+.venv-pose/bin/python scripts/extract_pose.py --list FOLDERS --out data/runs/ncsl/p01/front --fps 5    # NationalCSL-DP's stills, 0.2 s apart
+.venv-pose/bin/python scripts/ingest_video_signs.py nationalcsl --source DIR --landmarks data/runs/ncsl/p01/front --out data/signs/csl/video.json
+.venv-pose/bin/python scripts/extract_pose.py --list VIDEOS --out data/runs/isl/front --fps 10
+.venv-pose/bin/python scripts/ingest_video_signs.py bcs-isl --source DIR --landmarks data/runs/isl/front --out data/signs/ins/video.json
+python3 -I scripts/extract_islrtc.py LISTING.json VIDEO_DIR    # ISLRTC's ISL dictionary: downloads and tracks as it goes
+.venv-pose/bin/python scripts/ingest_video_signs.py islrtc --source data/runs/islrtc --landmarks data/runs/islrtc/front --out data/signs/ins/islrtc.json
+```
+
+A dictionary's English is read for what it is. NationalCSL-DP's, in capitals, takes the capitals of the names the
+tables give the word (`as_named()`, from glottosphere's `{iso}.cased.json`: AZERBAIJAN is Azerbaijan). ISLRTC names
+each video by its English in title case: a word keeps its capitals only as a name or an abbreviation (`plain_case()`),
+a name made of words that mean the same is a list of them (`synonym_list()`: "Cheap_Inexpensive"), and a phrase with
+a word English does not have is a name and stays a draft (`a_name()`: "Shah_Rukh_Khan").
+
+What it gets wrong:
+- Hands at about 15 pixels across, as in NationalCSL-DP's 256-pixel stills, are matched to a handshape coarsely.
+- Depth from one camera is a guess, so a hand that touches the other arm can stop short of it.
+- The face and head are not moved.
+
+Each sign is labelled as measured by a program and not checked by a signer.
+
 ## Data and licensing
 
 Data comes in only through the licence gate in `dataingestplan.md`: official dumps, no scraping.
@@ -183,6 +218,9 @@ Data comes in only through the licence gate in `dataingestplan.md`: official dum
 - **ASL-LEX 2.0** (OSF files, used under CC BY 4.0 as the OSF deposit states; asl-lex.org says CC BY-NC. Decided 2026-10-24, #33) gives 2,723 signs in `data/signs/ase/asllex_signdesc.json`. 2,470 of them compile with today's vocabulary; the rest stay as data with no invented motion.
 - **SignPuddle** ASL notation (`sgn4.spml`) is used for gloss coverage.
 - **HamNoSys** dictionaries, converted by `scripts/hamnosys_signdesc.py`: the Vietnamese Sign Language dictionary of research project B2013-16-31 (raianrido/VSL, GPL-3.0, kept under it in `data/signs/hos/hamnosys.json`) and IsharaKotha's Bangla Sign Language (CC BY 4.0, `data/signs/qbs/hamnosys.json`).
+- **Video** dictionaries, measured by the three scripts above:
+  - NationalCSL-DP (Jin et al. 2025, CC BY 4.0, its first signer's front view), for Chinese Sign Language (`data/signs/csl/video.json`).
+  - The Indian Sign Language Bible Dictionary of Bridge Connectivity Solutions (CC BY-SA 4.0, kept under it), for Indian Sign Language (`data/signs/ins/video.json`).
 - Citations are in `data/sources/CITATIONS.md` and the allowlist is in `data/sources/allowlist.jsonl`.
 
 ```sh

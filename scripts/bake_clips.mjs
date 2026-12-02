@@ -10,11 +10,13 @@
  *          bake chosen signs from any pack (deferred ones too, drafts too) to review them
  * A pack with "clips": "<dir>" (signs converted by the thousand, data/clips/ being out of git) is
  * baked into that folder with its own index.json, and --check leaves it alone.
+ * A sign with "recorded": "<file>" was measured from video (scripts/solve_video.py, out of git like the
+ * other bulk clips): its clip is that file, copied, not compiled; it goes in when approved.
  */
 import { compileSignDesc } from "../src/compile.js";
 import { isCompilable, isPublishable, validateClip } from "../src/ir.js";
 import { packSigns } from "../src/lexicon.js";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,6 +46,7 @@ function roundClip(clip) {
 
 const index = [];
 const stale = [];
+const unrecorded = []; // recorded signs whose clip is not on this machine
 const seen = new Set();
 const ownIndex = new Map(); // a pack's own clips folder → its index
 for (const pack of load("data/signs/index.json").packs) {
@@ -55,23 +58,33 @@ for (const pack of load("data/signs/index.json").packs) {
   for (const desc of packSigns(load(pack.path))) {
     if (seen.has(desc.id)) continue;
     seen.add(desc.id);
-    if (!isCompilable(desc) || (ids && !ids.has(desc.id))) continue;
-    if (!ids && !isPublishable(desc)) continue;
-    const clip = roundClip(compileSignDesc(desc));
+    if (ids && !ids.has(desc.id)) continue;
+    if (desc.recorded) {
+      if (!ids && desc.review?.status !== "approved") continue;
+      if (!existsSync(join(root, desc.recorded))) {
+        unrecorded.push(desc.id);
+        continue;
+      }
+    } else {
+      if (!isCompilable(desc)) continue;
+      if (!ids && !isPublishable(desc)) continue;
+    }
+    const clip = roundClip(desc.recorded ? { ...load(desc.recorded), signDescId: desc.id } : compileSignDesc(desc));
     const errors = validateClip(clip);
     if (errors.length) throw new Error(`${desc.id}: ${errors.join("; ")}`);
     const rel = `${desc.id}.json`;
     const text = JSON.stringify(clip) + "\n";
     const file = join(into, rel);
+    let prev = null;
+    try {
+      prev = readFileSync(file, "utf8");
+    } catch {
+      /* missing */
+    }
     if (check) {
-      let prev = null;
-      try {
-        prev = readFileSync(file, "utf8");
-      } catch {
-        /* missing */
-      }
       if (prev !== text) stale.push(rel);
-    } else {
+    } else if (prev !== text) {
+      // an unchanged clip is left alone, so a render reading the folder meanwhile never meets a half-written one
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, text);
     }
@@ -94,6 +107,7 @@ if (check) {
   }
   console.log(`bake_clips ok  ${index.length} clips current`);
 } else {
+  if (unrecorded.length) console.warn(`${unrecorded.length} recorded signs have no clip here (${unrecorded.slice(0, 3).join(", ")}…): run scripts/ingest_video_signs.py`);
   writeFileSync(join(outDir, "index.json"), indexText);
   console.log(`baked ${index.length} clips → ${outDir.slice(root.length + 1)}/`);
   for (const [dir, list] of ownIndex) {

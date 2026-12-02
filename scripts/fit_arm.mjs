@@ -596,6 +596,7 @@ try {
     const packs = JSON.parse(readFileSync(join(root, "data/signs/index.json"), "utf8")).packs.filter((p) => !p.defer);
     for (const pack of packs) {
       for (const desc of packSigns(JSON.parse(readFileSync(join(root, pack.path), "utf8")))) {
+        if (desc.recorded) continue; // measured from video: nothing to fit
         for (const job of fitJobs(desc)) {
           needed.add(job.key);
           if (ids && !ids.has(desc.id)) continue;

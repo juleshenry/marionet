@@ -831,6 +831,35 @@ LETTER_NAMED = re.compile(rf"^(?:{ALPHABET_WORD}[\s\-_:]+)?(\w)(?:\s*\({ALPHABET
 NUMERAL = re.compile(r"^\s*(\d{1,7})\s*(?:\(([^()\d]{1,30})\))?\s*$")
 
 
+# The Chinese manual alphabet spells pinyin, and its dictionaries name the signs of its initials and finals
+# (ZH, NG, AO, ING): they are fingerspelled, not words, though the Chinese table has Latin words that look the
+# same ("ao" 奥, "profound"; NG, "outtake"; in, "in fashion")
+PINYIN_UNITS = frozenset("zh ch sh ng ai ei ao ou an en ang eng ong er ia ie iao iu ian in iang ing iong ua uo uai ui "
+                         "uan un uang ueng üe üan ün ue".split())
+ZH_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+# the banker's numerals, written beside the plain ones in a numeral's sign (一 壹): each is its number there,
+# whatever else the character means (壹 "committed", 捌 "know", 拾 "pick up")
+ZH_FORMAL = {"壹": 1, "贰": 2, "貳": 2, "叁": 3, "參": 3, "肆": 4, "伍": 5, "陆": 6, "陸": 6, "柒": 7, "捌": 8, "玖": 9}
+NUMBER_ENGLISH = "zero one two three four five six seven eight nine ten".split()
+
+
+def pinyin_unit(gloss: str) -> bool:
+    g = clean_gloss(gloss).strip()
+    return bool(re.fullmatch(r"[A-Za-zÜüÊê]{2,4}", g)) and g.lower() in PINYIN_UNITS
+
+
+def zh_number(word: str, formal: bool = False) -> int | None:
+    """A Chinese numeral under a hundred (三, 十, 二十, 四十五), or with `formal` a banker's one (壹, 拾)."""
+    digits = {**ZH_DIGITS, **(ZH_FORMAL if formal else {})}
+    tens = ("十", "拾") if formal else ("十",)
+    if len(word) == 1 and word in digits:
+        return digits[word]
+    m = re.fullmatch(f"([{''.join(digits)}]?)([{''.join(tens)}])([{''.join(digits)}]?)", word)
+    if not m:
+        return None
+    return (digits[m.group(1)] if m.group(1) else 1) * 10 + (digits[m.group(3)] if m.group(3) else 0)
+
+
 def numeral(gloss: str) -> int | None:
     m = NUMERAL.match(re.sub(r"\s*\(\d+\)\s*$", "", gloss))  # "2 (2)": the second sign for 2
     return int(m.group(1)) if m else None
@@ -840,7 +869,17 @@ def number_words(gloss_lang: str) -> dict[int, list[str]]:
     """{number: [the gloss language's word for it, its English]} from glottosphere's export
     ({iso}.numbers.json): Spanish 3, ["tres", "three"]."""
     path = GLOSSES / f"{gloss_lang}.numbers.json"
-    return {int(n): pair for n, pair in json.loads(path.read_text()).items()} if path.exists() else {}
+    numbers = {int(n): pair for n, pair in json.loads(path.read_text()).items()} if path.exists() else {}
+    return chinese_digits(numbers) if gloss_lang == "zho" else numbers
+
+
+def chinese_digits(numbers: dict[int, list[str]]) -> dict[int, list[str]]:
+    """A Chinese digit is the digit: the English Wiktionary's table for zero lists 空, "empty", before 零."""
+    out = dict(numbers)
+    for digit, n in ZH_DIGITS.items():
+        if n in out and zh_number(out[n][0]) != n and digit not in "〇两":
+            out[n] = [digit, out[n][1]]
+    return out
 
 
 def number_sign(n: int, entries: list[dict], numbers: dict, tables: list) -> list[str] | None:
@@ -1338,6 +1377,19 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
             # a letter of the manual alphabet means the letter, and is not the sign for "alphabet" or "letter"
             words, notes = [letter], []
             meaning, named = letter.lower(), [[letter, letter.lower()]]
+        elif gloss_lang == "zho" and pinyin_unit(entry["glosses"][0]):
+            words, notes, meaning, named = [], [], None, []
+        elif gloss_lang == "zho" and words and zh_number(words[0]) is not None and tables:
+            # a sign named by a Chinese numeral is the number (零 is zero, not "scattered"), and the numeral's
+            # other forms beside it are the same number or nothing
+            n = zh_number(words[0])
+            english = (numbers.get(n) or [None, None])[1] or (NUMBER_ENGLISH[n] if n < len(NUMBER_ENGLISH) else None)
+            if english:
+                words, notes = [w for w in words if zh_number(w, formal=True) == n], []
+                meaning, named = english, [[w, english] for w in words]
+            else:
+                meaning = english_of(words + notes, tables)
+                named = sign_words(words, notes, tables, gloss_lang)
         else:
             meaning = english_of(words + notes, tables) if tables else None
             named = sign_words(words, notes, tables, gloss_lang) if tables else []
