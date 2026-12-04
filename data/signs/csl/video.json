@@ -7888,10 +7888,8 @@
    ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -7900,17 +7898,6 @@
     "hands": 1,
     "seconds": 1.4
    },
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "司马",
-     "a surname"
-    ]
-   ],
    "recorded": "data/clips/recorded/csl/0824.json"
   },
   {
@@ -8478,20 +8465,20 @@
    ],
    "meanings": [
     {
-     "text": "anti-terrorism"
+     "text": "antiterrorism"
     }
    ],
    "words": [
     [
      "反恐",
-     "anti-terrorism"
+     "antiterrorism"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -11550,23 +11537,10 @@
    "spoken": [
     "隋"
    ],
-   "meanings": [
-    {
-     "text": "a surname Sui"
-    }
-   ],
-   "words": [
-    [
-     "隋",
-     "a surname Sui"
-    ]
-   ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -12659,20 +12633,20 @@
    ],
    "meanings": [
     {
-     "text": "centimeter"
+     "text": "centimetre"
     }
    ],
    "words": [
     [
      "厘米",
-     "centimeter"
+     "centimetre"
     ]
    ],
    "handed": "1h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -22755,23 +22729,10 @@
    "spoken": [
     "肖"
    ],
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "肖",
-     "a surname"
-    ]
-   ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -35527,23 +35488,10 @@
    "spoken": [
     "詹"
    ],
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "詹",
-     "a surname"
-    ]
-   ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -45021,7 +44969,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -45033,13 +44981,13 @@
    },
    "meanings": [
     {
-     "text": "Ningxia hui autonomous region"
+     "text": "Ningxia Hui autonomous region"
     }
    ],
    "words": [
     [
      "宁夏",
-     "Ningxia hui autonomous region"
+     "Ningxia Hui autonomous region"
     ]
    ],
    "recorded": "data/clips/recorded/csl/5110.json"
@@ -46272,23 +46220,10 @@
    "spoken": [
     "尹"
    ],
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "尹",
-     "a surname"
-    ]
-   ],
    "handed": "2h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -47825,20 +47760,20 @@
    ],
    "meanings": [
     {
-     "text": "dominican republic"
+     "text": "Dominican Republic"
     }
    ],
    "words": [
     [
      "多米尼加",
-     "dominican republic"
+     "Dominican Republic"
     ]
    ],
    "handed": "1h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -49451,20 +49386,20 @@
    ],
    "meanings": [
     {
-     "text": "cd burner"
+     "text": "CD burner"
     }
    ],
    "words": [
     [
      "刻录机",
-     "cd burner"
+     "CD burner"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -50262,23 +50197,10 @@
    "spoken": [
     "姚"
    ],
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "姚",
-     "a surname"
-    ]
-   ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -50769,42 +50691,6 @@
     "reach": 113
    },
    "recorded": "data/clips/recorded/csl/5752.json"
-  },
-  {
-   "schema": "marionet.signdesc/v0",
-   "id": "csl/video/西门-xi-men",
-   "language": "csl",
-   "gloss": "西门 (XI MEN)",
-   "gloss_lang": "zho",
-   "spoken": [
-    "西门"
-   ],
-   "handed": "2h",
-   "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
-   },
-   "source": {
-    "dataset": "video-nationalcsl",
-    "take": "5757",
-    "tracked": 1.0,
-    "hands": 2,
-    "seconds": 1.0
-   },
-   "meanings": [
-    {
-     "text": "xi men"
-    }
-   ],
-   "words": [
-    [
-     "西门",
-     "xi men"
-    ]
-   ],
-   "recorded": "data/clips/recorded/csl/5757.json"
   },
   {
    "schema": "marionet.signdesc/v0",
@@ -53437,20 +53323,20 @@
    ],
    "meanings": [
     {
-     "text": "nang"
+     "text": "naan"
     }
    ],
    "words": [
     [
      "馕",
-     "nang"
+     "naan"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -61598,7 +61484,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -61610,13 +61496,13 @@
    },
    "meanings": [
     {
-     "text": "the republic of china"
+     "text": "the Republic of China"
     }
    ],
    "words": [
     [
      "民国",
-     "the republic of china"
+     "the Republic of China"
     ]
    ],
    "recorded": "data/clips/recorded/csl/4834.json"
@@ -62613,20 +62499,20 @@
    ],
    "meanings": [
     {
-     "text": "Christmas day"
+     "text": "Christmas Day"
     }
    ],
    "words": [
     [
      "圣诞节",
-     "Christmas day"
+     "Christmas Day"
     ]
    ],
    "handed": "1h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -63907,7 +63793,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -63919,13 +63805,13 @@
    },
    "meanings": [
     {
-     "text": "department of traditional chinese medicine"
+     "text": "department of traditional Chinese medicine"
     }
    ],
    "words": [
     [
      "中医科",
-     "department of traditional chinese medicine"
+     "department of traditional Chinese medicine"
     ]
    ],
    "recorded": "data/clips/recorded/csl/3513.json"
@@ -66874,20 +66760,20 @@
    ],
    "meanings": [
     {
-     "text": "valentine's day"
+     "text": "Valentine's Day"
     }
    ],
    "words": [
     [
      "情人节",
-     "valentine's day"
+     "Valentine's Day"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -75186,20 +75072,20 @@
    ],
    "meanings": [
     {
-     "text": "non-party"
+     "text": "nonparty"
     }
    ],
    "words": [
     [
      "无党派",
-     "non-party"
+     "nonparty"
     ]
    ],
    "handed": "1h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -76390,7 +76276,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -76402,13 +76288,13 @@
    },
    "meanings": [
     {
-     "text": "returned overseas chinese"
+     "text": "returned overseas Chinese"
     }
    ],
    "words": [
     [
      "归侨",
-     "returned overseas chinese"
+     "returned overseas Chinese"
     ]
    ],
    "recorded": "data/clips/recorded/csl/0007.json"
@@ -85268,20 +85154,20 @@
    ],
    "meanings": [
     {
-     "text": "decimeter"
+     "text": "decimetre"
     }
    ],
    "words": [
     [
      "分米",
-     "decimeter"
+     "decimetre"
     ]
    ],
    "handed": "1h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -97384,20 +97270,20 @@
    ],
    "meanings": [
     {
-     "text": "nansha Islands"
+     "text": "Nansha Islands"
     }
    ],
    "words": [
     [
      "南沙群岛",
-     "nansha Islands"
+     "Nansha Islands"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -119957,20 +119843,20 @@
    ],
    "meanings": [
     {
-     "text": "ape-man"
+     "text": "apeman"
     }
    ],
    "words": [
     [
      "猿人",
-     "ape-man"
+     "apeman"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -128803,20 +128689,20 @@
    ],
    "meanings": [
     {
-     "text": "red cross society"
+     "text": "Red Cross society"
     }
    ],
    "words": [
     [
      "红十字会",
-     "red cross society"
+     "Red Cross society"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -132693,20 +132579,20 @@
    ],
    "meanings": [
     {
-     "text": "inner Mongolia autonomous region"
+     "text": "Inner Mongolia autonomous region"
     }
    ],
    "words": [
     [
      "内蒙古",
-     "inner Mongolia autonomous region"
+     "Inner Mongolia autonomous region"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -134206,10 +134092,8 @@
    ],
    "handed": "2h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -134218,17 +134102,6 @@
     "hands": 2,
     "seconds": 0.6
    },
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "赵",
-     "a surname"
-    ]
-   ],
    "recorded": "data/clips/recorded/csl/0721.json"
   },
   {
@@ -136317,20 +136190,20 @@
    ],
    "meanings": [
     {
-     "text": "the xisha Islands"
+     "text": "the Xisha Islands"
     }
    ],
    "words": [
     [
      "西沙群岛",
-     "the xisha Islands"
+     "the Xisha Islands"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -144906,23 +144779,10 @@
    "spoken": [
     "徐"
    ],
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "徐",
-     "a surname"
-    ]
-   ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -151842,20 +151702,20 @@
    ],
    "meanings": [
     {
-     "text": "tomb-sweeping day"
+     "text": "Tomb-sweeping Day"
     }
    ],
    "words": [
     [
      "清明节",
-     "tomb-sweeping day"
+     "Tomb-sweeping Day"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -154482,20 +154342,20 @@
    ],
    "meanings": [
     {
-     "text": "the song dynasty"
+     "text": "the Song dynasty"
     }
    ],
    "words": [
     [
      "宋代",
-     "the song dynasty"
+     "the Song dynasty"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -160047,7 +159907,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -160059,13 +159919,13 @@
    },
    "meanings": [
     {
-     "text": "relatives of overseas chinese"
+     "text": "relatives of overseas Chinese"
     }
    ],
    "words": [
     [
      "侨眷",
-     "relatives of overseas chinese"
+     "relatives of overseas Chinese"
     ]
    ],
    "recorded": "data/clips/recorded/csl/4424.json"
@@ -165399,20 +165259,20 @@
    ],
    "meanings": [
     {
-     "text": "counter-revolution"
+     "text": "counterrevolution"
     }
    ],
    "words": [
     [
      "反革命",
-     "counter-revolution"
+     "counterrevolution"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -171426,7 +171286,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -171438,13 +171298,13 @@
    },
    "meanings": [
     {
-     "text": "victory day of the war of resistance against japanese aggression"
+     "text": "Victory Day of the war of resistance against Japanese aggression"
     }
    ],
    "words": [
     [
      "抗战胜利纪念日",
-     "victory day of the war of resistance against japanese aggression"
+     "Victory Day of the war of resistance against Japanese aggression"
     ]
    ],
    "recorded": "data/clips/recorded/csl/4251.json"
@@ -172197,20 +172057,20 @@
    ],
    "meanings": [
     {
-     "text": "yuan dynasty"
+     "text": "Yuan dynasty"
     }
    ],
    "words": [
     [
      "元代",
-     "yuan dynasty"
+     "Yuan dynasty"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -191662,20 +191522,20 @@
    ],
    "meanings": [
     {
-     "text": "the tang dynasty"
+     "text": "the Tang dynasty"
     }
    ],
    "words": [
     [
      "唐代",
-     "the tang dynasty"
+     "the Tang dynasty"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -192178,20 +192038,20 @@
    ],
    "meanings": [
     {
-     "text": "Guangxi zhuang autonomous region"
+     "text": "Guangxi Zhuang autonomous region"
     }
    ],
    "words": [
     [
      "广西",
-     "Guangxi zhuang autonomous region"
+     "Guangxi Zhuang autonomous region"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -198287,10 +198147,8 @@
    ],
    "handed": "2h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -198299,17 +198157,6 @@
     "hands": 2,
     "seconds": 1.0
    },
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "阎",
-     "a surname"
-    ]
-   ],
    "recorded": "data/clips/recorded/csl/0013.json"
   },
   {
@@ -199578,10 +199425,8 @@
    ],
    "handed": "2h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -199590,17 +199435,6 @@
     "hands": 2,
     "seconds": 0.6
    },
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "尉迟",
-     "a surname"
-    ]
-   ],
    "recorded": "data/clips/recorded/csl/0610.json"
   },
   {
@@ -205560,20 +205394,20 @@
    ],
    "meanings": [
     {
-     "text": "Tibet autonomous region"
+     "text": "Tibet Autonomous Region"
     }
    ],
    "words": [
     [
      "西藏",
-     "Tibet autonomous region"
+     "Tibet Autonomous Region"
     ]
    ],
    "handed": "2h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -207702,20 +207536,20 @@
    ],
    "meanings": [
     {
-     "text": "chinese cabbage"
+     "text": "Chinese cabbage"
     }
    ],
    "words": [
     [
      "白菜",
-     "chinese cabbage"
+     "Chinese cabbage"
     ]
    ],
    "handed": "1h",
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -208757,23 +208591,10 @@
    "spoken": [
     "邰"
    ],
-   "meanings": [
-    {
-     "text": "a surname"
-    }
-   ],
-   "words": [
-    [
-     "邰",
-     "a surname"
-    ]
-   ],
    "handed": "1h",
    "review": {
-    "status": "approved",
-    "reviewer_kind": "converter",
-    "date": "2026-12-01",
-    "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
+    "status": "draft",
+    "reviewer_kind": "converter"
    },
    "source": {
     "dataset": "video-nationalcsl",
@@ -211440,6 +211261,29 @@
     ]
    ],
    "recorded": "data/clips/recorded/csl/6675.json"
+  },
+  {
+   "schema": "marionet.signdesc/v0",
+   "id": "csl/video/西门-surname-xi-men",
+   "language": "csl",
+   "gloss": "西门 (SURNAME XI MEN)",
+   "gloss_lang": "zho",
+   "spoken": [
+    "西门"
+   ],
+   "handed": "2h",
+   "review": {
+    "status": "draft",
+    "reviewer_kind": "converter"
+   },
+   "source": {
+    "dataset": "video-nationalcsl",
+    "take": "5757",
+    "tracked": 1.0,
+    "hands": 2,
+    "seconds": 1.0
+   },
+   "recorded": "data/clips/recorded/csl/5757.json"
   }
  ]
 }

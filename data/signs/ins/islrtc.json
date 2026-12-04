@@ -59488,7 +59488,7 @@
    "gloss": "QUOTATION MARKS",
    "gloss_lang": "eng",
    "spoken": [
-    "quotation Marks"
+    "quotation marks"
    ],
    "meanings": [
     {
@@ -59497,7 +59497,7 @@
    ],
    "words": [
     [
-     "quotation Marks",
+     "quotation marks",
      "quotation marks"
     ]
    ],
@@ -59505,7 +59505,7 @@
    "review": {
     "status": "approved",
     "reviewer_kind": "converter",
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; not checked by a signer"
    },
    "source": {
@@ -77561,7 +77561,7 @@
    "gloss": "MS WINDOWS",
    "gloss_lang": "eng",
    "spoken": [
-    "Ms Windows"
+    "Ms windows"
    ],
    "handed": "2h",
    "review": {

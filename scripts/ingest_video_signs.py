@@ -82,7 +82,10 @@ def nationalcsl_entries(source: Path) -> list[dict]:
 def csl_gloss(word: str, english: str) -> tuple[str, str]:
     word = re.sub(r"\d-\d+$", "", word).strip().replace("······", "…").replace("……", "…")
     english = re.sub(r"\s*\(sign \d-\d+\)\s*$", "", english).strip()
-    return word, re.sub(r"\s*\([^()]*\)", "", english).strip(" .")
+    # a note that the word is a surname stays, as the English of a surname's sign ("Xi Men (a surname)")
+    surname = re.search(r"\(\s*(?:a\s+)?surname\s*\)", english, re.I)
+    english = re.sub(r"\s*\([^()]*\)", "", english).strip(" .")
+    return word, f"Surname {english}" if surname and english else english
 
 
 def bcs_entries(source: Path) -> list[dict]:
@@ -255,6 +258,7 @@ def self_test() -> None:
     """The glosses' readings, on the datasets' own rows."""
     assert csl_gloss("利用1-2", "Use (sign 1-2)") == ("利用", "Use")
     assert csl_gloss("压痛", "Tenderness (on pressure)") == ("压痛", "Tenderness")
+    assert csl_gloss("西门", "Xi Men (a surname)") == ("西门", "Surname Xi Men")
     assert csl_gloss("要么······要么······", "Either...or...") == ("要么…要么…", "Either...or")
     assert [bcs_gloss(t) for t in ("help (2)", "causes 1", "mary-1", "herod-(mark-6)", "curd & yogurt", "camel’s")] == \
         ["help", "causes", "mary", "herod", "curd / yogurt", "camel"]
@@ -275,6 +279,18 @@ def self_test() -> None:
     got = [(s["review"]["status"], (s.get("meanings") or [{}])[0].get("text")) for s in signs]
     assert got == [("approved", "to stimulate"), ("approved", "dance"), ("approved", "to lose a lawsuit"),
                    ("draft", None), ("draft", None)], got
+    signs = [{"gloss": f"{w} ({e})", "spoken": [w], "review": {"status": "draft"}, "meanings": [{"text": t}]}
+             for w, e, t in (("阎", "A SURNAME (YÁN)", "Yan"), ("西门", "XI MEN (A SURNAME)", "Ximen"),
+                             ("姓", "SURNAME", "surname"), ("馕", "NANG", "naan"), ("袜子", "SOCKS", "sock"))]
+    authors_english(signs, [], {"surname": 120, "naan": 36, "sock": 254, "socks": 51}, english={"nang": ["slang"]})
+    got = [(s["review"]["status"], (s.get("meanings") or [{}])[0].get("text")) for s in signs]
+    assert got == [("draft", None), ("draft", None), ("approved", "surname"), ("approved", "naan"),
+                   ("approved", "socks")], got
+    assert [spelt_otherwise(a, b, {"naan": 36, "antiterrorism": 22, "sock": 254, "socks": 51, "perceptive": 58,
+                                   "perceptual": 13, "airdrop": 10})
+            for a, b in (("nang", "naan"), ("anti-terrorism", "antiterrorism"), ("socks", "sock"),
+                         ("perceptual", "perceptive"), ("airdrop", "air-drop"), ("shower head", "shower"))] == \
+        [True, True, False, False, False, False]
     assert [plain_case(w, {"rajasthan": ["Rajasthan"], "arunachal pradesh": ["Arunachal Pradesh"], "indian": ["Indian"]})
             for w in ("Dairy Products", "Rajasthan", "Arunachal Pradesh", "Alternative Dispute Resolution ADR",
                       "Indian Railways")] == \
@@ -295,6 +311,20 @@ def self_test() -> None:
             ("the united states", ["USA", "United States"]), ("moon", []), ("tv tower", ["TV"]),
             ("plastic wrap", ["Glad Wrap"]), ("the solomon islands", ["Solomon Islands"]))] == \
         ["Azerbaijan", "Guizhou province", "the United States", "moon", "TV tower", "plastic wrap", "the Solomon Islands"]
+    english = {"christmas day": ["Christmas Day"], "inner mongolia": ["Inner Mongolia"], "the game": ["The Game"],
+               "ningxia": ["Ningxia"], "hui": ["Hui"], "mongolia": ["Mongolia"], "xisha": ["Xisha"],
+               "memorial day": ["Memorial Day"], "overseas chinese": ["overseas Chinese"]}
+    lexicon = {"islands", "christmas", "day", "inner", "autonomous", "region", "hui", "plastic", "wrap", "the", "give",
+               "game", "away", "xisha", "national", "memorial", "returned", "overseas", "chinese"}
+    assert [as_named(m, n, english, lexicon) for m, n in (
+            ("nansha islands", ["Spratly Islands"]), ("the xisha islands", ["Paracel Islands"]),
+            ("christmas day", ["Christmas"]), ("inner mongolia autonomous region", ["Inner Mongolia"]),
+            ("ningxia hui autonomous region", ["Ningxia"]), ("plastic wrap", ["Glad Wrap"]),
+            ("give the game away", []), ("valentine's day", ["Saint Valentine's Day"]),
+            ("national memorial day", []), ("returned overseas chinese", []))] == \
+        ["Nansha Islands", "the Xisha Islands", "Christmas Day", "Inner Mongolia autonomous region",
+         "Ningxia Hui autonomous region", "plastic wrap", "give the game away", "Valentine's Day",
+         "national memorial day", "returned overseas Chinese"]
     signs = [{"words": [["阿塞拜疆", "azerbaijan"]], "meanings": [{"text": "azerbaijan"}]},
              {"words": [["galilee", "galilee"]], "meanings": [{"text": "galilee"}]}]
     named(signs[:1], {"阿塞拜疆": ["Azerbaijan"]}, "zho")
@@ -359,22 +389,63 @@ def english_known(word: str, reach: dict, english: dict) -> bool:
     return word in reach or f"to {word}" in reach or word in english
 
 
-def as_named(meaning: str, names: list[str], english: dict | None = None) -> str:
+# Words a name's own words leave in lower case, even where English does not have them as words (a name's "de")
+NAME_SMALL_WORDS = frozenset("the of and a an de du des la le les von van der da di del y".split())
+
+
+def as_named(meaning: str, names: list[str], english: dict | None = None, lexicon=None) -> str:
     """The authors' English with the capitals of the names the tables give the word ({iso}.cased.json, written
     by glottosphere's export_gloss_meanings.py): 阿塞拜疆 AZERBAIJAN is Azerbaijan, 美国 THE UNITED STATES the
     United States; 月亮 MOON, listed under "moon" too, stays the moon. Within a longer English, a word of a
     name takes its capital only where English writes it so alone (eng.cased.json, `english`): 贵州 GUIZHOU
-    PROVINCE is Guizhou province, but PLASTIC WRAP (Glad Wrap) and NANSHA ISLANDS keep their lower case."""
+    PROVINCE is Guizhou province, but PLASTIC WRAP (Glad Wrap) stays plastic wrap. Words English writes as one
+    name take its capitals (CHRISTMAS DAY: Christmas Day; INNER MONGOLIA AUTONOMOUS REGION: Inner Mongolia
+    autonomous region). Once a phrase holds a name, a word of it that English does not have is the name's
+    (`lexicon`, eng.json: NANSHA ISLANDS, Nansha Islands, where the tables give 南沙群岛 only as the Spratly
+    Islands), and so is one English writes only with a capital (NINGXIA HUI AUTONOMOUS REGION: Ningxia Hui)."""
     the, rest = ("the ", meaning[4:]) if meaning.startswith("the ") else ("", meaning)
     whole = next((n for n in names if n.lower() == rest.lower()), None)
     if whole:
         return the + whole
     capitals = {t.lower(): t for n in names for t in n.split() if t != t.lower()}
-    return " ".join(capitals[t] if t in capitals and (english is None or t in english) else t
-                    for t in meaning.split(" "))
+    tokens = meaning.split(" ")
+    out = [capitals[t] if t in capitals and (english is None or t in english) else t for t in tokens]
+    if english:
+        def name_word(t):  # a word only a name has: written with a capital, by English (Nansha) or here, or not English
+            return t != t.lower() or t in english or (lexicon is not None and t not in lexicon)
+
+        joined, i = [], 0
+        while i < len(tokens):
+            # a name English writes so, from the phrase's start, a small word or a word of a name: not from a small
+            # word (GIVE THE GAME AWAY is no The Game), nor after a common one (NATIONAL MEMORIAL DAY, China's day of
+            # mourning, is no Memorial Day); one English writes in lower case goes anywhere (overseas Chinese)
+            j = None
+            if tokens[i] not in NAME_SMALL_WORDS:
+                j = next((j for j in range(len(tokens), i + 1, -1) if " ".join(tokens[i:j]) in english), None)
+                if j and english[" ".join(tokens[i:j])][0][:1].isupper() and i and \
+                        tokens[i - 1] not in NAME_SMALL_WORDS and not name_word(joined[-1]):
+                    j = None
+            joined += english[" ".join(tokens[i:j])][0].split(" ") if j else [out[i]]
+            i = j or i + 1
+        out = joined
+        # a name like one of the tables', ending in its last word, whose other words are a name's
+        if lexicon is not None and len(out) > 1:
+            for n in names:
+                last = n.split(" ")[-1]
+                if " " in n and last != last.lower() and out[-1] == last.lower() and \
+                        all(t in NAME_SMALL_WORDS or name_word(t) for t in out[:-1]) and \
+                        any(t not in NAME_SMALL_WORDS for t in out[:-1]):
+                    out[-1] = last
+                    break
+        if lexicon is not None and any(t != t.lower() for t in out):
+            out = [english[t][0] if t in english else
+                   t[:1].upper() + t[1:] if re.fullmatch(r"[a-z][a-z'’-]*", t) and t not in lexicon
+                   and t not in NAME_SMALL_WORDS else t
+                   for t in out]
+    return " ".join(out)
 
 
-def named(signs: list[dict], cased: dict, gloss_lang: str, english: dict | None = None) -> None:
+def named(signs: list[dict], cased: dict, gloss_lang: str, english: dict | None = None, lexicon=None) -> None:
     """Each sign's English in lower case written with the capitals of its names (as_named): by the word for a
     dictionary that glosses in Chinese, by the English itself for one that glosses in English (Galilee)."""
     for sign in signs:
@@ -383,9 +454,41 @@ def named(signs: list[dict], cased: dict, gloss_lang: str, english: dict | None 
             word, meaning = pair
             if meaning and meaning == meaning.lower():
                 names = cased.get(word.lower()) or (cased.get(meaning.lower()) if gloss_lang == "eng" else None) or []
-                pair[1] = moved[meaning] = as_named(meaning, names, english)
+                pair[1] = moved[meaning] = as_named(meaning, names, english, lexicon)
         for m in sign.get("meanings") or []:
             m["text"] = moved.get(m["text"], m["text"])
+
+
+# What a word becomes with an ending: two such spellings are two words (socks, sock), not one spelt two ways
+ENDINGS = ("s", "es", "d", "ed", "ing", "er", "r")
+
+
+def letters_apart(a: str, b: str) -> int:
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row, last = [i], row
+        for j, y in enumerate(b, 1):
+            row.append(min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (x != y)))
+    return row[-1]
+
+
+def spelt_otherwise(mine: str, theirs: str, reach: dict) -> bool:
+    """Two spellings of one word, the dictionaries' far commoner across languages (`reach`): NationalCSL's NANG,
+    the pinyin of 馕, which English has only as slang, is the dictionaries' naan; ANTI-TERRORISM antiterrorism.
+    One word each, two letters apart at most, and neither the other with an ending (socks is not sock, nor
+    perceptual perceptive)."""
+    if " " in mine or " " in theirs:
+        return False
+    a, b = (w.lower().replace("-", "") for w in (mine, theirs))
+    if letters_apart(a, b) > 2 or any(a == b + e or b == a + e for e in ENDINGS):
+        return False
+    common = lambda w: max(reach.get(w.lower()) or 0, reach.get(f"to {w.lower()}") or 0)  # noqa: E731
+    return common(theirs) >= 4 * max(common(mine), 1)
+
+
+# The dataset's English for a surname's sign: "A surname (Yán)", "A surname Sui", "Xi Men (a surname)", "SURNAME
+# QIU"; the word 姓 itself is "Surname"
+SURNAME = re.compile(r"\bsurname\b")
 
 
 def authors_english(signs: list[dict], tables: list, reach: dict, english: dict | None = None) -> None:
@@ -393,25 +496,30 @@ def authors_english(signs: list[dict], tables: list, reach: dict, english: dict 
     (as hamnosys_signdesc.authors_first takes IsharaKotha's): 采矿 (MINE) is "mine". A bare verb is a verb's
     gloss where English has the word only so ("stimulate": "to stimulate"); a phrase stands if its words are
     English ("lose a lawsuit": "to lose a lawsuit", "written confession"), with the dictionaries' capitals where
-    they give the same (Berlin). Where its words are not English (DSLR CAMERA, YUANXIAO FESTIVAL), the Chinese
-    word's English from the dictionaries stands, and the sign is a draft if it has none. A surname's sign (邱,
-    "Surname Qiu") is a name and stays a draft."""
+    they give the same (Berlin), and their spelling where they spell the word otherwise (spelt_otherwise(): 馕,
+    NANG, is naan). Where its words are not English (DSLR CAMERA, YUANXIAO FESTIVAL), the Chinese word's English
+    from the dictionaries stands, and the sign is a draft if it has none. A surname's sign (邱, "Surname Qiu";
+    阎, "A surname (Yán)") is a name and stays a draft."""
     if english is None:
         english = json.loads((fsw.GLOSSES / "eng.json").read_text())
     for sign in signs:
         m = re.search(r"\(([^()]*)\)\s*$", sign["gloss"])
+        said = re.match(r"[^(]*\((.*)\)\s*$", sign["gloss"])
+        said = said.group(1).lower().strip(" .") if said else ""
         word = next(iter(sign.get("spoken") or []), None)
         theirs = (sign.get("meanings") or [{}])[0].get("text")
         sign["review"] = {"status": "approved" if theirs or sign.get("words") else "draft", "reviewer_kind": "converter"}
+        if word and SURNAME.search(said) and said != "surname":  # before the note: "A surname (Yán)" ends in two brackets
+            sign.pop("meanings", None)
+            sign.pop("words", None)
+            sign["review"] = {"status": "draft", "reviewer_kind": "converter"}
+            continue
         if not m or not word:
             continue
         note = re.sub(r"\s+", " ", m.group(1).lower().replace("’", "'")).strip(" .!?")
         tokens = [t for t in re.split(r"[\s/.\-]+", note) if t]
         meaning = None
-        if note.startswith("surname "):
-            meaning = None
-            theirs = None
-        elif note in reach:
+        if note in reach:
             meaning = note
         elif f"to {note}" in reach:
             meaning = f"to {note}"
@@ -420,6 +528,8 @@ def authors_english(signs: list[dict], tables: list, reach: dict, english: dict 
             meaning = f"to {note}" if f"to {first}" in reach and first not in reach and first not in ("the", "a", "an") else note
         if meaning and theirs and theirs.lower() == meaning.lower():
             meaning = theirs  # the dictionaries' capitals: Berlin, Chengdu
+        elif meaning and theirs and spelt_otherwise(meaning, theirs, reach):
+            meaning = theirs
         meaning = meaning or theirs
         if not meaning:
             sign.pop("meanings", None)
@@ -431,13 +541,24 @@ def authors_english(signs: list[dict], tables: list, reach: dict, english: dict 
         sign["review"] = {"status": "approved", "reviewer_kind": "converter"}
 
 
-def ingest(name: str, source: Path, landmarks: Path) -> tuple[list[dict], collections.Counter]:
+def reused(pack: Path, why: collections.Counter) -> dict:
+    """{key: quality} of the takes an earlier run's pack kept whose clip is still on this machine, so that a change
+    to the words solves nothing again (a take the pack dropped, as the second of one word's, stays out)."""
+    kept = {}
+    for sign in json.loads(pack.read_text())["signs"]:
+        if (ROOT / sign["recorded"]).exists():
+            kept[sign["source"]["take"]] = {k: sign["source"][k] for k in ("tracked", "hands", "seconds")}
+    why["reused"] = len(kept)
+    return kept
+
+
+def ingest(name: str, source: Path, landmarks: Path, reuse: Path | None = None) -> tuple[list[dict], collections.Counter]:
     spec = DATASETS[name]
     language = spec["language"]
     why = collections.Counter()
     entries = {"nationalcsl": nationalcsl_entries, "bcs-isl": bcs_entries, "islrtc": islrtc_entries}[name](source)
     why["read"] = len(entries)
-    quality = solve_all(entries, landmarks, language, spec["step"], why)
+    quality = reused(reuse, why) if reuse else solve_all(entries, landmarks, language, spec["step"], why)
     takes = []
     for e in entries:
         if e["key"] not in quality:
@@ -455,9 +576,9 @@ def ingest(name: str, source: Path, landmarks: Path) -> tuple[list[dict], collec
     cased = fsw.GLOSSES / f"{spec['gloss_lang']}.cased.json"
     english = fsw.GLOSSES / "eng.cased.json"
     names = json.loads(english.read_text()) if english.exists() else {}
-    named(signs, json.loads(cased.read_text()) if cased.exists() else {}, spec["gloss_lang"], names)
+    eng = json.loads((fsw.GLOSSES / "eng.json").read_text())
+    named(signs, json.loads(cased.read_text()) if cased.exists() else {}, spec["gloss_lang"], names, eng)
     if name == "islrtc":  # its file names are in title case: a name is told by its words
-        eng = json.loads((fsw.GLOSSES / "eng.json").read_text())
         known = lambda w: w in eng or w in reach or f"to {w}" in reach  # noqa: E731
         for sign in signs:
             if sign.get("words") and all(a_name(w, known, names) for w, _ in sign["words"]):
@@ -465,6 +586,8 @@ def ingest(name: str, source: Path, landmarks: Path) -> tuple[list[dict], collec
                 sign.pop("words", None)
                 sign["review"] = {"status": "draft", "reviewer_kind": "converter"}
     by_key = {t["key"]: t for t in takes}
+    # a sign whose words a run with --reuse leaves as they were keeps its review, and its date
+    before = {b["id"]: b for b in json.loads(reuse.read_text())["signs"]} if reuse else {}
     out = []
     for s in signs:
         key = s.pop("dominant")["take"]
@@ -476,10 +599,17 @@ def ingest(name: str, source: Path, landmarks: Path) -> tuple[list[dict], collec
         if not approved:
             s.pop("meanings", None)
             s.pop("words", None)
+        was = before.get(s["id"])
+        if was and was["review"]["status"] == s["review"]["status"] and \
+                (was.get("words"), was.get("meanings")) == (s.get("words"), s.get("meanings")):
+            s["review"] = was["review"]
         s["recorded"] = str(RECORDED / language / f"{key}.json")
         s["source"] = {"dataset": spec["dataset"], "take": key, **by_key[key]["quality"],
                        **({"reach": s["source"]["reach"]} if "reach" in s["source"] else {})}
         out.append(s)
+    if before:  # and its place: the order convert_puddle gives one word's signs is not the same from run to run
+        place = {sign_id: n for n, sign_id in enumerate(before)}
+        out.sort(key=lambda s: place.get(s["id"], len(place)))
     return out, why
 
 
@@ -492,9 +622,13 @@ def main(argv=None) -> int:
     p.add_argument("--source", type=Path, required=True)
     p.add_argument("--landmarks", type=Path, required=True)
     p.add_argument("--out", type=Path)
+    p.add_argument("--reuse", action="store_true",
+                   help="keep the takes of the pack at --out and solve nothing: for a change to the words")
     args = p.parse_args(argv)
     spec = DATASETS[args.dataset]
-    signs, why = ingest(args.dataset, args.source, args.landmarks)
+    if args.reuse and not (args.out and args.out.exists()):
+        p.error("--reuse reads the pack at --out")
+    signs, why = ingest(args.dataset, args.source, args.landmarks, args.out if args.reuse else None)
     published = [s for s in signs if s["review"]["status"] == "approved"]
     print(f"{args.dataset}: {dict(why)}; {len(signs)} signs, {len(published)} published")
     if args.out:

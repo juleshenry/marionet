@@ -198,8 +198,14 @@ python3 -I scripts/extract_islrtc.py LISTING.json VIDEO_DIR    # ISLRTC's ISL di
 .venv-pose/bin/python scripts/ingest_video_signs.py islrtc --source data/runs/islrtc --landmarks data/runs/islrtc/front --out data/signs/ins/islrtc.json
 ```
 
+A change to the words alone (the English, how a name is written) needs no solving: `--reuse` keeps the takes of the
+pack at `--out`, and each unchanged sign's review and place, and takes seconds.
+
 A dictionary's English is read for what it is. NationalCSL-DP's, in capitals, takes the capitals of the names the
-tables give the word (`as_named()`, from glottosphere's `{iso}.cased.json`: AZERBAIJAN is Azerbaijan). ISLRTC names
+tables give the word (`as_named()`, from glottosphere's `{iso}.cased.json`: AZERBAIJAN is Azerbaijan; NANSHA ISLANDS,
+beside the Spratly Islands, the Nansha Islands), and the dictionaries' spelling of the same word where it is far
+commoner (`spelt_otherwise()`: 馕, NANG, its pinyin and English slang, is naan); a surname's sign stays a draft
+("A surname (Yán)", "Xi Men (a surname)"). ISLRTC names
 each video by its English in title case: a word keeps its capitals only as a name or an abbreviation (`plain_case()`),
 a name made of words that mean the same is a list of them (`synonym_list()`: "Cheap_Inexpensive"), and a phrase with
 a word English does not have is a name and stays a draft (`a_name()`: "Shah_Rukh_Khan").
