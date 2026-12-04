@@ -441,16 +441,19 @@ const LOCATION_POSES = {
     arm(side, s, [0.188, -0.34, -0.206], [0.15, 1.957, 0.1], [-0.857, 0.126, 1.378], [0.06, 0.12, 0.08]),
   belly: (side, s) =>
     arm(side, s, [-0.012, 0.023, -0.182], [0.35, 1.337, 0.08], [-0.319, 0.42, 0.821], [0.04, 0.08, 0.04]),
+  // index 0.11 cm off, palm 44.9°, fingers 38.2° (refitted 2026-12-04 with the joints in range: the hand had been 89° past the wrist's)
   shoulder: (side, s) =>
-    arm(side, s, [-0.59, -0.202, -0.283], [0.2, 1.918, 0.15], [1.197, 2.196, -0.893], [0.08, 0.05, 0.12]),
+    arm(side, s, [-0.199, -0.697, -0.205], [0.2, 2.143, 0.15], [1.956, 3.145, -1.452], [0.08, 0.05, 0.12]),
+  // index 0.26 cm off, palm 22.9°, fingers 22° (refitted 2026-12-04, joints in range: 36° past before)
   neck: (side, s) =>
-    arm(side, s, [-0.15, 0.37, -0.277], [0.12, 2.369, 0.12], [-0.764, 0.779, 0.82], [0.08, 0.1, 0.08]),
+    arm(side, s, [-0.23, 0.071, -0.248], [0.12, 2.462, 0.12], [-0.972, 0.254, 1.091], [0.08, 0.1, 0.08]),
   head: (side, s) =>
     arm(side, s, [-0.898, -0.142, 0.384], [0.12, 2.414, 0.1], [-0.471, -0.175, 0.361], [0.1, 0.1, 0.08]),
   forehead: (side, s) =>
     arm(side, s, [-1.259, -0.11, 0.107], [0.08, 2.154, 0.08], [-1.312, -0.719, 0.455], [0.12, 0.1, 0.08]),
+  // index 0.02 cm off, palm 2.4°, fingers 5.8° (refitted 2026-12-04, joints in range: 39° past before)
   eye: (side, s) =>
-    arm(side, s, [-1.244, -0.369, 0.027], [0.1, 2.182, 0.1], [-1.188, -1.083, 0.813], [0.1, 0.1, 0.1]),
+    arm(side, s, [-1.222, -0.157, -0.282], [0.1, 2.196, 0.1], [-1.481, -0.669, 0.639], [0.1, 0.1, 0.1]),
   nose: (side, s) =>
     arm(side, s, [-0.67, -0.086, 0.168], [0.12, 2.398, 0.12], [-0.839, -0.287, 0.675], [0.1, 0.08, 0.1]),
   cheek: (side, s) =>
@@ -463,6 +466,10 @@ const LOCATION_POSES = {
     arm(side, s, [-0.97, -0.626, 0.429], [0.05, 2.718, 0.05], [-0.918, -0.608, 0.565], [0.12, 0.16, 0.12]),
   forearm: (side, s) =>
     arm(side, s, [-0.16, 0.448, -0.268], [0.25, 1.996, 0.12], [1.16, -0.232, 0.5], [0.04, 0.1, 0.06]),
+  // The other arm's upper arm, hanging at rest (COCA-COLA's index, SHOT, HOSPITAL's cross):
+  // index 0 cm off, palm 4.5°, fingers 5.3°
+  "upper-arm": (side, s) =>
+    arm(side, s, [-0.459, 0.56, -0.355], [0.15, 1.761, 0.1], [-0.755, -0.323, 1.307], [0.06, 0.12, 0.08]),
   "weak-hand": (side, s) =>
     arm(side, s, [-0.539, 0.942, -0.561], [0.2, 1.359, 0.1], [0.499, -0.605, 0.071], [0.05, 0.14, 0.08]),
   // Internal: where the non-dominant hand waits in a two-handed sign (not a SignDesc location).
@@ -487,15 +494,15 @@ const LOCATION_POSES_2H = {
   // index 0 cm off, palm 0.1°, fingers 0.1°
   "chin": (side, s) =>
     arm(side, s, [-0.371, -0.29, -0.263], [0.18, 2.491, 0.12], [-1.137, 0.126, 0.779], [0.08, 0.1, 0.08]),
-  // index 0.19 cm off, palm 15.9°, fingers 28.6°
+  // index 0.07 cm off, palm 6.2°, fingers 5.1° (refitted 2026-12-04, joints in range: 43° past before)
   "neck": (side, s) =>
-    arm(side, s, [-0.202, 0.038, -0.245], [0.12, 2.413, 0.12], [-1.173, 0.665, 1.187], [0.08, 0.1, 0.08]),
+    arm(side, s, [0.116, -0.423, -0.204], [0.12, 2.617, 0.12], [-1.224, 0.213, 1.207], [0.08, 0.1, 0.08]),
   // center 0 cm off, palm 0.1°, fingers 1.3°
   "chest-front": (side, s) =>
     arm(side, s, [-0.173, -0.19, -0.112], [0.15, 1.906, 0.1], [-1.248, 0.141, 1.117], [0.06, 0.12, 0.08]),
-  // center 0.02 cm off, palm 1.8°, fingers 5.2°
+  // center 0.15 cm off, palm 28.7°, fingers 17.2° (refitted 2026-12-04, joints in range: 69° past before)
   "belly": (side, s) =>
-    arm(side, s, [-0.083, -0.254, -0.056], [0.35, 1.103, 0.08], [-1.356, 0.456, 1.92], [0.04, 0.08, 0.04]),
+    arm(side, s, [-0.044, -0.285, -0.054], [0.35, 1.166, 0.08], [-1.199, 0.012, 1.676], [0.04, 0.08, 0.04]),
   // center 0 cm off, palm 0°, fingers 0°
   "neutral-space": (side, s) =>
     arm(side, s, [-0.566, -0.313, -0.062], [0.35, 1.279, 0.05], [-0.192, 0.008, 0.353], [0.02, 0.04, 0.05]),
@@ -539,24 +546,24 @@ const LOCATION_PATHS = {
     ],
   },
   "eye": {
-    // worst point 0.01 cm off, palm 1.5°
+    // worst point 0.01 cm off, palm 1.3°
     linear: [
-      { UpperArm: [-0.016, 0.181, -0.19], LowerArm: [0, -0.33, 0], Hand: [0.133, 0.338, 0.252] },
+      { UpperArm: [0.009, 0.093, 0.006], LowerArm: [0, -0.336, 0], Hand: [0.239, 0.137, 0.316] },
     ],
-    // worst point 0.19 cm off, palm 2.1°
+    // worst point 0.03 cm off, palm 0.8°
     arc: [
-      { UpperArm: [-0.025, 0.227, -0.003], LowerArm: [0, -0.144, 0], Hand: [0.017, 0.298, -0.113] },
-      { UpperArm: [0.058, 0.355, 0.038], LowerArm: [0, -0.166, 0], Hand: [0.23, 0.324, 0.011] },
+      { UpperArm: [-0.044, 0.115, 0.196], LowerArm: [0, -0.162, 0], Hand: [0.228, 0.011, 0.034] },
+      { UpperArm: [0.044, 0.338, 0.118], LowerArm: [0, -0.182, 0], Hand: [0.275, 0.229, 0.018] },
     ],
-    // worst point 0.01 cm off, palm 1.1°
+    // worst point 0.02 cm off, palm 2°
     circle: [
-      { UpperArm: [0.089, 0.142, -0.018], LowerArm: [0, -0.027, 0], Hand: [0.096, 0.161, 0.042] },
-      { UpperArm: [0.229, 0.188, -0.042], LowerArm: [0, 0.03, 0], Hand: [0.141, 0.256, 0.09] },
-      { UpperArm: [0.35, 0.138, -0.109], LowerArm: [0, 0.073, 0], Hand: [0.138, 0.322, 0.189] },
-      { UpperArm: [0.368, 0.016, -0.178], LowerArm: [0, 0.075, 0], Hand: [0.084, 0.312, 0.287] },
-      { UpperArm: [0.255, -0.084, -0.228], LowerArm: [0, 0.034, 0], Hand: [0.012, 0.227, 0.311] },
-      { UpperArm: [0.096, -0.103, -0.222], LowerArm: [0, -0.023, 0], Hand: [-0.032, 0.124, 0.242] },
-      { UpperArm: [-0.002, -0.05, -0.149], LowerArm: [0, -0.064, 0], Hand: [-0.023, 0.068, 0.137] },
+      { UpperArm: [0.089, 0.122, 0.031], LowerArm: [0, -0.035, 0], Hand: [0.133, 0.106, 0.047] },
+      { UpperArm: [0.228, 0.156, 0.021], LowerArm: [0, 0.015, 0], Hand: [0.207, 0.18, 0.095] },
+      { UpperArm: [0.359, 0.082, -0.005], LowerArm: [0, 0.056, 0], Hand: [0.242, 0.208, 0.214] },
+      { UpperArm: [0.389, -0.073, -0.015], LowerArm: [0, 0.06, 0], Hand: [0.221, 0.149, 0.342] },
+      { UpperArm: [0.302, -0.185, -0.03], LowerArm: [0, 0.029, 0], Hand: [0.134, 0.121, 0.353] },
+      { UpperArm: [0.155, -0.195, -0.03], LowerArm: [0, -0.018, 0], Hand: [0.07, 0.087, 0.269] },
+      { UpperArm: [0.041, -0.111, -0.014], LowerArm: [0, -0.057, 0], Hand: [0.052, 0.048, 0.162] },
     ],
   },
   "nose": {
@@ -644,24 +651,24 @@ const LOCATION_PATHS = {
     ],
   },
   "neck": {
-    // worst point 0.01 cm off, palm 0.9°
+    // worst point 0 cm off, palm 0.7°
     linear: [
-      { UpperArm: [-0.24, -0.041, -0.007], LowerArm: [0, -0.3, 0], Hand: [-0.24, 0.06, 0.146] },
+      { UpperArm: [-0.214, -0.067, 0.121], LowerArm: [0, -0.333, 0], Hand: [-0.037, -0.067, 0.192] },
     ],
-    // worst point 0 cm off, palm 0.3°
+    // worst point 0.01 cm off, palm 2.6°
     arc: [
-      { UpperArm: [-0.259, 0.103, 0.186], LowerArm: [0, -0.172, 0], Hand: [0.091, -0.075, -0.071] },
-      { UpperArm: [-0.295, 0.212, 0.276], LowerArm: [0, -0.356, 0], Hand: [0.184, 0.046, -0.034] },
+      { UpperArm: [-0.218, 0.17, 0.145], LowerArm: [0, -0.163, 0], Hand: [0.134, -0.057, -0.099] },
+      { UpperArm: [-0.206, 0.325, 0.191], LowerArm: [0, -0.31, 0], Hand: [0.28, 0.028, -0.095] },
     ],
-    // worst point 0.62 cm off, palm 10.8°
+    // worst point 0.76 cm off, palm 28.3°
     circle: [
-      { UpperArm: [-0.055, 0.086, 0.088], LowerArm: [0, -0.146, 0], Hand: [0.062, 0.044, 0.039] },
-      { UpperArm: [0.02, 0.139, 0.069], LowerArm: [0, -0.231, 0], Hand: [0.085, 0.161, 0.104] },
-      { UpperArm: [0.119, 0.118, -0.015], LowerArm: [0, -0.274, 0], Hand: [-0.052, 0.297, 0.273] },
-      { UpperArm: [0.137, -0.015, 0.008], LowerArm: [0, -0.279, 0], Hand: [-0.613, 0.254, 0.92] },
-      { UpperArm: [0.118, -0.162, 0.027], LowerArm: [0, -0.21, 0], Hand: [-0.791, 0.112, 1.075] },
-      { UpperArm: [0.066, -0.239, 0.032], LowerArm: [0, -0.115, 0], Hand: [-0.67, 0.062, 0.83] },
-      { UpperArm: [0.012, -0.196, 0.028], LowerArm: [0, -0.042, 0], Hand: [-0.328, 0.009, 0.355] },
+      { UpperArm: [-0.002, 0.093, 0.13], LowerArm: [0, -0.124, 0], Hand: [0.143, -0.024, 0.065] },
+      { UpperArm: [0.089, 0.163, 0.067], LowerArm: [0, -0.177, 0], Hand: [0.205, -0.03, 0.088] },
+      { UpperArm: [0.153, 0.132, 0], LowerArm: [0, -0.232, 0], Hand: [0.105, -0.105, 0.303] },
+      { UpperArm: [0.172, -0.005, 0.009], LowerArm: [0, -0.251, 0], Hand: [-0.028, -0.22, 0.555] },
+      { UpperArm: [0.242, -0.285, 0.012], LowerArm: [0, -0.119, 0], Hand: [0.11, -0.133, 0.368] },
+      { UpperArm: [0.136, -0.301, 0.009], LowerArm: [0, -0.085, 0], Hand: [-0.115, -0.122, 0.344] },
+      { UpperArm: [0.002, -0.189, 0.004], LowerArm: [0, -0.061, 0], Hand: [-0.158, -0.076, 0.216] },
     ],
   },
   "head": {
@@ -707,24 +714,24 @@ const LOCATION_PATHS = {
     ],
   },
   "shoulder": {
-    // worst point 0 cm off, palm 0.3°
+    // worst point 0.01 cm off, palm 2.7°
     linear: [
-      { UpperArm: [-0.221, 0.011, 0.111], LowerArm: [0, -0.424, 0], Hand: [-0.014, 0.126, 0.188] },
+      { UpperArm: [-0.271, 0.155, -0.011], LowerArm: [0, -0.326, 0], Hand: [0.126, -0.005, -0.017] },
     ],
-    // worst point 0 cm off, palm 0.1°
+    // worst point 0.03 cm off, palm 6.2°
     arc: [
-      { UpperArm: [-0.123, 0.174, 0.064], LowerArm: [0, -0.131, 0], Hand: [0.09, -0.116, -0.035] },
-      { UpperArm: [-0.082, 0.206, 0.217], LowerArm: [0, -0.241, 0], Hand: [0.129, -0.109, 0.123] },
+      { UpperArm: [-0.088, 0.217, 0.035], LowerArm: [0, -0.023, 0], Hand: [0.126, -0.052, -0.18] },
+      { UpperArm: [-0.027, 0.407, 0.055], LowerArm: [0, -0.103, 0], Hand: [0.258, -0.126, -0.232] },
     ],
-    // worst point 0.01 cm off, palm 1.2°
+    // worst point 0.12 cm off, palm 21.6°
     circle: [
-      { UpperArm: [0.009, 0.061, 0.102], LowerArm: [0, -0.099, 0], Hand: [0.042, -0.01, 0.094] },
-      { UpperArm: [0.085, 0.073, 0.138], LowerArm: [0, -0.145, 0], Hand: [-0.014, 0.007, 0.246] },
-      { UpperArm: [0.141, 0.02, 0.136], LowerArm: [0, -0.194, 0], Hand: [-0.097, 0.089, 0.374] },
-      { UpperArm: [0.146, -0.096, 0.128], LowerArm: [0, -0.22, 0], Hand: [-0.114, 0.21, 0.383] },
-      { UpperArm: [0.092, -0.186, 0.095], LowerArm: [0, -0.206, 0], Hand: [-0.103, 0.277, 0.297] },
-      { UpperArm: [0.012, -0.17, 0.024], LowerArm: [0, -0.16, 0], Hand: [-0.106, 0.23, 0.186] },
-      { UpperArm: [-0.043, -0.092, -0.005], LowerArm: [0, -0.11, 0], Hand: [-0.068, 0.127, 0.081] },
+      { UpperArm: [0.031, 0.151, 0.03], LowerArm: [0, -0.058, 0], Hand: [0.111, -0.04, -0.057] },
+      { UpperArm: [0.115, 0.206, 0.043], LowerArm: [0, -0.118, 0], Hand: [0.176, -0.031, -0.041] },
+      { UpperArm: [0.156, 0.169, 0.04], LowerArm: [0, -0.204, 0], Hand: [0.182, -0.008, -0.009] },
+      { UpperArm: [0.121, 0.109, -0.038], LowerArm: [0, -0.263, 0], Hand: [0.122, 0.001, 0.001] },
+      { UpperArm: [0.036, 0.042, -0.118], LowerArm: [0, -0.267, 0], Hand: [0.02, 0.01, 0.008] },
+      { UpperArm: [-0.061, 0.003, -0.168], LowerArm: [0, -0.212, 0], Hand: [-0.057, 0.014, 0.002] },
+      { UpperArm: [-0.112, 0.007, -0.138], LowerArm: [0, -0.13, 0], Hand: [-0.061, 0.015, -0.003] },
     ],
   },
   "chest-front": {
@@ -875,7 +882,7 @@ export const isFitted = (key) => key in FITTED;
  * Which way a hand lifts off a location in a tap, from the signer: away from the face and body,
  * sideways off the side of the head, up off the base hand and forearm.
  */
-export const AWAY = Object.freeze({ cheek: "ipsi", head: "ipsi", ear: "ipsi", "weak-hand": "up", forearm: "up" });
+export const AWAY = Object.freeze({ cheek: "ipsi", head: "ipsi", ear: "ipsi", "weak-hand": "up", forearm: "up", "upper-arm": "ipsi" });
 export const awayFrom = (location) => AWAY[location] ?? "out";
 
 /**

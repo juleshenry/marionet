@@ -3045,6 +3045,13 @@
       "gloss": "TOUCHED",
       "duration": 1.21,
       "path": "ase/asllex/heart-touch.json"
+    },
+    {
+      "id": "ase/asllex/cocacola",
+      "language": "ase",
+      "gloss": "COCACOLA",
+      "duration": 1.19,
+      "path": "ase/asllex/cocacola.json"
     }
   ]
 }

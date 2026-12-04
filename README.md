@@ -53,6 +53,17 @@ any VRM avatar in the browser
 
   `scripts/check_reach.mjs` measures it on the sixteen signers in `avatars/out/`. Played as baked, fingertips sank up to 0.8 cm into their faces, and hands stopped up to 7 cm short of the ear, chest and belly. Retargeted, face and shoulder contacts land within about 0.6 cm of where they do on the sample, and the neck and ear within 1 cm. On the men, chest and belly contacts sit 1.1–1.4 cm further out, scaled to their bigger torsos. No contact ends up under the skin.
 
+- **Joints** (`src/anatomy.js`): whether an arm is posed as a person's can be. It is measured from directions, so the same test holds on any VRM and on any source of a pose:
+  - the wrist against the forearm: flexion toward the palm, extension, deviation toward the thumb or the little finger, inside an ellipse through the four limits;
+  - the forearm's turn from the thumb up, where the elbow is bent enough to tell it from the shoulder's;
+  - the elbow, how far it closes.
+
+  The ranges are the American Academy of Orthopaedic Surgeons' normal active ones: wrist flexion 80°, extension 70°, radial 20°, ulnar 30°; pronation and supination 80°; elbow 150°. `scripts/fit_arm.mjs` holds every fit to them, ten degrees past being free (a supple signer), so that a palm and fingers the arm cannot reach at a place give way before the wrist does. Until 2026-12-04 the fits limited only what they added to the hand, and Libras COCAÍNA, palm up and fingers ipsi at the chest, was fitted with the hand laid back along its own forearm, 145° past the wrist's range. `fit_arm.mjs jobs --refit --keep-range 30` refits the rows more than 30° past, and what starts from them. The base tables were fitted the same way: the shoulder's own hand had been 89° past, the belly's two-handed 69°, the neck's and eye's about 40°; every location's own hand is now within 17°.
+
+  `npm run check:joints` (`scripts/check_joints.mjs`) plays every baked clip on the normalized skeleton, without an avatar or a browser (half a minute for all of them), and counts the signs whose joints go 15° and 45° past their ranges. It unwraps the arms' keys as the player's retargeting does (each key the euler nearest the one before; `--as-baked` measures them as written): a hand keyed at [-1.68, 2.99, -1.9] rises from rest through half a turn that [1.46, 0.15, 1.24], the same hand, does not. `--ids … --frames` prints each frame's angles; `--self-test` (in `npm run check`) checks the measure on arms whose angles are known; `--gate FILE` fails if more signs go 15° past than in that run.
+
+  Refitted 2026-12-04 (turns, sites, paths, one- and two-handed), over the 117,879 signs converted from dictionaries: 60.1% had a joint 15° or more past its range, 32.7% 45°, and 3,796 were folded, 90° or more; after, 33.1%, 1.3% and 13. The 13 are a change of orientation after a path, added onto where the path ended, which no row was fitted for. The 10,793 signs measured from video are as they were (2,076 folded): `scripts/solve_video.py` gives each frame the hand it sees, with no limit on the wrist.
+
 ## Run the player
 
 ```sh

@@ -35,6 +35,9 @@
  *   node scripts/fit_arm.mjs jobs --refit --keep-clear --match '\|2h'   of those, only the rows whose elbow
  *                                                         or forearm is at the middle, where the other arm's is,
  *                                                         and what starts from them (data/runs/fits/changed.json)
+ *   node scripts/fit_arm.mjs jobs --refit --keep-range 30   only the rows whose wrist or forearm goes more than
+ *                                                         30° past its range (src/anatomy.js), and what starts
+ *                                                         from them; every fit holds the joints in range
  * A shard resumes where it stopped.
  */
 import { chromium } from "playwright";
@@ -61,6 +64,7 @@ async function installFitter() {
   const vrmMod = await import("./src/vrm.js");
   const compileMod = await import("./src/compile.js");
   const library = await import("./src/library.js");
+  const anatomy = await import("./src/anatomy.js");
   const V = THREE.Vector3;
   const P = (n) => h.getRawBoneNode(n).getWorldPosition(new V());
   const N = (n) => h.getNormalizedBoneNode(n);
@@ -88,8 +92,11 @@ async function installFitter() {
       back: center.clone().addScaledVector(palm, -0.012),
       "pinky-side": lm.clone().lerp(w, 0.4),
     };
-    return { f, palm, center, index: tips[0], sites, wrist: w, elbow: P(`${side}LowerArm`) };
+    return { f, palm, radial: a, center, index: tips[0], sites, wrist: w, elbow: P(`${side}LowerArm`), shoulder: P(`${side}UpperArm`) };
   };
+  // How far the arm is past a joint's range (src/anatomy.js), in degrees: wrist and forearm.
+  const joints = (fr, side) =>
+    anatomy.armAngles({ side, shoulder: fr.shoulder, elbow: fr.elbow, wrist: fr.wrist, fingers: fr.f, palm: fr.palm, radial: fr.radial });
 
   function held(desc, t = 0.4) {
     const clip = compileMod.compileSignDesc(desc);
@@ -168,7 +175,7 @@ async function installFitter() {
     landmarks() {
       apply(null, "right", null);
       const out = {};
-      for (const b of ["hips", "spine", "chest", "upperChest", "neck", "head", "leftEye", "rightEye", "rightUpperArm"]) {
+      for (const b of ["hips", "spine", "chest", "upperChest", "neck", "head", "leftEye", "rightEye", "rightUpperArm", "leftUpperArm", "leftLowerArm"]) {
         const n = h.getRawBoneNode(b);
         if (n) out[b] = r3(n.getWorldPosition(new V()).toArray());
       }
@@ -217,8 +224,10 @@ async function installFitter() {
       // both elbows brought in to the middle, the upper arms through each other).
       const twin = job.desc.handed !== "1h";
       const wO = job.wOrient ?? 4;
+      const JOINT_WEIGHT = 4;
+      const JOINT_FREE = 10;
       // --keep-clear: the rows the sign has now, kept (null) where the elbow and forearm are clear of the middle
-      if (twin && job.keep && job.from) {
+      if (twin && job.keep && job.from && job.keepRange == null) {
         const clear = job.from.every((d) => {
           apply(pose, side, d);
           const fr = frame(side);
@@ -226,6 +235,15 @@ async function installFitter() {
         });
         apply(pose, side, null);
         if (clear) return null;
+      }
+      // --keep-range: the rows the sign has now, kept (null) where no joint goes past its range by more than that
+      if (job.keepRange != null && job.keep && job.from) {
+        const within = job.from.every((d) => {
+          apply(pose, side, d);
+          return anatomy.pastRange(joints(frame(side), side)) <= job.keepRange;
+        });
+        apply(pose, side, null);
+        if (within) return null;
       }
       const out = [];
       let x0 = [0, 0, 0, 0, 0, 0, 0];
@@ -250,6 +268,12 @@ async function installFitter() {
           const over = (x, lo, hi) => (x < lo ? (lo - x) ** 2 : x > hi ? (x - hi) ** 2 : 0);
           c += 4 * (over(d[4], -1.6, 1.6) + over(d[5], -1.0, 1.0) + over(d[6], -1.2, 1.2));
           c += 10 * over(lower0 + d[3], 0.05, 2.5); // elbow bends one way only
+          // A wrist bent, and a forearm turned, no further than a person's (src/anatomy.js): a few
+          // degrees past is a supple signer; beyond that the palm and fingers give way first. Without
+          // it a palm and fingers the arm cannot reach at a place were had by folding the wrist
+          // (Libras COCAÍNA: palm up, fingers ipsi at the chest, the hand laid back on its forearm).
+          const j = joints(fr, side);
+          if (j) c += JOINT_WEIGHT * ((Math.max(0, j.wristPast - JOINT_FREE) / 10) ** 2 + (Math.max(0, (j.twistPast ?? 0) - JOINT_FREE) / 10) ** 2);
           // A resting elbow: well below the shoulder (less so for a hand above the eyes) and not flared out past it.
           c += (Math.max(0, fr.elbow.y - (shoulder.y - (job.elbowDrop ?? 0.1))) / 0.01) ** 2 + (Math.max(0, shoulder.x - 0.05 - fr.elbow.x) / 0.01) ** 2;
           // ...and outside the torso: in front of the chest wherever it is within the body's width.
@@ -267,7 +291,11 @@ async function installFitter() {
           return c;
         };
         let best = null;
-        const seeds = job.handOnly ? [x0, [0, 0, 0, 0, 0, 0, 0]] : [x0, [0, 0, 0, 0, 0, 0, 0], [-0.8, 0, 0, -0.3, 0, 0, 0], [-1.5, 0.3, 0, -0.5, 0, 0, 0], [0.4, 0, 0.3, 0.4, 0, 0, 0]];
+        // and the forearm turned each way, where a palm the arm cannot face otherwise is found
+        // (a palm up at the chin: the forearm turned up and the fingers out, not the wrist folded)
+        const seeds = job.handOnly
+          ? [x0, [0, 0, 0, 0, 0, 0, 0]]
+          : [x0, [0, 0, 0, 0, 0, 0, 0], [-0.8, 0, 0, -0.3, 0, 0, 0], [-1.5, 0.3, 0, -0.5, 0, 0, 0], [0.4, 0, 0.3, 0.4, 0, 0, 0], [0, 0, 0, 0, 1.5, 0, 0], [0, 0, 0, 0, -1.5, 0, 0]];
         // refitting a row (--keep-clear): from where it was too, so that it moves no further than it must
         if (job.from?.[gi]) seeds.unshift(job.from[gi]);
         for (const seed of seeds) {
@@ -281,6 +309,7 @@ async function installFitter() {
           apply(pose, side, job.from[gi]);
           const fw = frame(side);
           was = {
+            pastDeg: anatomy.pastRange(joints(fw, side)),
             errCm: goal ? +(at(fw).distanceTo(goal) * 100).toFixed(2) : 0,
             palmDeg: +(fw.palm.angleTo(pG) * 57.3).toFixed(1),
             fingDeg: +(fw.f.angleTo(fG) * 57.3).toFixed(1),
@@ -297,6 +326,7 @@ async function installFitter() {
           ...(twin ? { twin: [fr.elbow, fr.elbow.clone().lerp(fr.wrist, 0.5), fr.wrist, fr.center].map((q) => +((middle - q.x) * 100).toFixed(1)) } : {}),
           palmDeg: +(fr.palm.angleTo(pG) * 57.3).toFixed(1),
           fingDeg: +(fr.f.angleTo(fG) * 57.3).toFixed(1),
+          pastDeg: anatomy.pastRange(joints(fr, side)),
         });
         x0 = best.x;
       }
@@ -324,6 +354,8 @@ const NEUTRAL = { fingers: [0.3, 0.25, 0.92], palm: [0.95, 0, -0.3] };
 const BASE = { fingers: [0.45, 0, 0.9], palm: [0, 1, 0] };
 const ON_BASE = { fingers: [0.5, 0, 0.87], palm: [0, -1, 0] };
 const SHOULDER = { fingers: [0.35, 0.45, -0.82], palm: [0.3, -0.9, 0.2], wOrient: 1 };
+// Across the chest to the other arm: the index pointing at it, the palm toward the body.
+const UPPER_ARM = { fingers: [0.8, 0, -0.6], palm: [-0.6, 0, -0.8], wOrient: 1 };
 
 async function locationJobs() {
   const lm = await page.evaluate(() => window.fitter.landmarks());
@@ -351,6 +383,13 @@ async function locationJobs() {
     { location: "head", point: "index", target: await front(-0.06, eye + 0.03, 0.012), ...SIDE },
     { location: "ear", point: "index", target: await fromRight(eye - 0.015, -0.01, 0.012), ...SIDE },
     { location: "shoulder", point: "index", target: await front(-0.085, lm.rightUpperArm[1] - 0.02, 0.015), ...SHOULDER },
+    // The other arm hanging at rest: its front, a third of the way from the shoulder to the elbow.
+    {
+      location: "upper-arm",
+      point: "index",
+      target: await front(...[0, 1].map((i) => +(lm.leftUpperArm[i] + (lm.leftLowerArm[i] - lm.leftUpperArm[i]) / 3).toFixed(3)), 0.012),
+      ...UPPER_ARM,
+    },
     // The chest itself (ME, MY, PLEASE): the fingertip on it, where chest-front holds the hand 7 cm off.
     { location: "chest", point: "index", target: await front(-0.025, 1.17, 0.012), ...CHEST },
     { location: "chest-front", point: "center", target: await front(-0.025, 1.17, 0.07), ...CHEST },
@@ -364,7 +403,7 @@ async function locationJobs() {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Where the index fingertip touches (as in locationJobs); elsewhere the hand centre is held.
-const AT_INDEX = new Set(["forehead", "eye", "nose", "cheek", "mouth", "chin", "neck", "head", "ear", "shoulder", "chest"]);
+const AT_INDEX = new Set(["forehead", "eye", "nose", "cheek", "mouth", "chin", "neck", "head", "ear", "shoulder", "chest", "upper-arm"]);
 // From the signer, right hand: +x is the signer's left (across the body), +z toward the viewer.
 const UNIT = { out: [0, 0, 1], in: [0, 0, -1], up: [0, 1, 0], down: [0, -1, 0], contra: [1, 0, 0], ipsi: [-1, 0, 0] };
 const PATH_CM = 7;
@@ -472,7 +511,7 @@ await openPlayer();
 try {
   if (mode === "where") {
     console.log("landmarks", JSON.stringify(await page.evaluate(() => window.fitter.landmarks())));
-    for (const l of ["fs-station", "neutral-space", "chest-front", "belly", "shoulder", "neck", "head", "forehead", "eye", "nose", "cheek", "mouth", "chin", "ear", "forearm", "weak-hand", "base-hand"]) {
+    for (const l of ["fs-station", "neutral-space", "chest-front", "belly", "shoulder", "neck", "head", "forehead", "eye", "nose", "cheek", "mouth", "chin", "ear", "forearm", "upper-arm", "weak-hand", "base-hand"]) {
       console.log(l.padEnd(14), JSON.stringify(await page.evaluate((d) => window.fitter.measure(d), sd(l))));
     }
   } else if (mode === "measure") {
@@ -580,17 +619,31 @@ try {
     // middle, or where the held pose it starts from (its turn, a path's site) was refitted: the
     // keys refitted so far are in changed.json, for the shards that come after.
     const keepClear = flag("keep-clear") >= 0;
-    const changedFile = join(root, "data/runs/fits/changed.json");
-    const changed = new Set(keepClear && existsSync(changedFile) ? JSON.parse(readFileSync(changedFile, "utf8")) : []);
+    // With --keep-range N a row is refitted only where its pose goes more than N degrees past a
+    // joint's range (src/anatomy.js), or where what it starts from was refitted (changed.json, as above).
+    const keepRange = flag("keep-range") >= 0 ? Number(rest[flag("keep-range") + 1]) : null;
+    const keeping = keepClear || keepRange != null;
+    // Shards side by side each record their own (changed-{shard}.json), and every run reads them all.
+    const [shard, shards] = flag("shard") >= 0 ? rest[flag("shard") + 1].split("/").map(Number) : [0, 1];
+    const fitsDir = join(root, "data/runs/fits");
+    const changedFile = join(fitsDir, shards > 1 ? `changed-${shard}.json` : "changed.json");
+    const changed = new Set(
+      keeping && existsSync(fitsDir)
+        ? readdirSync(fitsDir).filter((f) => /^changed(-\d+)?\.json$/.test(f)).flatMap((f) => JSON.parse(readFileSync(join(fitsDir, f), "utf8")))
+        : [],
+    );
+    const mineChanged = new Set(existsSync(changedFile) ? JSON.parse(readFileSync(changedFile, "utf8")) : []);
+    // turn|loc|hold|1h, site|loc|hold|handshape|site|1h, path|loc|hold|1h|movement
     const dependsOnChanged = (key) => {
-      const [kind, loc, hold] = key.split("|");
+      const parts = key.split("|");
+      const [kind, loc, hold] = parts;
       if (kind === "turn") return false;
-      return changed.has(`turn|${loc}|${hold}|2h`) || (kind === "path" && [...changed].some((k) => k.startsWith(`site|${loc}|${hold}|`)));
+      const hands = kind === "site" ? parts[5] : parts[3];
+      if (changed.has(`turn|${loc}|${hold}|${hands}`)) return true;
+      return kind === "path" && [...changed].some((k) => k.startsWith(`site|${loc}|${hold}|`) && k.endsWith(`|${hands}`));
     };
     const kinds = flag("kinds") >= 0 ? rest[flag("kinds") + 1].split(",") : ["turn", "site", "path"];
-    const [shard, shards] = flag("shard") >= 0 ? rest[flag("shard") + 1].split("/").map(Number) : [0, 1];
     const merge = flag("merge") >= 0;
-    const fitsDir = join(root, "data/runs/fits");
     const jobs = new Map();
     const needed = new Set();
     const packs = JSON.parse(readFileSync(join(root, "data/signs/index.json"), "utf8")).packs.filter((p) => !p.defer);
@@ -646,23 +699,31 @@ try {
           spec.from = FITTED[job.key].map((r) => [...r.UpperArm, r.LowerArm[1], ...r.Hand]);
           spec.keep = !dependsOnChanged(job.key);
         }
+        if (keepRange != null && FITTED[job.key]) {
+          spec.from = FITTED[job.key].map((r) => [...r.UpperArm, r.LowerArm[1], ...r.Hand]);
+          spec.keep = !dependsOnChanged(job.key);
+          spec.keepRange = keepRange;
+        }
         const rs = await page.evaluate((j) => window.fitter.fit(j), spec);
         if (!rs) {
           kept++;
           continue;
         }
         // only what a path starts from (turns, sites) is recorded: the path shards run side by side
-        if (keepClear && job.kind !== "path") {
+        if (keeping && job.kind !== "path") {
           changed.add(job.key);
+          mineChanged.add(job.key);
           mkdirSync(fitsDir, { recursive: true });
-          writeFileSync(changedFile, JSON.stringify([...changed]));
+          writeFileSync(changedFile, JSON.stringify([...mineChanged]));
         }
         const worst = rs.reduce((a, x) => (x.errCm > a.errCm ? x : a));
         const palm = Math.max(...rs.map((x) => x.palmDeg));
         const fing = Math.max(...rs.map((x) => x.fingDeg));
         rows[job.key] = rs.map((x) => row(x.d));
-        notes[job.key] = `${job.kind === "path" ? "worst point" : "point"} ${worst.errCm} cm off, palm ${palm}°, fingers ${fing}°`;
-        const was = rs[0].was ? `; the row it replaces: ${rs[0].was.errCm} cm, palm ${rs[0].was.palmDeg}°, fingers ${rs[0].was.fingDeg}°, elbow and forearm ${rs[0].was.twin.join(", ")} cm` : "";
+        const past = Math.max(...rs.map((x) => x.pastDeg));
+        notes[job.key] = `${job.kind === "path" ? "worst point" : "point"} ${worst.errCm} cm off, palm ${palm}°, fingers ${fing}°${past > 0 ? `, a joint ${past}° past its range` : ""}`;
+        const wasPast = rs[0].was ? Math.max(...rs.map((x) => x.was?.pastDeg ?? 0)) : 0;
+        const was = rs[0].was ? `; the row it replaces: ${rs[0].was.errCm} cm, palm ${rs[0].was.palmDeg}°, fingers ${rs[0].was.fingDeg}°, a joint ${wasPast}° past, elbow and forearm ${rs[0].was.twin.join(", ")} cm` : "";
         console.log(`  ${job.key}: ${notes[job.key]}${rs[0].twin ? ` (elbow, forearm, wrist, hand: ${rs[0].twin.join(", ")} cm from the middle)` : ""}${was}`);
         if (shardFile) {
           mine[job.key] = { rows: rows[job.key], note: notes[job.key] };
@@ -672,7 +733,7 @@ try {
         }
         fitted++;
       }
-      if (kept) console.log(`${kept} ${kind}s kept: elbow and forearm clear of the middle`);
+      if (kept) console.log(`${kept} ${kind}s kept: ${keepRange != null ? `no joint more than ${keepRange}° past its range` : "elbow and forearm clear of the middle"}`);
     }
   } else if (mode === "locations") {
     for (const job of await locationJobs()) if (!rest.length || rest.includes(job.location)) await fitLocation(job);

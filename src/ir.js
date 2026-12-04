@@ -81,6 +81,7 @@ export const LOCATIONS = Object.freeze([
   "chest",
   "ear",
   "forearm",
+  "upper-arm",
   "weak-hand",
 ]);
 

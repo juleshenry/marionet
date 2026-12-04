@@ -3,7 +3,7 @@
  "license": "CC-BY-4.0",
  "licenseNote": "CC BY 4.0, as the OSF deposit (zpha4) states; asl-lex.org says CC BY-NC 4.0. Decided 2026-10-24 (#33). Reference videos (© ASL-LEX.org) are not used.",
  "note": "Everyday ASL signs filled out by hand from ASL-LEX rows: real palm, movement and two-hand roles, English meanings, part of speech, a person's review. Same ids as the ASL-LEX rows they replace. Drafted by scripts/draft_core.py.",
- "n": 422,
+ "n": 423,
  "signs": [
   {
    "schema": "marionet.signdesc/v0",
@@ -34530,6 +34530,82 @@
     "reviewer": "Claude (renders checked against ASL-LEX's coding and the common citation form; not yet checked by a signer)",
     "reference": "https://asl-lex.org/visualization/",
     "notes": "Middle finger touches the heart."
+   },
+   "todo": []
+  },
+  {
+   "schema": "marionet.signdesc/v0",
+   "id": "ase/asllex/cocacola",
+   "language": "ase",
+   "gloss": "COCACOLA",
+   "spoken": [
+    "Coca-Cola",
+    "Coke"
+   ],
+   "meanings": [
+    {
+     "text": "Coca-Cola",
+     "pos": "noun"
+    },
+    {
+     "text": "Coke",
+     "pos": "noun"
+    }
+   ],
+   "handed": "1h",
+   "lexicalClass": "Name",
+   "dominant": {
+    "handshape": "L",
+    "palm": "in",
+    "fingers": "contra",
+    "location": "upper-arm",
+    "site": "index",
+    "movement": [
+     {
+      "type": "change",
+      "handshape": "1"
+     }
+    ]
+   },
+   "library": {
+    "handshape": "L",
+    "location": "upper-arm"
+   },
+   "compileReady": true,
+   "source": {
+    "dataset": "asl-lex-2.0",
+    "entryId": "cocacola",
+    "lemmaId": "cocacola",
+    "code": "D_02_040",
+    "signbankLemmaId": "COCACOLA",
+    "signbankAnnotationId": "COCACOLA",
+    "phonology": {
+     "Handshape.2.0": "a",
+     "MarkedHandshape.2.0": "0",
+     "SelectedFingers.2.0": "t",
+     "Flexion.2.0": "NA",
+     "FlexionChange.2.0": "1",
+     "Spread.2.0": "NA",
+     "SpreadChange.2.0": "NA",
+     "ThumbPosition.2.0": "Open",
+     "ThumbContact.2.0": "NA",
+     "SignType.2.0": "OneHanded",
+     "Movement.2.0": "None",
+     "RepeatedMovement.2.0": "1",
+     "MajorLocation.2.0": "Arm",
+     "MinorLocation.2.0": "UpperArm",
+     "SecondMinorLocation.2.0": "NA",
+     "Contact.2.0": "1",
+     "NonDominantHandshape.2.0": "NA",
+     "UlnarRotation.2.0": "0"
+    }
+   },
+   "review": {
+    "status": "approved",
+    "date": "2026-12-04",
+    "reviewer": "Claude (renders checked against ASL-LEX's coding and the common citation form; not yet checked by a signer)",
+    "reference": "https://asl-lex.org/visualization/",
+    "notes": "The older sign, asked for by the user: an L hand's index on the other upper arm, the thumb pressed down like a syringe's plunger (the injection; Coca-Cola once held cocaine). ASL-LEX codes the thumb as the selected finger, with a change of flexion, at the upper arm."
    },
    "todo": []
   }
