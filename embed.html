@@ -51,6 +51,14 @@
         touch-action: none;
       }
 
+      /* Framed in a page (the dictionary's sign card fills a phone's width), a finger moving up or
+         down scrolls that page instead of stopping on the signer: the camera only turns around
+         the signer, so across is all it needs. OrbitControls sets the canvas's own to none. */
+      .framed #stage,
+      .framed #stage canvas {
+        touch-action: pan-y !important;
+      }
+
       #stage canvas {
         position: absolute;
         inset: 0;
@@ -272,9 +280,36 @@
         border-style: dashed;
         color: var(--muted);
       }
+
+      /* A finger: buttons it can hit (44 high; 40 wide, so the bar's six fit a phone's square),
+         and fields of 16px, or iOS zooms the page in on them */
+      @media (pointer: coarse) {
+        button {
+          min-height: 44px;
+          min-width: 40px;
+        }
+
+        #mk-tabs button,
+        .chip {
+          min-height: 40px;
+        }
+
+        .swatch {
+          width: 38px;
+          height: 38px;
+        }
+
+        #mine-list input {
+          min-height: 44px;
+          font-size: 16px;
+        }
+      }
     </style>
   </head>
   <body>
+    <script>
+      if (window.top !== window.self) document.documentElement.classList.add("framed");
+    </script>
     <div id="stage" aria-label="3D signing avatar"></div>
     <p id="status">Loading avatar…</p>
     <section id="mine" hidden aria-label="Your avatars">
