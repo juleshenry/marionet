@@ -232,10 +232,14 @@ const CELL = 0.015;
  * layered clothes are wound every which way, so a triangle's own facing cannot say.
  */
 function skinGrid(baked, rest, centers) {
-  const cells = new Map();
-  const key = (g, i, j, k) => `${g}|${i}|${j}|${k}`;
+  const count = baked.groups.length;
   const triangles = [];
-  for (let t = 0; t < baked.groups.length; t++) {
+  // Each triangle's cells, and its bounding sphere (the middle of its corners, and the farthest
+  // corner from it): no point of it is nearer p than p is to the middle, less the radius.
+  const span = new Int32Array(count * 6);
+  const sphere = new Float64Array(count * 4);
+  const bounds = new Map();
+  for (let t = 0; t < count; t++) {
     const o = t * 9;
     const pts = [0, 1, 2].map((k) => new V(baked.tris[o + 3 * k], baked.tris[o + 3 * k + 1], baked.tris[o + 3 * k + 2]));
     const tri = new THREE.Triangle(...pts);
@@ -243,15 +247,40 @@ function skinGrid(baked, rest, centers) {
     triangles.push({ tri, n });
     const lo = pts.reduce((m, p) => m.min(p), pts[0].clone()).divideScalar(CELL).floor();
     const hi = pts.reduce((m, p) => m.max(p), pts[0].clone()).divideScalar(CELL).floor();
-    for (let i = lo.x; i <= hi.x; i++)
-      for (let j = lo.y; j <= hi.y; j++)
-        for (let k = lo.z; k <= hi.z; k++) {
-          const id = key(baked.groups[t], i, j, k);
-          if (!cells.has(id)) cells.set(id, []);
-          cells.get(id).push(t);
-        }
+    span.set([lo.x, lo.y, lo.z, hi.x, hi.y, hi.z], t * 6);
+    const g = baked.groups[t];
+    const b = bounds.get(g);
+    if (!b) bounds.set(g, [lo.x, lo.y, lo.z, hi.x, hi.y, hi.z]);
+    else for (let a = 0; a < 3; a++) [b[a], b[a + 3]] = [Math.min(b[a], span[t * 6 + a]), Math.max(b[a + 3], span[t * 6 + a + 3])];
+    const m = pts[0].clone().add(pts[1]).add(pts[2]).divideScalar(3);
+    sphere.set([m.x, m.y, m.z, Math.max(...pts.map((p) => p.distanceTo(m)))], t * 4);
   }
+  // Each torso bone's cells as one flat table over its box: a cell's triangles are list[start[c]]
+  // up to list[start[c + 1]], in the order they were added, as a lookup by key gave them.
+  const grids = new Map();
+  for (const [g, [i0, j0, k0, i1, j1, k1]] of bounds) {
+    const nj = j1 - j0 + 1;
+    const nk = k1 - k0 + 1;
+    grids.set(g, { i0, j0, k0, i1, j1, k1, nj, nk, start: new Int32Array((i1 - i0 + 1) * nj * nk + 1), list: null });
+  }
+  const eachCell = (t, fn) => {
+    const G = grids.get(baked.groups[t]);
+    const o = t * 6;
+    for (let i = span[o]; i <= span[o + 3]; i++)
+      for (let j = span[o + 1]; j <= span[o + 4]; j++)
+        for (let k = span[o + 2]; k <= span[o + 5]; k++) fn(G, ((i - G.i0) * G.nj + (j - G.j0)) * G.nk + (k - G.k0));
+  };
+  for (let t = 0; t < count; t++) eachCell(t, (G, cell) => G.start[cell + 1]++);
+  const fill = new Map();
+  for (const [g, G] of grids) {
+    for (let c = 1; c < G.start.length; c++) G.start[c] += G.start[c - 1];
+    G.list = new Int32Array(G.start[G.start.length - 1]);
+    fill.set(G, G.start.slice());
+  }
+  for (let t = 0; t < count; t++) eachCell(t, (G, cell) => (G.list[fill.get(G)[cell]++] = t));
   const groups = [...new Set(baked.groups)];
+  const seen = new Int32Array(count);
+  let visit = 0;
   const c = new V();
   const local = new V();
   const inv = new Q();
@@ -267,35 +296,57 @@ function skinGrid(baked, rest, centers) {
       // share, one wound the other way would make the point inside on one frame and outside
       // on the next, as the cells are visited in another order. Inside only if all say so.
       const TIE = 1e-3;
+      visit++;
       for (const g of groups) {
+        const G = grids.get(g);
         inv.copy(P.q[g]).invert();
         local.copy(p).sub(P.p[g]).applyQuaternion(inv).add(rest[g]);
         const i0 = Math.floor(local.x / CELL);
         const j0 = Math.floor(local.y / CELL);
         const k0 = Math.floor(local.z / CELL);
-        const seen = new Set();
         const r = cellsOut;
-        for (let i = i0 - r; i <= i0 + r; i++)
-          for (let j = j0 - r; j <= j0 + r; j++)
-            for (let k = k0 - r; k <= k0 + r; k++) {
-              for (const t of cells.get(key(g, i, j, k)) ?? []) {
-                if (seen.has(t)) continue;
-                seen.add(t);
+        // only the cells of the search that the bone's skin reaches
+        const ia = Math.max(i0 - r, G.i0), ib = Math.min(i0 + r, G.i1);
+        const ja = Math.max(j0 - r, G.j0), jb = Math.min(j0 + r, G.j1);
+        const ka = Math.max(k0 - r, G.k0), kb = Math.min(k0 + r, G.k1);
+        for (let i = ia; i <= ib; i++)
+          for (let j = ja; j <= jb; j++)
+            for (let k = ka; k <= kb; k++) {
+              const cell = ((i - G.i0) * G.nj + (j - G.j0)) * G.nk + (k - G.k0);
+              for (let s = G.start[cell], e = G.start[cell + 1]; s < e; s++) {
+                const t = G.list[s];
+                if (seen[t] === visit) continue;
+                seen[t] = visit;
+                // further than the best by more than TIE whatever its nearest point: passed by,
+                // as measuring it would pass it by (a nanometre to spare for rounding)
+                if (best) {
+                  const dx = local.x - sphere[4 * t];
+                  const dy = local.y - sphere[4 * t + 1];
+                  const dz = local.z - sphere[4 * t + 2];
+                  if (Math.sqrt(dx * dx + dy * dy + dz * dz) - sphere[4 * t + 3] > best.d + TIE + 1e-9) continue;
+                }
                 triangles[t].tri.closestPointToPoint(local, c);
                 const d = c.distanceTo(local);
                 if (best && d > best.d + TIE) continue;
-                const n = triangles[t].n.clone();
+                const n = triangles[t].n;
                 // inside: behind the triangle as wound, and on the middle's side of it too
-                // (either alone is fooled by ears, collars and layered clothes)
-                const behind = n.dot(local.clone().sub(c)) < 0;
-                if (n.dot(c.clone().sub(centers[g])) < 0) n.negate();
-                const inside = behind && n.dot(local.clone().sub(c)) < 0;
+                // (either alone is fooled by ears, collars and layered clothes); facing away
+                // from the middle, it is turned round, and then nothing behind it is inside
+                const lx = local.x - c.x;
+                const ly = local.y - c.y;
+                const lz = local.z - c.z;
+                const behind = n.x * lx + n.y * ly + n.z * lz < 0;
+                const cg = centers[g];
+                const away = n.x * (c.x - cg.x) + n.y * (c.y - cg.y) + n.z * (c.z - cg.z) < 0;
+                const inside = behind && !away;
                 if (best && d >= best.d) {
                   best.inside &&= inside;
                   continue;
                 }
                 const tied = best && d > best.d - TIE ? best.inside : true;
-                best = { d, n: n.applyQuaternion(P.q[g]), g, inside: inside && tied };
+                const out = n.clone();
+                if (away) out.negate();
+                best = { d, n: out.applyQuaternion(P.q[g]), g, inside: inside && tied };
               }
             }
       }

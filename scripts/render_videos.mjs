@@ -167,8 +167,9 @@ try {
       await page.evaluate((clip) => window.marionetRender.setClip(clip), clip);
       const frames = Math.round(cycle * fps);
       const holdFrame = Math.min(Math.round(clip.duration * fps), frames - 1);
-      // Let look-at and any spring bones settle on the first pose before recording.
-      for (let i = 0; i < 10; i++) await page.evaluate((d) => window.marionetRender.frame(0, d), 1 / fps);
+      // Let look-at and any spring bones settle on the first pose before recording: drawn, not
+      // read back (frame() would make a PNG of each), in one call.
+      await page.evaluate((d) => { for (let i = 0; i < 10; i++) window.marionetRender.player.renderAt(0, d); }, 1 / fps);
 
       const video = ffmpeg([
         "-f", "image2pipe", "-framerate", String(fps), "-c:v", "png", "-i", "-",
