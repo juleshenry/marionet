@@ -707,6 +707,135 @@ def grow_up(rig, objects, gender):
     lengthen_neck(rig, objects, NECK)
 
 
+# ---- build: how full a body is drawn ----
+
+# VRoid draws everyone slim, and not everyone is. A build fills a body out by an amount: the maker
+# offers them (kit.json "builds"), and a signer of roster.json may name one ("build"). Where a heavier
+# body is fuller: the belly most, then the hips and chest, little at the shoulders (an arm raised
+# forward passes there, and went through a chest filled out like the belly); the front rounder than
+# the sides; the upper arms, thighs and neck by an even layer, so a sleeve stays as close to the arm
+# as it was (scaled, a sleeve flared into a bell); and the face wider along the jaw.
+BUILDS = {"slim": 0.0, "fuller": 1.5, "heavy": 3.0}
+FULLEST = 3.0  # the kit's "build" shape key is a body this full; a build sets its weight (src/maker.js)
+BUILD_KEY = "build"
+TORSO_BONES = ("J_Bip_C_Hips", "J_Bip_C_Spine", "J_Bip_C_Chest", "J_Bip_C_UpperChest")
+# per unit of amount: the trunk wider and deeper by these shares, by height (0 at the hips, 1 at the
+# neck) as FULL_AT says, the belly forward by BELLY more, the front by its distance from the middle
+LEVELS, FULL_AT = (0, 0.3, 0.55, 0.75, 1.0), (0.75, 1, 0.6, 0.25, 0.05)
+WIDER, DEEPER, BELLY, BACK = 0.13, 0.14, 0.10, 0.06
+MIDDLE = 0.11  # metres: how wide the front comes forward
+# per unit of amount, metres of layer about each limb's bone
+LAYERS = {"UpperArm": 0.008, "LowerArm": 0.003, "Shoulder": 0.004, "UpperLeg": 0.012, "LowerLeg": 0.004}
+NECK_LAYER = 0.006
+JAW = 0.045  # the face this much wider along the jaw
+
+
+def fill_out(rig, objects, amount):
+    """Draw the body `amount` fuller (BUILDS): every vertex moves away from the bones it is weighted
+    to, by its weight, so skin and clothes move alike and no seam opens."""
+    if not amount:
+        return
+    W = rig.matrix_world
+    point = lambda n, tail=False: np.array(W @ (rig.data.bones[n].tail_local if tail else rig.data.bones[n].head_local))
+    spine = [point(n) for n in (*TORSO_BONES, NECK_BONE)]
+    zs, ys = np.array([p[2] for p in spine]), np.array([p[1] for p in spine])
+    cx = spine[0][0]
+    z_hips, z_neck = zs[0], zs[-1]
+    limbs = {f"J_Bip_{s}_{b}": k for s in "LR" for b, k in LAYERS.items()}
+    limbs[NECK_BONE] = NECK_LAYER
+    for obj in meshes(objects):
+        names = {g.index: g.name for g in obj.vertex_groups}
+        n = len(obj.data.vertices)
+        w = {}
+        for i, v in enumerate(obj.data.vertices):
+            for g in v.groups:
+                name = names.get(g.group)
+                if name in TORSO_BONES or name in limbs:
+                    w.setdefault(name, np.zeros(n))[i] += g.weight
+        if not w:
+            continue
+
+        def move(p, w=w):
+            d = np.zeros_like(p)
+            torso = sum((w[b] for b in TORSO_BONES if b in w), np.zeros(len(p)))
+            if torso.any():
+                rel_x, rel_y = p[:, 0] - cx, p[:, 1] - np.interp(p[:, 2], zs, ys)
+                h = (p[:, 2] - z_hips) / (z_neck - z_hips)
+                full = np.interp(h, LEVELS, FULL_AT)
+                belly = np.exp(-(((h - 0.3) / 0.25) ** 2))
+                middle = np.exp(-((rel_x / MIDDLE) ** 2))
+                front = rel_y < 0  # forward is -y
+                d[:, 0] += torso * rel_x * WIDER * full * amount
+                d[:, 1] += torso * rel_y * np.where(front, (DEEPER * full + BELLY * belly) * middle, BACK * full) * amount
+            for b, k in limbs.items():
+                if b not in w:
+                    continue
+                a = point(b)
+                axis = point(b, True) - a
+                axis /= np.linalg.norm(axis)
+                radial = (p - a) - np.outer((p - a) @ axis, axis)
+                radial /= np.maximum(np.linalg.norm(radial, axis=1), 1e-6)[:, None]
+                d += (w[b] * k * amount)[:, None] * radial
+            return p + d
+
+        reshape(obj, move)
+    fuller_face(rig, objects, amount)
+
+
+def fuller_face(rig, objects, amount):
+    """Cheeks and jaw drawn wider below the eyes, most along the jaw: the face, scalp and hair the head
+    carries move alike (as lengthen_face moves them), so the hair stays outside the cheeks."""
+    face = named(objects, "Face")
+    eye = world_points(face, "EyeWhite")[:, 2].mean()
+    chin = world_points(face)[:, 2].min()
+    centre = (rig.matrix_world @ rig.data.bones[HEAD].head_local).x
+    for obj in meshes(objects):
+        weight = carried_weights(rig, obj)
+        if weight is None:
+            continue
+
+        def move(p, weight=weight):
+            t = np.clip((eye - p[:, 2]) / (eye - chin), 0, 1)  # 0 at the eyes, 1 at the chin and under
+            q = p.copy()
+            q[:, 0] = centre + (p[:, 0] - centre) * (1 + JAW * amount * np.sin(np.pi * t * 0.85) * weight)
+            return q
+
+        reshape(obj, move)
+
+
+def build_key(rig, objects):
+    """fill_out(FULLEST) kept as a shape key, BUILD_KEY, on every mesh it moves, and not applied: the
+    maker sets its weight. The moves are all in proportion to the amount, so a weight of a half is a
+    body half as full."""
+    def coords(collection, n):
+        co = np.empty(n * 3)
+        collection.foreach_get("co", co)
+        return co
+
+    saved = {}
+    for obj in meshes(objects):
+        n = len(obj.data.vertices)
+        keys = obj.data.shape_keys
+        saved[obj.name] = (coords(obj.data.vertices, n), {b.name: coords(b.data, n) for b in keys.key_blocks} if keys else {})
+    fill_out(rig, objects, FULLEST)
+    for obj in meshes(objects):
+        n = len(obj.data.vertices)
+        before, keys = saved[obj.name]
+        delta = coords(obj.data.vertices, n) - before
+        obj.data.vertices.foreach_set("co", before)
+        if obj.data.shape_keys:
+            for block in obj.data.shape_keys.key_blocks:
+                block.data.foreach_set("co", keys[block.name])
+        if np.abs(delta).max() < 1e-6:
+            obj.data.update()
+            continue
+        if obj.data.shape_keys is None:
+            obj.shape_key_add(name="Basis", from_mix=False)
+        basis = coords(obj.data.shape_keys.reference_key.data, n)
+        obj.shape_key_add(name=BUILD_KEY, from_mix=False).data.foreach_set("co", basis + delta)
+        obj.data.update()
+
+
 # ---- export ----
 
 def drop_springs(rig):
@@ -799,6 +928,7 @@ def build(entry):
     prune_morphs(rig, objects)
     trousers(rig, objects)
     grow_up(rig, objects, entry["gender"])
+    fill_out(rig, objects, BUILDS[entry.get("build", "slim")])
     dress(entry, objects)
     for image in list(bpy.data.images):
         if image.users == 0:

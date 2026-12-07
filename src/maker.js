@@ -6,12 +6,16 @@ import { createLoader } from "./vrm.js";
  * The avatar maker's parts (avatars/build_kit.py): a body without hair, a hairstyle bound to its
  * bones, and the colours of skin, hair, eyes and top set on the materials.
  *
- * kit.json names the bodies, the hairstyles and the colours offered; the parts sit beside it as
- * {body}.vrm and {body}/{hair}.vrm. A made avatar is a recipe:
- *   { body, hair, skin, hairColor, eyes, top }     ids from kit.json, colours as "#rrggbb"
+ * kit.json names the bodies, the builds, the hairstyles and the colours offered; the parts sit
+ * beside it as {body}.vrm and {body}/{hair}.vrm. A made avatar is a recipe:
+ *   { body, build, hair, skin, hairColor, eyes, top }     ids from kit.json, colours as "#rrggbb"
+ * A build is how full the body is drawn: the weight of the "build" shape key every part carries
+ * (build_kit.py), set before the body is measured for signing (shape()). A recipe saved before
+ * there were builds has none, and is slim.
  */
 
 const HAIR = "maker-hair"; // the group the hairstyle hangs in
+const BUILD_KEY = "build"; // the shape key of a build (avatars/build_avatars.py BUILD_KEY)
 const hairCalls = new WeakMap(); // per avatar, the latest wearHair()
 
 export async function loadKit(url) {
@@ -26,8 +30,10 @@ export async function loadKit(url) {
 export function recipeOf(kit, recipe = {}) {
   const pick = (key, ids) => (ids.includes(recipe[key]) ? recipe[key] : kit.default[key]);
   const colour = (key) => (/^#[0-9a-f]{6}$/i.test(recipe[key] ?? "") ? recipe[key].toLowerCase() : kit.default[key]);
+  const builds = (kit.builds ?? []).map((b) => b.id);
   return {
     body: pick("body", kit.bodies.map((b) => b.id)),
+    ...(builds.length ? { build: builds.includes(recipe.build) ? recipe.build : (kit.default.build ?? builds[0]) } : {}),
     hair: pick("hair", kit.hair.map((h) => h.id)),
     skin: colour("skin"),
     hairColor: colour("hairColor"),
@@ -100,9 +106,23 @@ export async function wearHair(vrm, kit, recipe) {
     mesh.frustumCulled = false;
     group.add(mesh);
   }
+  shape(group, kit, recipe);
   VRMUtils.deepDispose(gltf.scene);
   vrm.scene.add(group);
   return true;
+}
+
+/**
+ * Draw the avatar (or a part of it) as full as the recipe's build: the weight of the "build" shape
+ * key on every mesh that has one. A body changes with its build, so the player measures it after
+ * this (player.loadAvatar's `shape`); a hairstyle put on later takes it as it is put on.
+ */
+export function shape(root, kit, recipe) {
+  const weight = kit.builds?.find((b) => b.id === recipe.build)?.weight ?? 0;
+  root.traverse?.((obj) => {
+    const i = obj.morphTargetDictionary?.[BUILD_KEY];
+    if (i !== undefined && obj.morphTargetInfluences) obj.morphTargetInfluences[i] = weight;
+  });
 }
 
 const KINDS = [
@@ -191,7 +211,7 @@ export function randomRecipe(kit, seed = newSeed(), { natural = false } = {}) {
   const any = (list) => list[Math.floor(random() * list.length)];
   const hex = (list) => any(list).hex;
   const hairColors = natural ? kit.hairColor.filter((c) => !DYED.has(c.name)) : kit.hairColor;
-  return {
+  const recipe = {
     body: any(offered(kit.bodies)).id,
     hair: any(kit.hair).id,
     skin: hex(kit.skin),
@@ -199,4 +219,19 @@ export function randomRecipe(kit, seed = newSeed(), { natural = false } = {}) {
     eyes: hex(kit.eyes),
     top: hex(kit.top),
   };
+  // drawn last, so a seed gives the look it gave before there were builds, in some build
+  const builds = offered(kit.builds ?? []);
+  if (builds.length) recipe.build = shared(builds, random()).id;
+  return recipe;
+}
+
+/** The item a number in [0, 1) falls on, each item taking its `share` of the line (equal without). */
+function shared(items, x) {
+  const total = items.reduce((sum, item) => sum + (item.share ?? 1), 0);
+  let at = x * total;
+  for (const item of items) {
+    at -= item.share ?? 1;
+    if (at < 0) return item;
+  }
+  return items[items.length - 1];
 }

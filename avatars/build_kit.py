@@ -158,6 +158,7 @@ def build(body):
     ba.prune_morphs(rig, objects)
     ba.trousers(rig, objects)
     ba.grow_up(rig, objects, gender)
+    ba.build_key(rig, objects)
     dress_neutral(objects, body)
     for image in list(bpy.data.images):
         if image.users == 0:

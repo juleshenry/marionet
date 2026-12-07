@@ -128,6 +128,16 @@ export function applyRestPose(vrm) {
   const s = axisSign(vrm);
   if (left) left.rotation.z -= s * REST_ARM;
   if (right) right.rotation.z += s * REST_ARM;
+  // A body fuller than the sample's hangs its arms further out (src/body.js restOpening),
+  // measured as it stands with its arms down.
+  const arms = armRetargeters.get(vrm);
+  if (arms?.opening) {
+    vrm.humanoid.update();
+    vrm.scene.updateMatrixWorld(true);
+    const open = arms.opening();
+    if (left) left.rotation.z += s * (open.leftUpperArm?.[2] ?? 0);
+    if (right) right.rotation.z += s * (open.rightUpperArm?.[2] ?? 0);
+  }
   // Re-base Aim/Roll sleeve helpers on the arms-down rest, not the T-pose bind.
   vrm.humanoid.update();
   vrm.nodeConstraintManager?.setInitState?.();

@@ -9,6 +9,12 @@
  *     in front and behind, where an arm half in is hidden). The trunk low on the hips, where the
  *     hands hang at rest, is left out, as the player's clearance leaves it. 1 cm short is an arm
  *     into the body; 3 cm deep in it.
+ *   fingers: how deep the thumb and fingers go into the trunk, neck or head: each digit's joints
+ *     past the knuckle and its tip (the distal bone's 0.85 past its end), the deepest of them.
+ *     The hand's middle line can be clear while a thumb held across it is in the chest (Argentine
+ *     LEY's open hand on a fuller chest, Brazilian CORAÇÃO's fingers 5 cm in, 2026-12-04). A
+ *     fingertip resting on the skin has its middle half a centimetre out; 1 cm in is a finger
+ *     into the body, 3 cm deep in it.
  *   arms: how near the middle lines of the two arms come (upper arms and forearms), less the
  *     two arms' thickness (ARM): under 0, one arm is in the other.
  *   handArm: how near either hand's middle line comes to the other arm, less their thickness.
@@ -31,6 +37,8 @@
  *        node scripts/check_arms.mjs --ids bzs/signpuddle/esse,…   those signs only
  *        node scripts/check_arms.mjs --summary data/runs/arms-*.jsonl   the table of runs already made
  *        [--languages bzs,gsg] [--fps 15] [--clips clips,data/clips/converted]   (the clips as baked, not as drawn)
+ *        [--as m-latino]   every sign of the sample on that signer (avatars/out/{id}.vrm), not its
+ *                          own: a signer rebuilt (another build, roster.json) checked before it draws
  *        [--code .old-src]   play the clips with the player in that folder (a copy of src/ as it
  *                            was, to compare): the measuring is src/body.js's all the same
  */
@@ -47,7 +55,7 @@ const opt = (name, fallback) => (argv.includes(name) ? argv[argv.indexOf(name) +
 // thresholds, cm: [half in, all in]
 const BODY = [-1, -3];
 const BETWEEN = [-1, -2.5];
-const MEASURES = { upperArm: BODY, forearm: BODY, wrist: BODY, hand: BODY, arms: BETWEEN, handArm: BETWEEN, elbowFlip: [-8, -15], wing: [-3, -8] };
+const MEASURES = { upperArm: BODY, forearm: BODY, wrist: BODY, hand: BODY, fingers: BODY, arms: BETWEEN, handArm: BETWEEN, elbowFlip: [-8, -15], wing: [-3, -8] };
 
 function summary(rows) {
   const n = rows.length;
@@ -67,6 +75,8 @@ function summary(rows) {
   const into = ["upperArm", "forearm", "wrist", "arms", "handArm"];
   const bad = rows.filter((r) => into.some((m) => r.worst[m] && r.worst[m].gap < MEASURES[m][0])).length;
   lines.push(`an arm into the body or the other arm (${into.join(", ")}): ${pct(bad)} (${bad})`);
+  const fingers = rows.filter((r) => r.worst.fingers && r.worst.fingers.gap < MEASURES.fingers[0]).length;
+  lines.push(`a thumb or finger into the body (fingers): ${pct(fingers)} (${fingers})`);
   return lines.join("\n");
 }
 
@@ -111,6 +121,8 @@ else if (argv.includes("--signs")) {
   }
   signs = signs.slice(0, Number(opt("--signs", 1000)));
 }
+const as = opt("--as", null);
+if (as) signs = signs.map((s) => ({ ...s, avatar: as }));
 const avatars = [...new Set(signs.map((s) => s.avatar))].sort();
 const mine = shard ? avatars.filter((_, i) => i % shard[1] === shard[0]) : avatars;
 signs = signs.filter((s) => mine.includes(s.avatar));
@@ -160,6 +172,14 @@ async function measure({ avatar, clips, fps, code }) {
     wrist: ["LowerArm", "Hand", [1]],
     hand: ["Hand", "MiddleProximal", [0.5, 1]],
   };
+  // per digit, the joints past the knuckle; the tip is past the last
+  const DIGITS = {
+    Thumb: ["ThumbProximal", "ThumbDistal"],
+    Index: ["IndexIntermediate", "IndexDistal"],
+    Middle: ["MiddleIntermediate", "MiddleDistal"],
+    Ring: ["RingIntermediate", "RingDistal"],
+    Little: ["LittleIntermediate", "LittleDistal"],
+  };
   const results = [];
   let restWorst = Infinity;
   for (const { id, clip } of clips) {
@@ -188,6 +208,17 @@ async function measure({ avatar, clips, fps, code }) {
             const gap = s.d - body.room(s.n);
             if (f === 0 && part !== "hand") restWorst = Math.min(restWorst, gap * 100);
             note(part, gap, t, phase, { side, body: s.part });
+          }
+        }
+      }
+      for (const side of ["right", "left"]) {
+        for (const [digit, [mid, end]] of Object.entries(DIGITS)) {
+          const a = at(side + mid);
+          const b = at(side + end);
+          if (!a || !b) continue;
+          for (const p of [a, b, b.clone().addScaledVector(b.clone().sub(a), 0.85)]) {
+            const s = solid.signed(p, P0, true);
+            if (s.d !== Infinity) note("fingers", s.d, t, phase, { side, digit, body: s.part });
           }
         }
       }
@@ -225,7 +256,7 @@ async function measure({ avatar, clips, fps, code }) {
     const shown = vrmMod.retargetedClip?.(v, clip);
     const did = shown?.retargeted
       ? {
-          ...Object.fromEntries(Object.entries(shown.retargeted).map(([side, r]) => [side, { miss: r.missCm, lift: r.liftCm ?? 0, back: r.backCm ?? null, ...(r.rise && { rise: r.riseCm }) }])),
+          ...Object.fromEntries(Object.entries(shown.retargeted).map(([side, r]) => [side, { miss: r.missCm, lift: r.liftCm ?? 0, back: r.backCm ?? null, ...(r.rise && { rise: r.riseCm }), ...(r.on && { on: r.on }), ...(r.near && { near: r.near }), ...(r.broughtCm != null && { brought: r.broughtCm }) }])),
           parted: (shown.separated?.length ?? 0) + (shown.separatedBack?.length ?? 0),
         }
       : null;

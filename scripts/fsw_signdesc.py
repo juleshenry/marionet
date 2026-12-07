@@ -44,6 +44,7 @@ Needs data/raw/sgn4.spml (see ingest_signpuddle.py) and data/raw/fonts/SuttonSig
 from __future__ import annotations
 
 import argparse
+import os
 import collections
 import functools
 import json
@@ -51,6 +52,9 @@ import math
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fsw_read as R  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SPML = ROOT / "data/raw/sgn4.spml"
@@ -118,11 +122,17 @@ def parse_sign(fsw: str) -> dict | None:
         syms.append({"key": key, "base": int(key[1:4], 16), "fill": int(key[4], 16), "rot": int(key[5], 16),
                      "x": int(x), "y": int(y), "cx": int(x) + w / 2, "cy": int(y) + h / 2, "w": w, "h": h})
     if order:
-        rank = {}
+        # each symbol takes the next place its key has in the spelling (TOAST spells S15a00 twice)
+        places = collections.defaultdict(list)
         for i, k in enumerate(order):
-            rank.setdefault(k, i)
-        syms.sort(key=lambda s: rank.get(s["key"], 99))
-    return {"symbols": syms}
+            places[k].append(i)
+        for s in syms:
+            s["order"] = places[s["key"]].pop(0) if places[s["key"]] else 99
+        syms.sort(key=lambda s: s["order"])
+    else:
+        for i, s in enumerate(syms):
+            s["order"] = i
+    return {"symbols": syms, "spelled": bool(order)}
 
 
 def read_spml(path: Path) -> list[dict]:
@@ -228,7 +238,7 @@ def features(sign: dict) -> dict:
     at = (dom["cx"], dom["cy"]) if dom else (500, 500)
     head = min(heads, key=lambda h: math.hypot(h["cx"] - at[0], h["cy"] - at[1])) if heads else None
     f = {"hands": hands, "right": right, "left": left, "head": head, "mouthing": len(heads) >= 2, "arrows": arrows,
-         "contacts": contacts, "fingermoves": fingermoves, "trunk": trunk, "dom": dom}
+         "contacts": contacts, "fingermoves": fingermoves, "trunk": trunk, "dom": dom, "spelled": sign.get("spelled", False)}
     if dom and f["head"]:
         hd = f["head"]
         f["rel"] = ((dom["cx"] - hd["cx"]) / hd["w"], (dom["cy"] - hd["cy"]) / hd["h"])
@@ -295,7 +305,7 @@ def below_shoulders(f: dict) -> bool:
     return bool(lines and f["dom"]) and f["dom"]["cy"] > min(t["cy"] for t in lines)
 
 
-def location(f: dict, learnt: dict) -> str:
+def location(f: dict, learnt: dict, handed_as: str | None = None) -> str:
     if f.get("rel") is not None:
         x, y = f["rel"]
         near = sorted(learnt["places"], key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)[:9]
@@ -315,7 +325,7 @@ def location(f: dict, learnt: dict) -> str:
             place = None  # under a row of mouthed faces, a hand that does not touch one is below them
         if place and (place not in ("weak-hand", "forearm") or f["left"]):
             return place
-    if f["left"] and handed(f) == "2h-asymmetric":
+    if f["left"] and (handed_as or handed(f)) == "2h-asymmetric":
         r, l = f["dom"], f["left"][0]
         if math.hypot(r["cx"] - l["cx"], r["cy"] - l["cy"]) <= 1.7 * max(r["h"], l["h"]):
             return "weak-hand"
@@ -324,7 +334,7 @@ def location(f: dict, learnt: dict) -> str:
     return "neutral-space"
 
 
-def convert(fsw: str, gloss: str, language: str, learnt: dict) -> dict | None:
+def convert_v1(fsw: str, gloss: str, language: str, learnt: dict) -> dict | None:
     sign = parse_sign(fsw)
     if not sign:
         return None
@@ -357,6 +367,349 @@ def convert(fsw: str, gloss: str, language: str, learnt: dict) -> dict | None:
     return desc
 
 
+
+NUMBER_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                          "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+NUMBER_WORDS.update({w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())})
+
+
+def gloss_number(gloss: str) -> int | None:
+    """A gloss that is a number of two digits or more, in figures or in English words (FIFTY-EIGHT, ONE-HUNDRED-FOUR)."""
+    g = gloss.strip().lower()
+    if re.fullmatch(r"\d{2,}", g):
+        return int(g)
+    parts = [p for p in re.split(r"[\s\-]+", g) if p and p != "and"]
+    if not parts or not all(p in NUMBER_WORDS or p in ("hundred", "thousand") for p in parts):
+        return None
+    total = cur = 0
+    for p in parts:
+        if p == "hundred":
+            cur = max(cur, 1) * 100
+        elif p == "thousand":
+            total, cur = total + max(cur, 1) * 1000, 0
+        else:
+            cur += NUMBER_WORDS[p]
+    n = total + cur
+    return n if n >= 10 else None
+
+
+def sequence_of_shapes(f: dict, gloss: str) -> list[dict] | None:
+    """One hand making shape after shape: a number of two digits and more (24 is a 2 and then a 4, written
+    side by side), or a word spelled letter by letter (DEC), its letters in a row or, as most writers of
+    ASL and Libras set them, in a column (GENESIS, Libras BABA), read in the order the sign's spelling gives
+    (PARE) or else left to right or top to bottom. None where the hands are two hands: a hand drawn mirrored
+    is the left (BSL spells with both hands: PARENTS), and so is one a contact is drawn between (Czech INDEX).
+    Until 2026-12-06 a column was read as its first and last letter (RESIDENCE: R, then E) and a word
+    kept its first four letters."""
+    hands = f["hands"]
+    if len(hands) < 2 or any(h["rot"] >= 8 for h in hands):
+        return None
+    if gloss_number(gloss) is not None:
+        return sorted(hands, key=lambda h: (h["order"], h["cx"]))
+    if len(hands) < 3 or f["arrows"] or f["contacts"] or len({h["base"] for h in hands}) < 2:
+        return None
+    wide = max(h["cx"] for h in hands) - min(h["cx"] for h in hands)
+    tall = max(h["cy"] for h in hands) - min(h["cy"] for h in hands)
+    first = (lambda h: h["order"]) if f.get("spelled") else (lambda h: 0)
+    if tall < 25:
+        return sorted(hands, key=lambda h: (first(h), h["cx"]))
+    if wide < 25:
+        return sorted(hands, key=lambda h: (first(h), h["cy"]))
+    return None
+
+
+def movements_of(arrows: list[dict], right_hand: bool) -> list[dict]:
+    """The IR movements an arrow or two of one hand say: a path and its way, a wrist's nod, a forearm's
+    turn, a circle, each as many times as the arrow is drawn."""
+    out = []
+    for a in arrows:
+        i = R.info(a["base"])
+        d = R.arrow_direction(a, right_hand)
+        k, n = i["kind"], i["count"]
+        if k in ("straight", "diagonal", "travel"):
+            m = {"type": "linear", "direction": d}
+            if n > 1:
+                m["reps"] = n
+        elif k in ("back-and-forth", "zigzag"):
+            m = {"type": "linear", "direction": d, "reps": max(n, 2)}
+        elif k == "flex":
+            m = {"type": "nod", "reps": n}
+        elif k == "curve":
+            m = {"type": "arc", "direction": d}
+        elif k == "hump":
+            m = {"type": "arc", "direction": d, **({"reps": n} if n > 1 else {})}
+        elif k in ("loop", "circle", "spiral"):
+            m = {"type": "circle", "reps": max(n, 2)}
+        elif k == "rotation":
+            m = {"type": "twist", "reps": n}
+        elif k == "shake":
+            m = {"type": "twist", "reps": 3}
+        else:
+            continue
+        if m.get("reps") == 1:
+            del m["reps"]
+        same = next((o for o in out if o["type"] == m["type"] and o.get("direction") == m.get("direction")), None)
+        if same:  # the same arrow drawn twice is the movement twice
+            same["reps"] = max(same.get("reps", 1) + 1, 2)
+            continue
+        out.append(m)
+    return out[:2]
+
+
+def changes_of(syms: list[dict], learnt: dict, start_shape: str, has_path: bool) -> list[dict]:
+    """A hand drawn again is where it ends: another handshape, or the palm turned."""
+    if len(syms) < 2:
+        return []
+    a, b = syms[0], syms[-1]
+    if b["base"] != a["base"]:
+        shape = handshape_of(b["base"], learnt)
+        if shape != start_shape:
+            return [{"type": "change", "handshape": shape}]
+        return []
+    if (a["fill"], a["rot"] % 8) != (b["fill"], b["rot"] % 8):
+        palm, fingers, _ = hand_directions(b)
+        p0, f0, _ = hand_directions(a)
+        if (palm, fingers) != (p0, f0) and abs(cos_dirs(palm, fingers)) <= 0.5:
+            return [{"type": "change", "palm": palm, "fingers": fingers}]
+    return []
+
+
+def cos_dirs(a: str, b: str) -> float:
+    pa, pb = a.split("+"), b.split("+")
+    dot = sum(1 if p in pb else -1 if R.OPPOSITE[p] in pb else 0 for p in pa)
+    return dot / math.sqrt(len(pa) * len(pb))
+
+
+def moved_to(syms: list[dict]) -> str | None:
+    """Where a hand drawn twice in the same shape goes, with no arrow: on the page, up, down or sideways."""
+    if len(syms) < 2:
+        return None
+    a, b = syms[0], syms[-1]
+    dx, dy = b["cx"] - a["cx"], b["cy"] - a["cy"]
+    if math.hypot(dx, dy) < 1.2 * max(a["h"], a["w"]):
+        return None
+    right = a["rot"] < 8
+    x = dx if right else -dx
+    return R._label({"ipsi": max(x, 0), "contra": max(-x, 0), "up": max(-dy, 0), "down": max(dy, 0)})
+
+
+def near_hand(sym: dict, hand: dict, k: float = 1.3) -> bool:
+    return R.dist(sym, hand) <= k * max(hand["w"], hand["h"], 20)
+
+
+# Where a symmetric sign's other hand is held apart from the dominant one: in front of the body. At the face
+# the hand below came up across it (NACHDENKEN, the other forearm over the face, 2026-12-06).
+APART_AT = {"neutral-space", "chest", "chest-front", "belly"}
+
+
+def held_apart(r: dict, l: dict) -> dict | None:
+    """Two hands of a symmetric or alternating sign written one above the other, upright (the wall plane):
+    where the other hand is held from the dominant one, in centimetres: six for a hand's height of the page
+    between them, 6 to 10 (JOY's and ENJOY's hands on the chest, CLIMB's); at 16 the lower arm hung at the
+    hips (HOMOZIGOTOS, 2026-12-06), the dominant hand staying where its place is. Mirrored at one
+    height they had met and crossed in the middle (2026-12-06). None for hands side by side or on a
+    diagonal, or flat, where up the page is out from the body. Only in front of the body (APART_AT)."""
+    if r["fill"] >= 3 or l["fill"] >= 3:
+        return None
+    dx, dy = abs(r["cx"] - l["cx"]), l["cy"] - r["cy"]
+    if abs(dy) <= dx:
+        return None
+    cm = min(10, max(6, round(abs(dy) / max(r["h"], l["h"], 1) * 3) * 2))
+    return {"down" if dy > 0 else "up": cm}
+
+
+def body_touch(r: dict, l: dict, contacts: list[dict], hands: int) -> bool:
+    """Two hands each beside a contact of their own touch the body (ENJOY, VACATION), unless more hands are
+    drawn than two (a path in positions: FIELDS, PROBLEM, BISCUIT), the contacts are of a hand between two
+    surfaces, or the hands touch each other: side by side and close (SHOES's fists, a touch over each), a
+    contact between hands side by side (fingers rubbing, MATIÈRE), a star between hands one above the other
+    (one striking the other, EDIFICAR, CORRECT). Rubs beside hands one above the other are on the body
+    (JOY, RELIEF, ENJOY)."""
+    if hands != 2 or any(R.info(c["base"]).get("between") for c in contacts):
+        return False
+    dx, dy = abs(r["cx"] - l["cx"]), abs(r["cy"] - l["cy"])
+    d = math.hypot(dx, dy)
+    if dy > dx:
+        return all(R.info(c["base"])["kind"] == "rub" for c in contacts)
+    if d <= 1.3 * max(r["w"], l["w"]):
+        return False
+    ux, uy = (l["cx"] - r["cx"]) / d, (l["cy"] - r["cy"]) / d
+    for c in contacts:
+        t = ((c["cx"] - r["cx"]) * ux + (c["cy"] - r["cy"]) * uy) / d
+        perp = abs((c["cx"] - r["cx"]) * uy - (c["cy"] - r["cy"]) * ux)
+        if (0.1 < t < 0.9 and perp < 0.4 * d) or 0.25 < t < 0.75:
+            return False  # between them, or above or below the middle of the two (NAGER's stars, AARON's)
+    return True
+
+
+def convert(fsw: str, gloss: str, language: str, learnt: dict) -> dict | None:
+    sign = parse_sign(fsw)
+    if not sign:
+        return None
+    syms = sign["symbols"]
+    if not syms:
+        return None
+    if max(s["x"] + s["w"] for s in syms) - min(s["x"] for s in syms) > 250:
+        return None  # a phrase or a mouthed sentence written as one sign
+    f = features(sign)
+    if not f["dom"]:
+        return None
+    src = {"dataset": "signpuddle", "fsw": fsw}
+
+    shapes = sequence_of_shapes(f, gloss)
+    if shapes:
+        first = shapes[0]
+        palm, fingers, _ = hand_directions(first)
+        f1 = dict(f, right=[first], left=[], dom=first)
+        f1["rel"] = f.get("rel")
+        letter = lambda base: SPELLED_LETTERS.get(f"{base:03x}") or handshape_of(base, learnt)
+        dom = {"handshape": letter(first["base"]), "palm": palm, "fingers": fingers,
+               "location": location(f1, learnt, "1h"), "movement": []}
+        prev = dom["handshape"]
+        for h in shapes[1:]:
+            shape = letter(h["base"])
+            if shape != prev:
+                dom["movement"].append({"type": "change", "handshape": shape})
+                prev = shape
+        return {"schema": "marionet.signdesc/v0", "language": language, "gloss": gloss.upper(), "handed": "1h",
+                "dominant": dom, "source": src}
+
+    right, left = f["right"], f["left"]
+    dom_sym = right[0]
+    right_hand = dom_sym["rot"] < 8
+    arrows = [s for s in syms if R.info(s["base"])["cls"] == "arrow"]
+    contacts = [s for s in syms if R.info(s["base"])["cls"] == "contact"]
+    fingermoves = [s for s in syms if R.info(s["base"])["cls"] == "finger"]
+    dynamics = {R.info(s["base"])["kind"] for s in syms if R.info(s["base"])["cls"] == "dynamic"}
+    limbs = [s for s in syms if R.within(s["base"], R.LIMB)]
+    two = bool(left)
+    if two:
+        hands_drawn = right[:1] + left[:1]
+        r_arrows = [a for a in arrows if R.owner(a, hands_drawn) in ("right", "both")]
+        l_arrows = [a for a in arrows if R.owner(a, hands_drawn) in ("left", "both")]
+    else:
+        r_arrows, l_arrows = arrows, []
+
+    # how the two hands go together
+    handed_as = "1h"
+    each = False
+    if two:
+        l0 = left[0]
+        # a contact by each hand and not between them: both hands touch the body (JOY, HAVE)
+        own = lambda c, h, o: R.dist(c, h) < R.dist(c, o) and near_hand(c, h, 1.2) and not near_hand(c, o, 0.9)
+        each = any(own(c, dom_sym, l0) for c in contacts) and any(own(c, l0, dom_sym) for c in contacts)
+        if (not each and len(contacts) == 2 and contacts[0]["base"] == contacts[1]["base"]
+                and R.info(contacts[0]["base"])["kind"] == "rub" and not R.info(contacts[0]["base"])["between"]):
+            # two rubs, one beside each hand (JOY, ENJOY, APPRECIATE: the hands one above the other, the upper
+            # hand's rub between them): each hand rubs the body. Not two stars, which between two hands are
+            # the hands striking each other (CORRECT, DEZELFDE), 2026-12-06
+            c, d = contacts
+            mine = R.dist(c, dom_sym) + R.dist(d, l0)
+            theirs = R.dist(c, l0) + R.dist(d, dom_sym)
+            each = min(mine, theirs) < 0.7 * max(mine, theirs) and all(
+                near_hand(x, h, 1.2) for x, h in ((c, dom_sym), (d, l0)) if mine <= theirs) and all(
+                near_hand(x, h, 1.2) for x, h in ((c, l0), (d, dom_sym)) if theirs < mine)
+        r_moves = bool(r_arrows) or any(near_hand(m, dom_sym) for m in fingermoves) or each
+        l_moves = bool(l_arrows) or ("simultaneous" in dynamics and r_moves) or each
+        stacked = (abs(dom_sym["cy"] - l0["cy"]) > abs(dom_sym["cx"] - l0["cx"])
+                   and R.dist(dom_sym, l0) <= 1.7 * max(dom_sym["h"], l0["h"]))
+        between = any(R.dist(c, dom_sym) + R.dist(c, l0) <= 1.6 * R.dist(dom_sym, l0) + 30 for c in contacts)
+        alternating = bool({"alternating", "every-other"} & dynamics) or any(
+            R.owner(a) == "both" and R.info(a["base"])["alternating"] for a in arrows) or (
+            # each hand going back and forth: by turns (EXPLAIN, WHICH, RACE)
+            any(R.info(a["base"])["alternating"] for a in r_arrows if a not in l_arrows)
+            and any(R.info(a["base"])["alternating"] for a in l_arrows if a not in r_arrows))
+        if r_moves and l_moves:
+            ra = next((a for a in r_arrows if a not in l_arrows), None)
+            la = next((a for a in l_arrows if a not in r_arrows), None)
+            if ra and la and R.info(ra["base"])["plane"] == R.info(la["base"])["plane"]:
+                # up against down, or out against in, on the page: the hands take turns
+                alternating = alternating or R.opposite(R.arrow_direction(ra, True), R.arrow_direction(la, True))
+            handed_as = "2h-alternating" if alternating else "2h-symmetric"
+        elif (not r_moves and not l_moves and not stacked and dom_sym["base"] == l0["base"]
+              and R.dist(dom_sym, l0) > 0.9 * max(dom_sym["w"], l0["w"], dom_sym["h"], l0["h"])):
+            handed_as = "2h-symmetric"  # side by side and apart, the same shape: touching each other (LICENSE) or not
+        else:
+            handed_as = "2h-asymmetric"
+        if handed_as != "2h-asymmetric" and group_of(dom_sym["base"]) != group_of(l0["base"]):
+            handed_as = "2h-asymmetric"
+
+    palm, fingers, _ = hand_directions(dom_sym)
+    shape = handshape_of(dom_sym["base"], learnt)
+    where = location(f, learnt, handed_as)
+    if two and each and handed_as != "2h-asymmetric" and where == "neutral-space" and body_touch(dom_sym, left[0], contacts, len(f["hands"])):
+        # each hand touching on its own and no head drawn: the hands touch the body, at the chest (ENJOY,
+        # TIRED, CLOTHES, VACATION), where they had stayed in the air (2026-12-06)
+        where = "chest"
+    nondominant = None
+    if handed_as == "2h-asymmetric":
+        l0 = left[0]
+        # on the other hand where drawn close to it, above, below or beside it (WORK's fists side by side)
+        close = R.dist(dom_sym, l0) <= 1.5 * max(dom_sym["h"], dom_sym["w"], l0["h"], l0["w"])
+        touching = any(near_hand(c, l0, 1.2) for c in contacts)
+        if (close or touching) and REGION.get(where) != "face":
+            where = "weak-hand"
+        npalm, nfingers, _ = hand_directions(l0)
+        nondominant = {"handshape": handshape_of(l0["base"], learnt), "palm": npalm, "fingers": nfingers}
+    elif handed_as != "1h":
+        l0 = left[0]
+        npalm, nfingers, _ = hand_directions(l0)
+        nondominant = {"handshape": handshape_of(l0["base"], learnt), "palm": npalm, "fingers": nfingers}
+    if limbs and any(near_hand(l, dom_sym, 2.5) for l in limbs) and REGION.get(where) != "face":
+        limb = min(limbs, key=lambda l: R.dist(l, dom_sym))
+        where = "upper-arm" if dom_sym["cy"] < limb["y"] + limb["h"] * 0.45 else "forearm"
+        handed_as = "2h-asymmetric"
+        nondominant = nondominant or {"handshape": "S"}
+        nondominant["location"] = "base-hand"
+
+    moves = movements_of(r_arrows, right_hand)
+    # contacts: a touch alone is a tap; a touch after the path is where the path arrives
+    mine = [c for c in contacts if not two or handed_as == "2h-asymmetric" or near_hand(c, dom_sym, 2.0)] or contacts
+    if mine:
+        c0 = min(mine, key=lambda c: c["order"])
+        ci = R.info(c0["base"])
+        if not moves:
+            if ci["kind"] == "rub":
+                moves = [{"type": "circle", "reps": 2}]
+            elif ci["kind"] in ("touch", "strike", "brush", "grasp", "surface"):
+                moves = [{"type": "tap", **({"reps": ci["count"]} if ci["count"] > 1 else {})}]
+        else:
+            m0 = moves[0]
+            after = sign["spelled"] and all(c["order"] > a["order"] for c in mine for a in r_arrows[:1])
+            if (ci["kind"] in ("touch", "strike") and after and not near_hand(c0, dom_sym, 1.0)
+                    and m0["type"] in ("linear", "arc") and m0.get("direction")):
+                m0["contact"] = "end"
+            elif ci["count"] > 1 and m0["type"] in ("linear", "arc") and "reps" not in m0:
+                m0["reps"] = 2
+    # finger movements near the hand change its shape
+    fm = [m for m in fingermoves if not two or near_hand(m, dom_sym, 2.0)]
+    ends = changes_of(right, learnt, shape, bool(moves))
+    if any("palm" in e for e in ends):
+        # a forearm's turn drawn with the hand where it ends is the palm turning, once
+        moves = [m for m in moves if m["type"] != "twist"]
+    if not ends and fm:
+        i = R.info(fm[0]["base"])
+        to = R.finger_change(i["kind"], shape)
+        if to:
+            ends = [{"type": "change", "handshape": to, **({"reps": 2} if i["count"] > 1 or i["kind"] == "hinge" else {})}]
+        elif i["kind"] == "finger-contact" and not moves:
+            moves = [{"type": "tap"}]
+    if not moves and not ends:
+        way = moved_to(right)
+        if way:
+            moves = [{"type": "linear", "direction": way}]
+    dom = {"handshape": shape, "palm": palm, "fingers": fingers, "location": where, "movement": moves + ends}
+    if handed_as in ("2h-symmetric", "2h-alternating") and nondominant and where in APART_AT:
+        apart = held_apart(dom_sym, left[0])
+        if apart and nondominant.get("palm"):
+            nondominant["offset"] = apart
+    desc = {"schema": "marionet.signdesc/v0", "language": language, "gloss": gloss.upper(), "handed": handed_as,
+            "dominant": dom, "source": src}
+    if handed_as != "1h" and nondominant:
+        desc["nondominant"] = nondominant
+    return desc
+
+
 def choose(convs: list[dict]) -> dict:
     """Of a gloss's variants, the one most like the others: SignPuddle's first is often a rarer form."""
     keys = lambda c: (c["dominant"]["handshape"], c["handed"].split("-")[0], c["dominant"]["location"],
@@ -378,9 +731,28 @@ MANUAL_SHAPES = {
 }
 
 
+# Symbols whose name says the shape and the learnt table says another: learning pairs a SignPuddle sign with an
+# ASL-LEX sign by gloss, and a variant or a number sign under the same gloss can outvote the symbol (2026-12-06).
+# HAND-CIRCLE INDEX RING LITTLE is the 8 (the middle finger on the thumb), learnt as 1 from number signs;
+# HAND-FIST INDEX MIDDLE RING is W, learnt as 5; HAND-FIST THUMB BETWEEN INDEX MIDDLE is T, learnt as baby_o;
+# the hinges (fingers straight, bent at the knuckles) are bent B, learnt as flat_b, 8 or C. On the 405 ASL
+# signs scored (held out of the learning) the shape went from 75.1% to 78.0% right, its family 83.7% to 84.9%.
+# In a word spelled letter by letter, the letters these symbols are in every one-handed alphabet of the
+# puddles (each puddle's own letter signs: ASL, Libras, LSQ, DGS, Honduran, Tunisian): two fingers and three
+# bent at the knuckle over the thumb, N and M, which the table learnt from ASL-LEX reads as H and 8
+# (CLEMENT had been C-L-E-8-E-H-T). Elsewhere they are a bent H and three fingers bent, and stay as read.
+SPELLED_LETTERS = {"119": "N", "18d": "M"}
+NAMED_SHAPES = {"1bb": "8", "186": "W", "1fb": "T", "17d": "bent_b", "180": "bent_b", "182": "bent_b", "14b": "bent_b",
+                # (2026-12-06) FIST INDEX MIDDLE BENT and FIST INDEX MIDDLE THUMB BENT are the bent V (STEAL's
+                # end), read V and 1; HINGE INDEX MIDDLE RING CONJOINED is the M of every alphabet, read 8;
+                # HINGE INDEX THUMB OPEN an open beak (CROW, CLOSE-EYES before it shuts), read G, which is closed;
+                # CLAW the bent 5, read a flat hand
+                "110": "bent_v", "122": "bent_v", "18d": "M", "1ee": "baby_c", "166": "curved_5"}
+
+
 def handshape_of(base: int, learnt: dict) -> str:
     key = f"{base:03x}"
-    return (learnt["shapes"].get(key) or MANUAL_SHAPES.get(key)
+    return (NAMED_SHAPES.get(key) or learnt["shapes"].get(key) or MANUAL_SHAPES.get(key)
             or learnt["groups"].get(f"{group_of(base):03x}") or "5")
 
 
@@ -411,7 +783,9 @@ def puddle_index(entries: list[dict]) -> dict[str, list[str]]:
 
 
 def first_fsw(sign: dict, idx: dict) -> list[str]:
-    for k in sorted(gloss_keys(sign), key=len):
+    # shortest key first, ties by the key: a set's order changes with the run's hash seed, and with it the
+    # score moved by half a point (shape 77.8% to 78.3% on the same code, 2026-12-06)
+    for k in sorted(gloss_keys(sign), key=lambda k: (len(k), k)):
         if k in idx:
             return idx[k]
     return []
@@ -476,6 +850,26 @@ def move_class(sign: dict) -> str:
             "twist": "none", "whisker": "linear"}.get(t, t)
 
 
+def move_type(sign: dict) -> str:
+    """The first movement as the player plays it: a path, an arc, a circle, a tap, a nod, a twist, a change."""
+    moves = sign["dominant"].get("movement", [])
+    if not moves:
+        return "none"
+    t = moves[0]["type"]
+    return {"move": "linear", "present": "linear", "hook": "arc", "trace": "linear", "whisker": "linear"}.get(t, t)
+
+
+def repeated(sign: dict) -> bool:
+    return any((m.get("reps") or 1) > 1 for m in sign["dominant"].get("movement", []))
+
+
+def path_way(sign: dict) -> str | None:
+    for m in sign["dominant"].get("movement", []):
+        if m.get("type") in ("linear", "arc") and m.get("direction"):
+            return m["direction"].split("+")[0]
+    return None
+
+
 def score(show: int) -> None:
     entries = read_spml(SPML)
     idx = puddle_index(entries)
@@ -490,19 +884,23 @@ def score(show: int) -> None:
         options = first_fsw(s, idx)
         if not options:
             continue
-        convs = [c for c in (convert(o, s["gloss"], "ase", learnt) for o in options[:6]) if c]
+        conv = convert_v1 if os.environ.get("FSW_V1") else convert
+        convs = [c for c in (conv(o, s["gloss"], "ase", learnt) for o in options[:6]) if c]
         if not convs:
             continue
         want = {"family": FAMILY.get(s["dominant"]["handshape"], s["dominant"]["handshape"]),
                 "shape": s["dominant"]["handshape"], "handed": s["handed"].split("-")[0],
                 "region": REGION.get(s["dominant"].get("location"), "other"), "loc": s["dominant"].get("location"),
                 "palm": axis(s["dominant"].get("palm")), "fingers": axis(s["dominant"].get("fingers")),
-                "move": move_class(s)}
+                "move": move_class(s), "handed4": s["handed"], "mtype": move_type(s), "reps": repeated(s),
+                "way": path_way(s), "nd": FAMILY.get((s.get("nondominant") or {}).get("handshape"), (s.get("nondominant") or {}).get("handshape"))}
 
         def got(c: dict) -> dict:
             d = c["dominant"]
             return {"family": FAMILY.get(d["handshape"], d["handshape"]), "shape": d["handshape"], "handed": c["handed"].split("-")[0], "region": REGION.get(d["location"], "other"),
-                    "loc": d["location"], "palm": axis(d["palm"]), "fingers": axis(d["fingers"]), "move": move_class(c)}
+                    "loc": d["location"], "palm": axis(d["palm"]), "fingers": axis(d["fingers"]), "move": move_class(c),
+                    "handed4": c["handed"], "mtype": move_type(c), "reps": repeated(c), "way": path_way(c),
+                    "nd": FAMILY.get((c.get("nondominant") or {}).get("handshape"), (c.get("nondominant") or {}).get("handshape"))}
 
         firsts = got(choose(convs))
         hits = {k: firsts[k] == want[k] for k in want}
@@ -512,10 +910,20 @@ def score(show: int) -> None:
     print(f"{len(entries)} SignPuddle ASL entries; {len(core)} approved core signs; {n} found in SignPuddle by gloss")
     print(f"learnt {len(learnt['shapes'])} handshape symbols, {len(learnt['places'])} hand places beside a head")
     print(f"{'':10} chosen variant  best of variants")
-    for k in ("shape", "family", "handed", "region", "loc", "palm", "fingers", "move"):
+    for k in ("shape", "family", "handed", "region", "loc", "palm", "fingers", "move", "handed4", "mtype", "reps"):
         a = sum(r["hit"][k] for r in rows) / n
         b = sum(r["best"][k] for r in rows) / n
         print(f"{k:10} {a:6.1%}          {b:6.1%}")
+    ways = [r for r in rows if r["want"]["way"]]
+    print(f"{'way':10} {sum(r['hit']['way'] for r in ways) / len(ways):6.1%}          of {len(ways)} with a path")
+    nds = [r for r in rows if r["want"]["handed4"] == "2h-asymmetric"]
+    print(f"{'nd shape':10} {sum(r['hit']['nd'] for r in nds) / len(nds):6.1%}          of {len(nds)} with a base hand")
+    whole = sum(r["hit"]["handed"] and r["hit"]["family"] and r["hit"]["region"] and r["hit"]["palm"] and r["hit"]["mtype"]
+                for r in rows) / n
+    print(f"handed, shape family, region, palm and movement together: {whole:.1%}")
+    for k in ("handed4", "mtype"):
+        c = collections.Counter((r["want"][k], r["got"][k]) for r in rows if not r["hit"][k])
+        print(f"commonest {k} misses (wanted, got):", c.most_common(10))
     both = sum(r["hit"]["family"] and r["hit"]["region"] for r in rows) / n
     print(f"shape family + region together (chosen variant): {both:.1%}")
     misses = collections.Counter((r["want"]["shape"], r["got"]["shape"]) for r in rows if not r["hit"]["shape"])
@@ -1522,9 +1930,37 @@ def convert_all(registry: Path, at_least: int, only: set[str] | None, also: list
     INDEX.write_text('{\n  "packs": [\n' + rows + "\n  ]\n}\n")
 
 
+def redescribe(paths: list[Path]) -> None:
+    """Each converted sign described again from the SignWriting it was converted from, as convert() now
+    reads it: its words, meanings, review and id stay as they are."""
+    learnt = json.loads(LEARNT.read_text())
+    for path in paths:
+        pack = json.loads(path.read_text())
+        changed = 0
+        for x in pack["signs"]:
+            fsw = (x.get("source") or {}).get("fsw")
+            if not fsw:
+                continue
+            c = convert(fsw, x["gloss"], x["language"], learnt)
+            if not c:
+                continue
+            before = (x["handed"], x["dominant"], x.get("nondominant"))
+            x["handed"], x["dominant"] = c["handed"], c["dominant"]
+            if "nondominant" in c:
+                x["nondominant"] = c["nondominant"]
+            else:
+                x.pop("nondominant", None)
+            changed += before != (x["handed"], x["dominant"], x.get("nondominant"))
+        # written beside and renamed over, so that a render reading the pack never reads half of it
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + "\n")
+        os.replace(tmp, path)
+        print(f"{path.relative_to(ROOT)}: {changed} of {len(pack['signs'])} signs described otherwise", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["score", "learn", "convert", "convert-all", "png"])
+    ap.add_argument("command", choices=["score", "learn", "convert", "convert-all", "png", "redescribe"])
     ap.add_argument("--registry", type=Path, default=REGISTRY, help="convert-all: glottosphere's data/sign_languages.json")
     ap.add_argument("--at-least", type=int, default=300, help="convert-all: entries a language's SignPuddle dictionaries need")
     ap.add_argument("--only", help="convert-all: comma-separated ISO codes")
@@ -1539,6 +1975,11 @@ def main() -> None:
     a = ap.parse_args()
     if a.command == "score":
         score(a.show)
+    elif a.command == "redescribe":
+        index = json.loads(INDEX.read_text())
+        paths = [ROOT / p["path"] for p in index["packs"] if p["path"].endswith("/signpuddle.json")
+                 and (not a.only or p["language"] in a.only.split(","))]
+        redescribe(paths)
     elif a.command == "convert":
         learnt = json.loads(LEARNT.read_text())
         dataset = f"signpuddle-{a.spml.stem}"

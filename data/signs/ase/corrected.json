@@ -1,0 +1,163 @@
+{
+ "signs": [
+  {
+   "schema": "marionet.signdesc/v0",
+   "id": "ase/signpuddle/hell-hells",
+   "language": "ase",
+   "gloss": "HELL, HELLS",
+   "gloss_lang": "eng",
+   "spoken": [
+    "hell, hells",
+    "hell",
+    "hells"
+   ],
+   "meanings": [
+    {
+     "text": "hell"
+    }
+   ],
+   "words": [
+    [
+     "hell",
+     "hell"
+    ]
+   ],
+   "review": {
+    "status": "approved",
+    "reviewer_kind": "classifier",
+    "date": "2026-12-06",
+    "reviewer": "scripts/audit_signs.py run ase-2026-12-06: judged wrong against its source, corrected, and judged right when drawn again, by AI agents, its frames then looked at again by another; not checked by a signer"
+   },
+   "source": {
+    "dataset": "signpuddle-sgn105",
+    "fsw": "AS11541S2fe00S10006S22a05M517x518S11541484x482S22a05504x504",
+    "variants": 1,
+    "reach": 273
+   },
+   "handed": "1h",
+   "dominant": {
+    "handshape": "1",
+    "palm": "in",
+    "fingers": "down",
+    "location": "neutral-space",
+    "movement": [
+     {
+      "type": "circle",
+      "reps": 2
+     }
+    ]
+   }
+  },
+  {
+   "schema": "marionet.signdesc/v0",
+   "id": "ase/signpuddle/cup-cups",
+   "language": "ase",
+   "gloss": "CUP, CUPS",
+   "gloss_lang": "eng",
+   "spoken": [
+    "cup, cups",
+    "cup",
+    "cups",
+    "can, cans",
+    "can",
+    "cans"
+   ],
+   "meanings": [
+    {
+     "text": "cup"
+    }
+   ],
+   "words": [
+    [
+     "cup",
+     "cup"
+    ],
+    [
+     "can",
+     "can"
+    ],
+    [
+     "cans",
+     "cans"
+    ]
+   ],
+   "review": {
+    "status": "approved",
+    "reviewer_kind": "classifier",
+    "date": "2026-12-06",
+    "reviewer": "scripts/audit_signs.py run ase-2026-12-06: judged wrong against its source, corrected, and judged right when drawn again, by AI agents, its frames then looked at again by another; not checked by a signer"
+   },
+   "source": {
+    "dataset": "signpuddle-sgn105",
+    "fsw": "AS16d40S2fe00S15a39S2fe00S21400S20600M517x520S15a39494x480S16d40484x487S20600485x509",
+    "variants": 1,
+    "reach": 361
+   },
+   "handed": "2h-asymmetric",
+   "dominant": {
+    "handshape": "C",
+    "palm": "contra",
+    "fingers": "out",
+    "location": "weak-hand",
+    "site": "pinky-side",
+    "movement": []
+   },
+   "nondominant": {
+    "handshape": "flat_b",
+    "palm": "up",
+    "fingers": "contra+out"
+   }
+  },
+  {
+   "schema": "marionet.signdesc/v0",
+   "id": "ase/signpuddle/go-forward",
+   "language": "ase",
+   "gloss": "GO-FORWARD",
+   "gloss_lang": "eng",
+   "spoken": [
+    "go-forward"
+   ],
+   "meanings": [
+    {
+     "text": "go forward"
+    }
+   ],
+   "words": [
+    [
+     "go forward",
+     "go forward"
+    ]
+   ],
+   "review": {
+    "status": "approved",
+    "reviewer_kind": "classifier",
+    "date": "2026-12-06",
+    "reviewer": "scripts/audit_signs.py run ase-2026-12-06: judged wrong against its source, corrected, and judged right when drawn again, by AI agents, its frames then looked at again by another; not checked by a signer"
+   },
+   "source": {
+    "dataset": "signpuddle-sgn4",
+    "fsw": "AS15d02S15d0aS26500S26500M531x523S15d02504x504S15d0a469x497S26500507x478S26500481x479",
+    "variants": 2,
+    "reach": 0
+   },
+   "handed": "2h-symmetric",
+   "dominant": {
+    "handshape": "flat_b",
+    "palm": "contra",
+    "fingers": "out",
+    "location": "neutral-space",
+    "movement": [
+     {
+      "type": "linear",
+      "direction": "out"
+     }
+    ]
+   },
+   "nondominant": {
+    "handshape": "flat_b",
+    "palm": "ipsi",
+    "fingers": "out"
+   }
+  }
+ ]
+}

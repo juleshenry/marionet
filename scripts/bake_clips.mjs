@@ -19,6 +19,7 @@ import { packSigns } from "../src/lexicon.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { holdInRange } from "./hold_in_range.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => {
@@ -26,6 +27,9 @@ const arg = (name) => {
   return i > 0 ? process.argv[i + 1] : null;
 };
 const ids = arg("ids") ? new Set(arg("ids").split(",")) : null;
+// A bake of chosen signs writes each folder's index.json with those signs only: into clips/ and
+// data/clips/converted/ it emptied both (2026-12-06). Chosen signs go to a folder of their own.
+if (ids && !arg("out")) throw new Error("--ids needs --out: the indexes of clips/ and the packs' folders list every sign");
 const outDir = arg("out") ? join(root, arg("out")) : join(root, "clips");
 const check = process.argv.includes("--check");
 const load = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -69,7 +73,8 @@ for (const pack of load("data/signs/index.json").packs) {
       if (!isCompilable(desc)) continue;
       if (!ids && !isPublishable(desc)) continue;
     }
-    const clip = roundClip(desc.recorded ? { ...load(desc.recorded), signDescId: desc.id } : compileSignDesc(desc));
+    // a sign measured from video held to the joints' ranges as it is baked (hold_in_range.mjs)
+    const clip = roundClip(desc.recorded ? { ...holdInRange(load(desc.recorded)).clip, signDescId: desc.id } : compileSignDesc(desc));
     const errors = validateClip(clip);
     if (errors.length) throw new Error(`${desc.id}: ${errors.join("; ")}`);
     const rel = `${desc.id}.json`;

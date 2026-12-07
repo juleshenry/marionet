@@ -163,8 +163,11 @@ export function createPlayer(container, options = {}) {
     draw(delta);
   }
 
-  /** Swap in an avatar (URL or ArrayBuffer). The old one stays on stage until the new one is ready. */
-  async function loadAvatar(source) {
+  /**
+   * Swap in an avatar (URL or ArrayBuffer). The old one stays on stage until the new one is ready.
+   * `shape(vrm)` changes the body before it is measured and set at rest (the maker's build).
+   */
+  async function loadAvatar(source, { shape } = {}) {
     const token = ++loadToken;
     const vrm = await loadVrm(source);
     if (token !== loadToken) {
@@ -175,6 +178,7 @@ export function createPlayer(container, options = {}) {
       state.vrm.scene.removeFromParent();
       VRMUtils.deepDispose(state.vrm.scene);
     }
+    shape?.(vrm.scene);
     applyRestPose(vrm);
     state.rest = snapshotPose(vrm);
     vrm.scene.scale.x = state.mirror ? -1 : 1;

@@ -1489,7 +1489,7 @@
       "id": "ase/asllex/enjoy",
       "language": "ase",
       "gloss": "ENJOY",
-      "duration": 1.94,
+      "duration": 2.51,
       "path": "ase/asllex/enjoy.json"
     },
     {
@@ -1552,7 +1552,7 @@
       "id": "ase/asllex/sorry",
       "language": "ase",
       "gloss": "SORRY",
-      "duration": 1.94,
+      "duration": 2.51,
       "path": "ase/asllex/sorry.json"
     },
     {
@@ -3050,7 +3050,7 @@
       "id": "ase/asllex/cocacola",
       "language": "ase",
       "gloss": "COCACOLA",
-      "duration": 1.19,
+      "duration": 1.67,
       "path": "ase/asllex/cocacola.json"
     }
   ]

@@ -470,8 +470,16 @@ const LOCATION_POSES = {
   // index 0 cm off, palm 4.5°, fingers 5.3°
   "upper-arm": (side, s) =>
     arm(side, s, [-0.459, 0.56, -0.355], [0.15, 1.761, 0.1], [-0.755, -0.323, 1.307], [0.06, 0.12, 0.08]),
+  // The crook of the other arm's elbow, that arm held out as a base, fist palm up (COCA-COLA's
+  // injection). fit_arm.mjs elbow: index 0.08 cm off, palm 34.1°, fingers 28.8°
+  elbow: (side, s) =>
+    arm(side, s, [-0.037, 0.103, -0.213], [0.25, 2.081, 0.12], [0.072, -0.356, 1.368], [0.04, 0.1, 0.06]),
   "weak-hand": (side, s) =>
     arm(side, s, [-0.539, 0.942, -0.561], [0.2, 1.359, 0.1], [0.499, -0.605, 0.071], [0.05, 0.14, 0.08]),
+  // A base arm held out to its own side, forearm forward, palm up (ELBOW_STEP=arm-out fit_arm.mjs
+  // elbow): center 0.01 cm off, palm 1.4°, fingers 1.2°
+  "arm-out": (side, s) =>
+    arm(side, s, [-0.758, -1.089, -0.13], [0.15, 0.837, 0.1], [-0.979, -0.485, 0.462], [0.06, 0.12, 0.08]),
   // Internal: where the non-dominant hand waits in a two-handed sign (not a SignDesc location).
   "base-hand": (side, s) =>
     arm(side, s, [-0.149, -0.808, 0.63], [0.15, 1.416, 0.1], [-0.998, -0.893, 0.037], [0.06, 0.12, 0.08]),

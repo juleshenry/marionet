@@ -356,6 +356,9 @@ const ON_BASE = { fingers: [0.5, 0, 0.87], palm: [0, -1, 0] };
 const SHOULDER = { fingers: [0.35, 0.45, -0.82], palm: [0.3, -0.9, 0.2], wOrient: 1 };
 // Across the chest to the other arm: the index pointing at it, the palm toward the body.
 const UPPER_ARM = { fingers: [0.8, 0, -0.6], palm: [-0.6, 0, -0.8], wOrient: 1 };
+// Into the crook of the other elbow like a gun: the index across and a little down, the thumb up,
+// so the palm faces the body.
+const ELBOW = { fingers: [0.85, -0.45, 0.25], palm: [0.28, 0, -0.96], wOrient: 1 };
 
 async function locationJobs() {
   const lm = await page.evaluate(() => window.fitter.landmarks());
@@ -403,10 +406,10 @@ async function locationJobs() {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Where the index fingertip touches (as in locationJobs); elsewhere the hand centre is held.
-const AT_INDEX = new Set(["forehead", "eye", "nose", "cheek", "mouth", "chin", "neck", "head", "ear", "shoulder", "chest", "upper-arm"]);
+const AT_INDEX = new Set(["forehead", "eye", "nose", "cheek", "mouth", "chin", "neck", "head", "ear", "shoulder", "chest", "upper-arm", "elbow"]);
 // From the signer, right hand: +x is the signer's left (across the body), +z toward the viewer.
 const UNIT = { out: [0, 0, 1], in: [0, 0, -1], up: [0, 1, 0], down: [0, -1, 0], contra: [1, 0, 0], ipsi: [-1, 0, 0] };
-const PATH_CM = 7;
+const PATH_CM = Number(process.env.PATH_CM ?? 7);
 const TAP_CM = 2.5;
 const vec = (dir) => {
   const v = dir.split("+").reduce((a, p) => a.map((x, i) => x + UNIT[p][i]), [0, 0, 0]);
@@ -525,6 +528,19 @@ try {
     const png = await page.evaluate((d) => window.fitter.shot(d), sd(dom.location ?? "neutral-space", dom, handed));
     writeFileSync(out, Buffer.from(png.split(",")[1], "base64"));
     console.log(out);
+  } else if (mode === "elbow") {
+    // The crook of the other arm's elbow (COCA-COLA's injection), that arm held out as a base,
+    // fist palm up, forearm forward, so the crook faces up. The index fingertip comes down on it.
+    // The base arm first (ELBOW_STEP=arm-out fits only it: its row goes into library.js before the
+    // elbow is fitted on it), then the index on its crook, measured on the right arm held so, mirrored
+    if (process.env.ELBOW_STEP === "arm-out") {
+      await fitLocation({ location: "arm-out", point: "center", target: [-0.21, 1.0, 0.3], fingers: [-0.1, 0, 1], palm: [0, 1, 0] });
+      process.exit(0);
+    }
+    const right = await page.evaluate((d) => window.fitter.measure(d), sd("arm-out", { handshape: "S" }));
+    const [elbow, wrist] = [right.elbow, right.wrist].map((p) => [-p[0], p[1], p[2]]);
+    console.log(`  // the base arm: wrist at ${fmt(wrist)}, elbow at ${fmt(elbow)}`);
+    await fitLocation({ location: "elbow", point: "index", target: [elbow[0], +(elbow[1] + 0.035).toFixed(3), +(elbow[2] + 0.015).toFixed(3)], ...ELBOW });
   } else if (mode === "two-hand") {
     // Near the midline both hands would land on one spot: each keeps to its own side.
     const jobs = await locationJobs();
@@ -646,7 +662,8 @@ try {
     const merge = flag("merge") >= 0;
     const jobs = new Map();
     const needed = new Set();
-    const packs = JSON.parse(readFileSync(join(root, "data/signs/index.json"), "utf8")).packs.filter((p) => !p.defer);
+    // audit_signs.py's staged corrections are a deferred pack: fitted when their ids are asked for
+    const packs = JSON.parse(readFileSync(join(root, "data/signs/index.json"), "utf8")).packs.filter((p) => !p.defer || (ids && p.kind === "audit"));
     for (const pack of packs) {
       for (const desc of packSigns(JSON.parse(readFileSync(join(root, pack.path), "utf8")))) {
         if (desc.recorded) continue; // measured from video: nothing to fit

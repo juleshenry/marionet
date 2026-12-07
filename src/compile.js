@@ -13,6 +13,7 @@ import {
   solveStationPath,
   solveTorso,
 } from "./library.js";
+import { FITTED_NOTES } from "./fitted.js";
 
 const HOLD = 0.9;
 const RISE = 0.4;
@@ -63,16 +64,36 @@ function zeroPose(pose) {
 }
 
 /**
+ * A location's path (library.js LOCATION_PATHS) with less of its wrist: it was fitted for the location's
+ * own hold, and its wrist keeps that hold's palm, turning the wrist up to 36°; on a hand held otherwise
+ * (palm in at the chest, the wrist already bent) that went 45° and more past the wrist's range in 866
+ * converted signs (scripts/check_joints.mjs, 2026-12-06). The arm traces the path and the hand stays as
+ * held, but at the face, whose circles the wrist mostly draws: there half the wrist's turn is kept, or
+ * a circle at the chin flattened to a line (Nicaraguan GAL-NING). Of the 866, 45° past: 7 with no wrist
+ * anywhere, 24 with half everywhere, 18 with half at the face. ASL-LEX's PLEASE went from 28.6° past to 0.
+ */
+const FACE_PATHS = new Set(["forehead", "eye", "nose", "cheek", "mouth", "chin", "neck", "head", "ear"]);
+const lessWrist = (keys, location) => {
+  const share = FACE_PATHS.has(location) ? 0.5 : 0;
+  return keys?.map((key) => Object.fromEntries(Object.entries(key).map(([bone, r]) => [bone, /Hand$/.test(bone) ? { x: r.x * share, y: r.y * share, z: r.z * share } : r])));
+};
+
+/** A place without paths of its own takes a neighbour's: a circle on the chest is drawn by chest-front's
+ * arm, where it had been the wrist alone, ±20° about a hold already bent (140 signs 45° past). */
+const PATH_STAND_IN = { chest: "chest-front" };
+
+/**
  * Fitted hand paths (linear, arc, circle) for one movement, as a list of keyframe poses.
  * Two-handed signs move both hands: in step when symmetric, half a cycle apart when
  * alternating. Returns null where the library has no fitted path for the location.
  */
 function pathPoses(basePose, type, location, side, handed) {
-  const dom = solveMovePath(type, location, side);
+  const at = (s) => solveMovePath(type, location, s) ?? solveMovePath(type, PATH_STAND_IN[location], s);
+  const dom = lessWrist(at(side), location);
   if (!dom) return null;
   const other = side === "right" ? "left" : "right";
   const both = handed === "2h-symmetric" || handed === "2h-alternating";
-  const nd = both ? solveMovePath(type, location, other) : null;
+  const nd = both ? lessWrist(at(other), location) : null;
   // One cycle: base, then each path point. Alternating hands run half a cycle behind.
   const cycle = [null, ...dom.map((_, i) => i)];
   const shift = Math.floor(cycle.length / 2);
@@ -306,6 +327,59 @@ function* walk(art) {
   }
 }
 
+/**
+ * The other hand of two acting together: the dominant's hold mirrored, held where `nondominant.offset`
+ * puts it, in place of the dominant's offset, while the dominant hand is at its first place.
+ * SignWriting writes such hands one above the other (JOY's, ENJOY's on the chest), and mirrored at one
+ * height they had met and crossed in the middle (2026-12-06). The dominant hand stays where it was, so
+ * its paths are the ones fitted; the other follows the same path from its own place.
+ */
+function otherHold(a, ndOffset, home) {
+  return ndOffset && a.location === home ? { ...a, offset: ndOffset } : a;
+}
+
+/**
+ * The offset the other hand is held at, for the whole sign or not at all: every hold at the sign's first
+ * place must be reachable there, or a change of hand partway through would swing it back (GLÜCKSPILZ's
+ * forearm 83° past its range, 2026-12-06).
+ */
+function apartOffset(desc, art, twoHanded) {
+  const offset = twoHanded ? desc.nondominant?.offset : undefined;
+  if (!offset) return undefined;
+  const steps = isSequenced(art.movement) ? [...walk(art)] : [];
+  const holds = [holdFrom(art), ...steps.map((s) => s.after)];
+  if (!holds.filter((h) => h.location === art.location).every((h) => reachable(h, offset))) return undefined;
+  // Each path from there fitted for the other hand's own start, about as well as the dominant hand's
+  // (OSCAR's other fist had swung out to the shoulder replaying the dominant hand's path, 2026-12-06).
+  for (const { m, before } of steps) {
+    const plan = planOf(m);
+    if (!plan || before.location !== art.location) continue;
+    const shifted = FITTED_NOTES[fittedPathKey(before.location, { ...before, offset }, twoHanded, plan.move)];
+    const twin = FITTED_NOTES[fittedPathKey(before.location, before, twoHanded, plan.move)];
+    if (!shifted || !twin || !(fitError(shifted, "point") <= fitError(twin, "point") + 1
+      && fitError(shifted, "palm") <= fitError(twin, "palm") + 15
+      && fitError(shifted, "fingers") <= fitError(twin, "fingers") + 15)) return undefined;
+  }
+  return offset;
+}
+
+/**
+ * Whether the other hand's fitted turn reaches the hold at the offset about as well as the hold reached
+ * without it: palm and fingers within 15° of the twin's, the point within a centimetre. Low in front of the
+ * body some holds cannot be reached (fingers up and palm in, 16 cm down: the fit left the palm 55° off,
+ * the hand 7 cm down and the forearm twisted 97° past its range, BRASAO, 2026-12-06), and there the other
+ * hand stays where it was. False until the row is fitted.
+ */
+const fitError = (note, what) => Number(note?.match(new RegExp(`${what} ([\\d.]+)`))?.[1] ?? NaN);
+function reachable(a, ndOffset) {
+  const shifted = FITTED_NOTES[turnKey(a.location, { ...a, offset: ndOffset }, true)];
+  const twin = FITTED_NOTES[turnKey(a.location, a, true)];
+  if (!shifted || !twin) return false;
+  return fitError(shifted, "point") <= 1
+    && fitError(shifted, "palm") <= fitError(twin, "palm") + 15
+    && fitError(shifted, "fingers") <= fitError(twin, "fingers") + 15;
+}
+
 /** The fitted rows a hold needs: its palm and fingers turned, the part of it that touches. */
 function holdJobs(h, twoHanded) {
   const jobs = [];
@@ -323,6 +397,8 @@ export function fitJobs(desc) {
   const art = desc.dominant;
   const twoHanded = desc.handed === "2h-symmetric" || desc.handed === "2h-alternating";
   const jobs = [...holdJobs(holdFrom(art), twoHanded)];
+  const ndOffset = twoHanded ? desc.nondominant?.offset : undefined;
+  if (ndOffset) jobs.push(...holdJobs({ ...holdFrom(art), offset: ndOffset }, true));
   if (desc.handed === "2h-asymmetric" && desc.nondominant) {
     const nd = desc.nondominant;
     jobs.push(...holdJobs(holdFrom(nd, !nd.location || nd.location === "weak-hand" ? "base-hand" : nd.location), false));
@@ -330,10 +406,35 @@ export function fitJobs(desc) {
   if (!isSequenced(art?.movement)) return jobs;
   for (const { m, before, after } of walk(art)) {
     if (after !== before) jobs.push(...holdJobs(after, twoHanded));
+    if (after !== before && ndOffset && after.location === art.location) jobs.push(...holdJobs({ ...after, offset: ndOffset }, true));
     const plan = planOf(m);
     if (plan) jobs.push({ kind: "path", key: fittedPathKey(before.location, before, twoHanded, plan.move), hold: before, twoHanded, move: plan.move });
+    if (plan && ndOffset && before.location === art.location) {
+      const shifted = { ...before, offset: ndOffset };
+      jobs.push({ kind: "path", key: fittedPathKey(before.location, shifted, twoHanded, plan.move), hold: shifted, twoHanded, move: plan.move });
+    }
   }
   return [...new Map(jobs.map((j) => [j.key, j])).values()];
+}
+
+/**
+ * Halfway through a change of palm that swings a wrist far (DGS FREI: the palm turned from in to out),
+ * the arm halfway between the two holds and that wrist straight: the player blends each angle on its
+ * own, and from a wrist bent 90° forward to one bent 60° back that blend goes 87° out to the side,
+ * far past the wrist's range (2026-12-06). Through a straight wrist the forearm turns the hand over.
+ * Null where no wrist swings more than WRIST_SWING (radians, summed over its three angles).
+ */
+const WRIST_SWING = 1.2;
+function turnOver(from, to) {
+  const swings = Object.keys(to).filter((b) => /Hand$/.test(b) && from[b]
+    && Math.abs(to[b].x - from[b].x) + Math.abs(to[b].y - from[b].y) + Math.abs(to[b].z - from[b].z) > WRIST_SWING);
+  if (!swings.length) return null;
+  const mid = {};
+  for (const b of new Set([...Object.keys(from), ...Object.keys(to)])) {
+    const a = from[b] ?? zero, c = to[b] ?? zero;
+    mid[b] = swings.includes(b) ? zero : { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2, z: (a.z + c.z) / 2 };
+  }
+  return mid;
 }
 
 const negate = (pose) => Object.fromEntries(Object.entries(pose).map(([b, r]) => [b, { x: -r.x, y: -r.y, z: -r.z }]));
@@ -350,7 +451,8 @@ function pathOffsets(state, plan, ctx, { alternate = false } = {}) {
   const rowsFor = (side) => solveFitted(key, side) ?? standIn(plan.move, state.location, side);
   const dom = rowsFor(ctx.side);
   if (!ctx.twoHanded) return alternate ? { start: {}, along: dom } : dom;
-  const other = rowsFor(ctx.other);
+  const held = otherHold(state, ctx.ndOffset, ctx.home);
+  const other = (held !== state && solveFitted(fittedPathKey(state.location, held, ctx.twoHanded, plan.move), ctx.other)) || rowsFor(ctx.other);
   if (!(alternate && ctx.handed === "2h-alternating")) {
     const along = dom.map((row, i) => mergePoses(row, other[i]));
     return alternate ? { start: {}, along } : along;
@@ -390,7 +492,7 @@ function sequenceKeyframes(art, ctx) {
   const handPose = (state) => {
     const a = { ...state, movement: [] };
     const dom = poseForArticulator(a, ctx.side, ctx.twoHanded);
-    return mergePoses(ctx.fixed, dom, ctx.twoHanded ? poseForArticulator(a, ctx.other, true) : {});
+    return mergePoses(ctx.fixed, dom, ctx.twoHanded ? poseForArticulator(otherHold(a, ctx.ndOffset, ctx.home), ctx.other, true) : {});
   };
 
   const movements = art.movement ?? [];
@@ -460,9 +562,25 @@ function sequenceKeyframes(art, ctx) {
       go(cur, STEP.move);
     } else if (m.type === "change") {
       // The arm stays where it is: only what the new handshape or palm changes.
-      const turned = mergePoses(cur, handPose(after), negate(handPose(before)));
-      for (let r = 0; r < reps; r++) go(r % 2 ? cur : turned, STEP.change);
-      if (reps % 2 === 0) go(turned, STEP.change);
+      // The wrist as the new hold has it: a path's turn of the wrist, added to another hold's angles,
+      // can go far past the wrist's range (DGS HEBAMME: 61° to the side after its strokes).
+      const held = handPose(after);
+      const turned = mergePoses(cur, held, negate(handPose(before)));
+      for (const b of Object.keys(turned)) if (/Hand$/.test(b) && held[b]) turned[b] = held[b];
+      const step = (from, to) => {
+        const mid = turnOver(from, to);
+        if (mid) {
+          go(mid, STEP.change / 2);
+          go(to, STEP.change / 2);
+        } else go(to, STEP.change);
+      };
+      let at = cur;
+      for (let r = 0; r < reps; r++) {
+        const to = r % 2 ? cur : turned;
+        step(at, to);
+        at = to;
+      }
+      if (reps % 2 === 0) step(at, turned);
       cur = turned;
     } else if (m.type === "circle" || m.type === "linear" || m.type === "arc") {
       // The first vocabulary inside a sequence: its fitted out-and-back stroke, arc or circle.
@@ -510,10 +628,12 @@ export function compileSignDesc(desc, { side = "right" } = {}) {
   const twoHanded =
     desc.handed === "2h-symmetric" || desc.handed === "2h-alternating";
   const pose = poseForArticulator(art, side, twoHanded);
+  const ndOffset = apartOffset(desc, art, twoHanded);
+  const home = art.location;
   let base = pose;
   if (twoHanded) {
     const other = side === "right" ? "left" : "right";
-    base = mergePoses(pose, poseForArticulator(art, other, true));
+    base = mergePoses(pose, poseForArticulator(otherHold(art, ndOffset, home), other, true));
   } else if (desc.handed === "2h-asymmetric" && desc.nondominant?.handshape) {
     const other = side === "right" ? "left" : "right";
     // The weak hand waits in front of the body for the dominant hand to act on it.
@@ -538,8 +658,8 @@ export function compileSignDesc(desc, { side = "right" } = {}) {
     // What does not move with the dominant hand: the waiting base hand, the head and torso.
     const other = side === "right" ? "left" : "right";
     const waiting = twoHanded ? {} : negate(pose);
-    const fixed = mergePoses(base, waiting, twoHanded ? negate(mergePoses(pose, poseForArticulator(art, other, true))) : {});
-    armTrack = sequenceKeyframes(art, { side, other, twoHanded, handed: desc.handed, fixed });
+    const fixed = mergePoses(base, waiting, twoHanded ? negate(mergePoses(pose, poseForArticulator(otherHold(art, ndOffset, home), other, true))) : {});
+    armTrack = sequenceKeyframes(art, { side, other, twoHanded, handed: desc.handed, fixed, ndOffset, home });
   } else {
     armTrack = movementKeyframes(base, art.movement ?? [], side, art.location ?? "fs-station", desc.handed);
   }

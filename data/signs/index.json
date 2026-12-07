@@ -1,72 +1,420 @@
 {
   "packs": [
-    { "language": "ase", "path": "./data/signs/ase/fingerspelling.json", "kind": "fingerspelling" },
-    { "language": "ase", "path": "./data/signs/ase/i-love-you.json", "kind": "lemma" },
-    { "language": "gsm", "path": "./data/signs/gsm/gato.json", "kind": "lemma" },
-    { "language": "ase", "path": "./data/signs/ase/core.json", "kind": "lemma" },
-    { "language": "ase", "path": "./data/signs/ase/asllex_signdesc.json", "kind": "lexicon", "defer": true },
-    { "language": "gsg", "path": "./data/signs/gsg/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ssp", "path": "./data/signs/ssp/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "bzs", "path": "./data/signs/bzs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "kvk", "path": "./data/signs/kvk/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "fcs", "path": "./data/signs/fcs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ssr", "path": "./data/signs/ssr/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "vgt", "path": "./data/signs/vgt/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "nsl", "path": "./data/signs/nsl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "cse", "path": "./data/signs/cse/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "sgg", "path": "./data/signs/sgg/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "tse", "path": "./data/signs/tse/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "csl", "path": "./data/signs/csl/video.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ins", "path": "./data/signs/ins/video.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ins", "path": "./data/signs/ins/islrtc.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ysl", "path": "./data/signs/ysl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "sfb", "path": "./data/signs/sfb/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "csc", "path": "./data/signs/csc/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "hds", "path": "./data/signs/hds/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "pys", "path": "./data/signs/pys/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "mdl", "path": "./data/signs/mdl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ils", "path": "./data/signs/ils/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "pso", "path": "./data/signs/pso/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "aed", "path": "./data/signs/aed/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "mfs", "path": "./data/signs/mfs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ncs", "path": "./data/signs/ncs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "fsl", "path": "./data/signs/fsl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "rsl", "path": "./data/signs/rsl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "csn", "path": "./data/signs/csn/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ise", "path": "./data/signs/ise/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "sls", "path": "./data/signs/sls/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ase", "path": "./data/signs/ase/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "psp", "path": "./data/signs/psp/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "bfi", "path": "./data/signs/bfi/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "tsq", "path": "./data/signs/tsq/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "psr", "path": "./data/signs/psr/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "sdl", "path": "./data/signs/sdl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ugy", "path": "./data/signs/ugy/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "jsl", "path": "./data/signs/jsl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "tss", "path": "./data/signs/tss/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "csg", "path": "./data/signs/csg/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "fse", "path": "./data/signs/fse/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "sfs", "path": "./data/signs/sfs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "asf", "path": "./data/signs/asf/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "prl", "path": "./data/signs/prl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "eth", "path": "./data/signs/eth/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "vsl", "path": "./data/signs/vsl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "sqk", "path": "./data/signs/sqk/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "esl", "path": "./data/signs/esl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "csl", "path": "./data/signs/csl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "dse", "path": "./data/signs/dse/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "swl", "path": "./data/signs/swl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "hsh", "path": "./data/signs/hsh/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "isg", "path": "./data/signs/isg/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "dsl", "path": "./data/signs/dsl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "icl", "path": "./data/signs/icl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "rms", "path": "./data/signs/rms/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "nzs", "path": "./data/signs/nzs/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "ukl", "path": "./data/signs/ukl/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "isr", "path": "./data/signs/isr/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "jos", "path": "./data/signs/jos/signpuddle.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "dse", "path": "./data/signs/dse/signbank.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "hos", "path": "./data/signs/hos/hamnosys.json", "kind": "lexicon", "clips": "data/clips/converted" },
-    { "language": "qbs", "path": "./data/signs/qbs/hamnosys.json", "kind": "lexicon", "clips": "data/clips/converted" }
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/corrected.json",
+      "kind": "audit",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/audit-staging.json",
+      "kind": "audit",
+      "defer": true
+    },
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/fingerspelling.json",
+      "kind": "fingerspelling"
+    },
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/i-love-you.json",
+      "kind": "lemma"
+    },
+    {
+      "language": "gsm",
+      "path": "./data/signs/gsm/gato.json",
+      "kind": "lemma"
+    },
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/core.json",
+      "kind": "lemma"
+    },
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/asllex_signdesc.json",
+      "kind": "lexicon",
+      "defer": true
+    },
+    {
+      "language": "gsg",
+      "path": "./data/signs/gsg/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ssp",
+      "path": "./data/signs/ssp/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "bzs",
+      "path": "./data/signs/bzs/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "kvk",
+      "path": "./data/signs/kvk/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "fcs",
+      "path": "./data/signs/fcs/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ssr",
+      "path": "./data/signs/ssr/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "vgt",
+      "path": "./data/signs/vgt/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "nsl",
+      "path": "./data/signs/nsl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "cse",
+      "path": "./data/signs/cse/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "sgg",
+      "path": "./data/signs/sgg/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "tse",
+      "path": "./data/signs/tse/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "csl",
+      "path": "./data/signs/csl/video.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ins",
+      "path": "./data/signs/ins/video.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ins",
+      "path": "./data/signs/ins/islrtc.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ysl",
+      "path": "./data/signs/ysl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "sfb",
+      "path": "./data/signs/sfb/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "csc",
+      "path": "./data/signs/csc/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "hds",
+      "path": "./data/signs/hds/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "pys",
+      "path": "./data/signs/pys/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "mdl",
+      "path": "./data/signs/mdl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ils",
+      "path": "./data/signs/ils/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "pso",
+      "path": "./data/signs/pso/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "aed",
+      "path": "./data/signs/aed/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "mfs",
+      "path": "./data/signs/mfs/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ncs",
+      "path": "./data/signs/ncs/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "fsl",
+      "path": "./data/signs/fsl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "rsl",
+      "path": "./data/signs/rsl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "csn",
+      "path": "./data/signs/csn/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ise",
+      "path": "./data/signs/ise/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "sls",
+      "path": "./data/signs/sls/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ase",
+      "path": "./data/signs/ase/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "psp",
+      "path": "./data/signs/psp/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "bfi",
+      "path": "./data/signs/bfi/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "tsq",
+      "path": "./data/signs/tsq/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "psr",
+      "path": "./data/signs/psr/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "sdl",
+      "path": "./data/signs/sdl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ugy",
+      "path": "./data/signs/ugy/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "jsl",
+      "path": "./data/signs/jsl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "tss",
+      "path": "./data/signs/tss/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "csg",
+      "path": "./data/signs/csg/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "fse",
+      "path": "./data/signs/fse/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "sfs",
+      "path": "./data/signs/sfs/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "asf",
+      "path": "./data/signs/asf/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "prl",
+      "path": "./data/signs/prl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "eth",
+      "path": "./data/signs/eth/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "vsl",
+      "path": "./data/signs/vsl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "sqk",
+      "path": "./data/signs/sqk/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "esl",
+      "path": "./data/signs/esl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "csl",
+      "path": "./data/signs/csl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "dse",
+      "path": "./data/signs/dse/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "swl",
+      "path": "./data/signs/swl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "hsh",
+      "path": "./data/signs/hsh/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "isg",
+      "path": "./data/signs/isg/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "dsl",
+      "path": "./data/signs/dsl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "icl",
+      "path": "./data/signs/icl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "rms",
+      "path": "./data/signs/rms/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "nzs",
+      "path": "./data/signs/nzs/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "ukl",
+      "path": "./data/signs/ukl/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "isr",
+      "path": "./data/signs/isr/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "jos",
+      "path": "./data/signs/jos/signpuddle.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "dse",
+      "path": "./data/signs/dse/signbank.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "hos",
+      "path": "./data/signs/hos/hamnosys.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    },
+    {
+      "language": "qbs",
+      "path": "./data/signs/qbs/hamnosys.json",
+      "kind": "lexicon",
+      "clips": "data/clips/converted"
+    }
   ]
 }

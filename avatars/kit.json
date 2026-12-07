@@ -1,6 +1,6 @@
 {
   "schema": "marionet.avatarkit/v1",
-  "note": "The avatar maker: bodies and hairstyles built by build_kit.py into {body}.vrm and {body}/{hair}.vrm beside this file, in neutral colours that src/maker.js sets. Saved avatars name these ids: add to them, never rename or remove. A body marked hidden still loads (a saved avatar, a signer) and is not offered; the maker shows it as the body it is `like`: the three women's bodies and the two men's look alike once grown up. signers gives each signer of roster.json as a recipe, for the maker to start from.",
+  "note": "The avatar maker: bodies and hairstyles built by build_kit.py into {body}.vrm and {body}/{hair}.vrm beside this file, in neutral colours that src/maker.js sets. Saved avatars name these ids: add to them, never rename or remove. A body marked hidden still loads (a saved avatar, a signer) and is not offered; the maker shows it as the body it is `like`: the three women's bodies and the two men's look alike once grown up. signers gives each signer of roster.json as a recipe, for the maker to start from. builds: how full a body is drawn, the weight of the \"build\" shape key every body and hairstyle carries (build_kit.py; a weight of 1 is build_avatars.py's FULLEST); share is how often a look drawn at random takes it, about the world's adults (WHO, 2022: 43% overweight, 16% of them obese). A recipe without a build is slim.",
   "neutral": {
     "skin": 0.7,
     "tint": 0.25
@@ -31,6 +31,26 @@
       "label": "Man",
       "hidden": true,
       "like": "Base_Male"
+    }
+  ],
+  "builds": [
+    {
+      "id": "slim",
+      "label": "Slim",
+      "weight": 0,
+      "share": 57
+    },
+    {
+      "id": "fuller",
+      "label": "Fuller",
+      "weight": 0.5,
+      "share": 27
+    },
+    {
+      "id": "heavy",
+      "label": "Heavy",
+      "weight": 1,
+      "share": 16
     }
   ],
   "hair": [
@@ -278,6 +298,7 @@
   ],
   "default": {
     "body": "Base_Female",
+    "build": "slim",
     "hair": "shino-back",
     "skin": "#b98866",
     "hairColor": "#2a1c15",
@@ -295,6 +316,7 @@
     },
     "m-east-asian": {
       "body": "Base_Male",
+      "build": "fuller",
       "hair": "short",
       "skin": "#d1a585",
       "hairColor": "#17141b",
@@ -303,6 +325,7 @@
     },
     "w-south-asian": {
       "body": "AvatarSample_D",
+      "build": "heavy",
       "hair": "victoria",
       "skin": "#9c6a4a",
       "hairColor": "#17110e",
@@ -327,6 +350,7 @@
     },
     "m-southeast-asian": {
       "body": "Base_Male",
+      "build": "fuller",
       "hair": "fumiriya",
       "skin": "#b07d5b",
       "hairColor": "#1d1612",
@@ -335,6 +359,7 @@
     },
     "w-black-1": {
       "body": "Base_Female",
+      "build": "fuller",
       "hair": "afro",
       "skin": "#5a3424",
       "hairColor": "#16110f",
@@ -375,6 +400,7 @@
     },
     "m-latino": {
       "body": "Sakurada_Fumiriya",
+      "build": "heavy",
       "hair": "short",
       "skin": "#b6845f",
       "hairColor": "#2a1c15",
@@ -383,6 +409,7 @@
     },
     "w-white": {
       "body": "Base_Female",
+      "build": "fuller",
       "hair": "victoria-back",
       "skin": "#dfb79c",
       "hairColor": "#8a5a35",
@@ -407,6 +434,7 @@
     },
     "m-indigenous": {
       "body": "Sakurada_Fumiriya",
+      "build": "fuller",
       "hair": "shino-back",
       "skin": "#9e6b4b",
       "hairColor": "#110d0c",

@@ -16157,6 +16157,14 @@
      }
     ]
    },
+   "nondominant": {
+    "handshape": "open_b",
+    "palm": "in",
+    "fingers": "contra",
+    "offset": {
+     "down": 12
+    }
+   },
    "library": {
     "handshape": "open_b",
     "location": "chest-front"
@@ -34552,24 +34560,25 @@
      "pos": "noun"
     }
    ],
-   "handed": "1h",
+   "handed": "2h-asymmetric",
    "lexicalClass": "Name",
    "dominant": {
     "handshape": "L",
     "palm": "in",
     "fingers": "contra",
-    "location": "upper-arm",
+    "location": "elbow",
     "site": "index",
     "movement": [
      {
       "type": "change",
-      "handshape": "1"
+      "handshape": "1",
+      "reps": 2
      }
     ]
    },
    "library": {
     "handshape": "L",
-    "location": "upper-arm"
+    "location": "elbow"
    },
    "compileReady": true,
    "source": {
@@ -34602,12 +34611,19 @@
    },
    "review": {
     "status": "approved",
-    "date": "2026-12-04",
+    "date": "2026-12-06",
     "reviewer": "Claude (renders checked against ASL-LEX's coding and the common citation form; not yet checked by a signer)",
     "reference": "https://asl-lex.org/visualization/",
-    "notes": "The older sign, asked for by the user: an L hand's index on the other upper arm, the thumb pressed down like a syringe's plunger (the injection; Coca-Cola once held cocaine). ASL-LEX codes the thumb as the selected finger, with a change of flexion, at the upper arm."
+    "notes": "The older sign, as the user describes it: the other arm held out, fist palm up, and the L hand's index (the gun) on the crook of its elbow, the thumb pressed down like a syringe's plunger (the injection; Coca-Cola once held cocaine). ASL-LEX codes the thumb as the selected finger, with a change of flexion, at the upper arm; on 2026-12-05 it was drawn there with the other arm at rest, and the index stopped in front of the chest, short of the arm."
    },
-   "todo": []
+   "todo": [],
+   "nondominant": {
+    "handshape": "S",
+    "palm": "up",
+    "fingers": "out",
+    "location": "arm-out",
+    "role": "base"
+   }
   }
  ]
 }

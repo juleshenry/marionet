@@ -1,5 +1,5 @@
 import { validateClip } from "./ir.js";
-import { bodyUrl, dress, loadKit, newSeed, offered, offeredRecipe, randomRecipe, recipeOf, tint, wearHair } from "./maker.js";
+import { bodyUrl, dress, loadKit, newSeed, offered, offeredRecipe, randomRecipe, recipeOf, shape, tint, wearHair } from "./maker.js";
 import { createPlayer } from "./player.js";
 import { sampleUrl } from "./vrm.js";
 
@@ -215,9 +215,9 @@ async function sourceOf(choice) {
 // Put a VRM on stage, dressed by `prepare` (the maker's hair and colours) before it shows. Done here
 // rather than in player.js: a change there redraws every sign's video (scripts/render_videos.mjs).
 let staging = 0;
-async function stage(source, prepare) {
+async function stage(source, prepare, shape) {
   const token = ++staging;
-  const vrm = await player.loadAvatar(source);
+  const vrm = await player.loadAvatar(source, { shape });
   if (!vrm || !prepare) return vrm;
   vrm.scene.visible = false;
   try {
@@ -300,11 +300,12 @@ async function showRecipe() {
   const recipe = recipeFor(state.choice);
   if (!recipe) return null; // a file was chosen meanwhile
   const { kit, worn } = state;
-  if (!worn || worn.vrm !== state.vrm || worn.recipe.body !== recipe.body) {
+  // a new build is a new body: it is measured again for signing (shape())
+  if (!worn || worn.vrm !== state.vrm || worn.recipe.body !== recipe.body || worn.recipe.build !== recipe.build) {
     setStatus("Loading avatar…");
     let vrm;
     try {
-      vrm = await stage(bodyUrl(kit, recipe), (v) => dress(v, kit, recipe));
+      vrm = await stage(bodyUrl(kit, recipe), (v) => dress(v, kit, recipe), (scene) => shape(scene, kit, recipe));
     } catch (err) {
       fail("Could not load this avatar.", err);
       return false;
@@ -458,6 +459,7 @@ function closeMine() {
 // and under "Yours" the looks the viewer saved and the .vrm files they added.
 const PARTS = [
   ["body", "Body", "bodies"],
+  ["build", "Build", "builds"],
   ["hair", "Hair", "hair"],
   ["hairColor", "Hair colour", "hairColor"],
   ["skin", "Skin", "skin"],
@@ -489,7 +491,8 @@ function buildPanel() {
     tabs.push(key);
     return strip;
   };
-  for (const [key, label, list] of state.kit ? PARTS : []) {
+  // a kit published before there were builds has none
+  for (const [key, label, list] of state.kit ? PARTS.filter(([, , list]) => state.kit[list]) : []) {
     const strip = addTab(key, label);
     for (const item of offered(state.kit[list])) {
       const button = document.createElement("button");

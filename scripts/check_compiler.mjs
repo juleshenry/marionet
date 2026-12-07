@@ -134,12 +134,13 @@ for (const desc of core.signs) {
 }
 const draft = { ...core.signs[0], review: { status: "draft" } };
 if (core.signs.length && isPublishable(draft)) throw new Error("a draft must not be publishable");
-// No sign listed twice among the packs that are baked.
+// No sign listed twice among the packs that are baked, but an audit's correction (scripts/audit_signs.py
+// accept), listed before the pack it corrects: bake_clips and render_videos take a sign's first listing.
 const baked = new Map();
 for (const pack of load("data/signs/index.json").packs.filter((p) => !p.defer)) {
   for (const desc of load(pack.path).signs ?? [load(pack.path)]) {
-    if (baked.has(desc.id)) throw new Error(`${desc.id} is in ${baked.get(desc.id)} and ${pack.path}`);
-    baked.set(desc.id, pack.path);
+    if (baked.has(desc.id) && baked.get(desc.id).kind !== "audit") throw new Error(`${desc.id} is in ${baked.get(desc.id).path} and ${pack.path}`);
+    if (!baked.has(desc.id)) baked.set(desc.id, pack);
   }
 }
 const meant = meaningsOf({ spoken: ["eat"], meanings: ["eat", { text: "food", pos: "noun" }], pos: "verb" });

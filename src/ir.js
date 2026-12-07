@@ -82,6 +82,10 @@ export const LOCATIONS = Object.freeze([
   "ear",
   "forearm",
   "upper-arm",
+  // the crook of the other arm's elbow, that arm held out (arm-out) for it
+  "elbow",
+  // a base arm held out to its own side, forearm forward, so its elbow is by the body (COCA-COLA's)
+  "arm-out",
   "weak-hand",
 ]);
 
