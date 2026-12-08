@@ -409,7 +409,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const AT_INDEX = new Set(["forehead", "eye", "nose", "cheek", "mouth", "chin", "neck", "head", "ear", "shoulder", "chest", "upper-arm", "elbow"]);
 // From the signer, right hand: +x is the signer's left (across the body), +z toward the viewer.
 const UNIT = { out: [0, 0, 1], in: [0, 0, -1], up: [0, 1, 0], down: [0, -1, 0], contra: [1, 0, 0], ipsi: [-1, 0, 0] };
-const PATH_CM = Number(process.env.PATH_CM ?? 7);
+// A stroke is 10 cm where it goes up, out or to the hand's own side: the hands of the signers filmed for
+// Chinese and Indian Sign Language range about 1.4 times as far as 7 cm strokes took ours (data/runs/
+// probe/span.mjs, 2026-12-07). Toward the body or the other hand (any of contra, in, down) it stays 7:
+// at 10 those put 38 more arms of a 1,600-sign sample into the body or the other arm.
+const PATH_CM = Number(process.env.PATH_CM ?? 10);
+const TOWARD_CM = 7;
+const pathCm = (dir) => (dir.split("+").some((p) => p === "contra" || p === "in" || p === "down") ? TOWARD_CM : PATH_CM);
 const TAP_CM = 2.5;
 const vec = (dir) => {
   const v = dir.split("+").reduce((a, p) => a.map((x, i) => x + UNIT[p][i]), [0, 0, 0]);
@@ -459,13 +465,13 @@ async function specOf(job) {
   const [type, dir] = job.move.split(":");
   // Along the face and chest, a path keeps 1.5 cm off the skin.
   const lift = AT_INDEX.has(loc) && !dir?.includes("out") ? [0, 0, 0.015] : [0, 0, 0];
-  if (type === "linear") return { desc, point, goals: [{ offset: add(mul(vec(dir), PATH_CM / 100), lift) }] };
+  if (type === "linear") return { desc, point, goals: [{ offset: add(mul(vec(dir), pathCm(dir) / 100), lift) }] };
   if (type === "arc") {
     const v = vec(dir);
     // An arc bows up, or out from the body when it goes up or down.
     const bow = Math.abs(v[1]) > 0.7 ? [0, 0, 1] : [0, 1, 0];
-    const mid = add(mul(v, PATH_CM / 200), mul(bow, 0.02), lift);
-    return { desc, point, goals: [{ offset: mid }, { offset: add(mul(v, PATH_CM / 100), lift) }] };
+    const mid = add(mul(v, pathCm(dir) / 200), mul(bow, 0.02), lift);
+    return { desc, point, goals: [{ offset: mid }, { offset: add(mul(v, pathCm(dir) / 100), lift) }] };
   }
   if (type === "tap") return { desc, point, goals: [{ offset: mul(vec(awayFrom(loc)), TAP_CM / 100) }] };
   if (type === "nod") return { desc, point, handOnly: true, goals: [{ turn: { kind: "flex", angle: 0.6 } }] };

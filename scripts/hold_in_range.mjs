@@ -3,7 +3,9 @@
  * each frame the hand it sees, with no limit on the wrist, and of the 10,829 such signs 2,631 had
  * a joint folded 90° or more past its range (2026-12-07): Chinese PRISON's hand bent back at the
  * shoulder, Indian TOILET's wrist folded. A fitted sign is held to the ranges as it is fitted
- * (fit_arm.mjs); a measured one is held to them here, as it is baked (bake_clips.mjs).
+ * (fit_arm.mjs); a measured one is held to them here, as it is baked (bake_clips.mjs). A fitted
+ * sign is held here too, to 30° past: a change of the hand added where a stroke ended was fitted
+ * for neither (DGS WIESE, 94°).
  *
  * At each key of an arm, as the player plays it (the keys unwrapped, check_joints.mjs):
  *   the forearm's turn past pronation or supination is taken out by turning the forearm about its
@@ -15,7 +17,7 @@
  * straight blend changes no frame). An arm with nothing past keeps its keys.
  *
  *   node scripts/hold_in_range.mjs [--ids csl/video/…,…] [--languages csl,ins]   what it would change
- *   node scripts/hold_in_range.mjs --self-test   an arm folded both ways held, one in range left alone
+ *   node scripts/hold_in_range.mjs --self-test   an arm folded both ways held (to 5° and to 30°), one in range left alone
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -70,7 +72,7 @@ const past = (a) => Math.max(a?.wristPast ?? 0, a?.twistPast ?? 0);
 /** The forearm turned about its own length by `rad` (its bone lies along ∓x at T-pose). */
 const turned = (lower, rad) => lower.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), rad));
 
-const TURN = 80 + LIMIT; // pronation and supination are both 80° (RANGES.forearm)
+const TURN = 80; // pronation and supination are both 80° (RANGES.forearm)
 const off = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
 /**
@@ -79,10 +81,10 @@ const off = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
  * 150° to 210°, which, read as -150°, held each key to opposite limits and the blend between
  * them round through the 180° they skip).
  */
-function holdKey(side, local, turn) {
+function holdKey(side, local, turn, limit) {
   let { angles } = measure(side, local);
   const out = { ...local };
-  const target = Math.max(-TURN, Math.min(TURN, turn ?? 0));
+  const target = Math.max(-TURN - limit, Math.min(TURN + limit, turn ?? 0));
   if (turn != null && Math.abs(target - turn) > 0.01) {
     const by = ((target - turn) * Math.PI) / 180;
     const best = [by, -by]
@@ -94,7 +96,7 @@ function holdKey(side, local, turn) {
     out.LowerArm = best.lower;
     angles = best.angles;
   }
-  if ((angles?.wristPast ?? 0) > LIMIT) {
+  if ((angles?.wristPast ?? 0) > limit) {
     const { world } = measure(side, out);
     const sign = side === "right" ? -1 : 1;
     const along = (name) => new THREE.Vector3(sign, 0, 0).applyQuaternion(world.get(side + name));
@@ -103,7 +105,7 @@ function holdKey(side, local, turn) {
     const k = new THREE.Vector3().crossVectors(a, f);
     if (k.lengthSq() > 1e-12) {
       k.normalize();
-      const by = ((angles.wristPast - LIMIT) * Math.PI) / 180;
+      const by = ((angles.wristPast - limit) * Math.PI) / 180;
       const hand = new THREE.Quaternion().setFromAxisAngle(k, -by).multiply(world.get(side + "Hand"));
       const local = world.get(side + "LowerArm").clone().invert().multiply(hand);
       const next = measure(side, { ...out, Hand: local }).angles;
@@ -118,9 +120,10 @@ function holdKey(side, local, turn) {
 
 /**
  * The clip with each arm held to the ranges, and what changed:
- * { clip, keys: keys changed, worst: [before, after] degrees past }.
+ * { clip, keys: keys changed, worst: [before, after] degrees past }. `limit`: how far past a range
+ * is let be (a sign fitted from a description is held only where it goes 30° past, bake_clips.mjs).
  */
-export function holdInRange(clip) {
+export function holdInRange(clip, { limit = LIMIT } = {}) {
   const u = unwrapped(clip);
   const bones = { ...clip.bones };
   let keys = 0;
@@ -134,7 +137,7 @@ export function holdInRange(clip) {
     const poses = times.map((t) => poseAt(u.bones, side, t));
     const worst = Math.max(...poses.map((p) => past(measure(side, p).angles)));
     before = Math.max(before, worst);
-    if (worst <= LIMIT) {
+    if (worst <= limit) {
       after = Math.max(after, worst);
       continue;
     }
@@ -147,7 +150,7 @@ export function holdInRange(clip) {
       const twist = measure(side, poses[i]).angles?.twist ?? null;
       // the turn followed on from the key before; lost where the elbow is too straight to tell
       turn = twist == null ? null : turn == null ? twist : twist + 360 * Math.round((turn - twist) / 360);
-      const { out, angles } = holdKey(side, poses[i], turn);
+      const { out, angles } = holdKey(side, poses[i], turn, limit);
       if (out.LowerArm !== poses[i].LowerArm || out.Hand !== poses[i].Hand) keys++;
       after = Math.max(after, past(angles));
       prevLower = eulerNear(out.LowerArm, prevLower);
@@ -217,10 +220,12 @@ function selfTest() {
   const cases = [
     ["folded", folded, (before, after, held) => before > 90 && after <= LIMIT + 0.5 && held.keys > 0],
     ["in range", inRange, (before, after, held) => before <= LIMIT && held.clip === inRange && held.keys === 0],
+    // a fitted sign is let go 30° past: held to that, not to LIMIT
+    ["folded, held to 30°", folded, (before, after, held) => before > 90 && after <= 30.5 && after > LIMIT + 10 && held.keys > 0, { limit: 30 }],
   ];
   let failed = 0;
-  for (const [name, clip, ok] of cases) {
-    const held = holdInRange(clip);
+  for (const [name, clip, ok, opts] of cases) {
+    const held = holdInRange(clip, opts);
     const [before, after] = [worst(clip), worst(held.clip)];
     if (!ok(before, after, held)) {
       failed++;

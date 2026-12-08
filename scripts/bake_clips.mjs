@@ -21,6 +21,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { holdInRange } from "./hold_in_range.mjs";
 
+const FITTED_LIMIT = 30;
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -73,8 +75,11 @@ for (const pack of load("data/signs/index.json").packs) {
       if (!isCompilable(desc)) continue;
       if (!ids && !isPublishable(desc)) continue;
     }
-    // a sign measured from video held to the joints' ranges as it is baked (hold_in_range.mjs)
-    const clip = roundClip(desc.recorded ? { ...holdInRange(load(desc.recorded)).clip, signDescId: desc.id } : compileSignDesc(desc));
+    // a sign measured from video held to the joints' ranges as it is baked (hold_in_range.mjs); one
+    // compiled from a description only where it goes FITTED_LIMIT past (its fits allow 10° and
+    // seldom more, but a change of the hand after a stroke is added where the stroke ended: DGS
+    // WIESE, 94°)
+    const clip = roundClip(desc.recorded ? { ...holdInRange(load(desc.recorded)).clip, signDescId: desc.id } : holdInRange(compileSignDesc(desc), { limit: FITTED_LIMIT }).clip);
     const errors = validateClip(clip);
     if (errors.length) throw new Error(`${desc.id}: ${errors.join("; ")}`);
     const rel = `${desc.id}.json`;
