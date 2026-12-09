@@ -37,6 +37,7 @@
  *        node scripts/check_arms.mjs --ids bzs/signpuddle/esse,…   those signs only
  *        node scripts/check_arms.mjs --summary data/runs/arms-*.jsonl   the table of runs already made
  *        [--languages bzs,gsg] [--fps 15] [--clips clips,data/clips/converted]   (the clips as baked, not as drawn)
+ *        [--dist dist-next/signs]   the signs and signers of a render made elsewhere (default dist/signs)
  *        [--as m-latino]   every sign of the sample on that signer (avatars/out/{id}.vrm), not its
  *                          own: a signer rebuilt (another build, roster.json) checked before it draws
  *        [--code .old-src]   play the clips with the player in that folder (a copy of src/ as it
@@ -92,7 +93,8 @@ const code = opt("--code", "src");
 const out = path.resolve(root, opt("--out", "data/runs/arms.jsonl"));
 const ids = opt("--ids", null)?.split(",");
 const shard = opt("--shard", null)?.split("/").map(Number);
-const languages = opt("--languages", null)?.split(",") ?? readdirSync(path.join(root, "dist/signs")).filter((d) => existsSync(path.join(root, "dist/signs", d, "manifest.json")));
+const dist = opt("--dist", "dist/signs");
+const languages = opt("--languages", null)?.split(",") ?? readdirSync(path.join(root, dist)).filter((d) => existsSync(path.join(root, dist, d, "manifest.json")));
 
 // Every sign with a clip (a video or the 3D player's only), with its signer. With --clips, the
 // clips as baked there (data/clips/converted) rather than as last drawn: to check a bake before
@@ -103,10 +105,10 @@ const baked = clipsDir
   : null;
 let signs = [];
 for (const iso of languages) {
-  const manifest = JSON.parse(readFileSync(path.join(root, "dist/signs", iso, "manifest.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(path.join(root, dist, iso, "manifest.json"), "utf8"));
   for (const s of manifest.signs) {
     if (!s.avatar) continue;
-    const clip = baked ? baked.get(s.id) : path.join(root, "dist/signs", iso, `${s.slug}.clip.json`);
+    const clip = baked ? baked.get(s.id) : path.join(root, dist, iso, `${s.slug}.clip.json`);
     if (clip && existsSync(clip)) signs.push({ id: s.id, iso, avatar: s.avatar, clip });
   }
 }

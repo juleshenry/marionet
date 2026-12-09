@@ -1,0 +1,359 @@
+{
+  "dataset": "described-wikipedia",
+  "note": "ASL's vulgar signs that no dictionary read here has (ASL-LEX 2.0 has DAMN unpublished; SignPuddle's five ASL dictionaries none of these), described by hand from the descriptions in the English Wikipedia's article \"Profanity in American Sign Language\" (its Examples, as read 2026-12-09), where it leaves a palm, a direction or a place unsaid filled in with the commonest form, and checked by eye on the signers. Left out: WHORE (the back of a B brushing the cheek), which no arm of the signers reaches without the hand over the face. Not checked by a signer: the entry pages say so (files described-…). ASL Signbank, tried first, shows its entries only to its users.",
+  "n": 7,
+  "signs": [
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/fuck-you",
+      "language": "ase",
+      "gloss": "FUCK-YOU",
+      "spoken": [
+        "fuck you"
+      ],
+      "meanings": [
+        {
+          "text": "fuck you",
+          "pos": "interjection"
+        }
+      ],
+      "handed": "1h",
+      "lexicalClass": "Minor",
+      "dominant": {
+        "handshape": "middle_finger",
+        "palm": "in",
+        "fingers": "up",
+        "location": "neutral-space",
+        "offset": {
+          "up": 6
+        },
+        "movement": [
+          {
+            "type": "change",
+            "palm": "in+up",
+            "fingers": "up+out",
+            "offset": {
+              "out": 8
+            }
+          }
+        ]
+      },
+      "library": {
+        "handshape": "middle_finger",
+        "location": "neutral-space"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "holding the middle finger towards someone and then pointing it at them"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "The middle finger up, the back of the hand to the person, thrust toward them as it tips to point at them. The article: when it points at someone it is a sign; held still it is the gesture."
+      }
+    },
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/fuck",
+      "language": "ase",
+      "gloss": "FUCK",
+      "spoken": [
+        "fuck"
+      ],
+      "meanings": [
+        {
+          "text": "fuck",
+          "pos": "interjection"
+        }
+      ],
+      "handed": "1h",
+      "lexicalClass": "Minor",
+      "dominant": {
+        "handshape": "F",
+        "palm": "out",
+        "fingers": "up",
+        "location": "neutral-space",
+        "offset": {
+          "up": 8,
+          "ipsi": 4
+        },
+        "movement": [
+          {
+            "type": "change",
+            "handshape": "K"
+          }
+        ]
+      },
+      "library": {
+        "handshape": "F",
+        "location": "neutral-space"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "uses an 'FK' abbreviation ... an f-handshape changing to a k-handshape"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "A loan sign from the letters F-K, made where the letters are fingerspelled (palm out, at the shoulder), as OK is O changing to K. The article gives neither palm nor place."
+      }
+    },
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/fuck-sex",
+      "language": "ase",
+      "gloss": "FUCK",
+      "spoken": [
+        "fuck",
+        "have sex"
+      ],
+      "meanings": [
+        {
+          "text": "to fuck",
+          "pos": "verb"
+        },
+        {
+          "text": "to have sex",
+          "pos": "verb"
+        }
+      ],
+      "handed": "2h-asymmetric",
+      "lexicalClass": "Verb",
+      "dominant": {
+        "handshape": "V",
+        "palm": "down",
+        "fingers": "out+contra",
+        "location": "weak-hand",
+        "site": "palm",
+        "offset": {
+          "down": 2
+        },
+        "movement": [
+          {
+            "type": "tap",
+            "reps": 2
+          }
+        ]
+      },
+      "nondominant": {
+        "handshape": "V",
+        "palm": "up",
+        "fingers": "out+contra",
+        "location": "base-hand",
+        "role": "base"
+      },
+      "library": {
+        "handshape": "V",
+        "location": "weak-hand"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "taking two v-shaped hands and tapping them twice (dominant hand on top) to emulate two people's legs"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "The other hand's V palm up, the signing hand's V palm down on it, tapping twice; the fingers of both forward. Vulgar or plain by the face, which the signers do not move."
+      }
+    },
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/damn",
+      "language": "ase",
+      "gloss": "DAMN",
+      "spoken": [
+        "damn"
+      ],
+      "meanings": [
+        {
+          "text": "damn",
+          "pos": "interjection"
+        }
+      ],
+      "handed": "1h",
+      "lexicalClass": "Minor",
+      "dominant": {
+        "handshape": "D",
+        "palm": "down",
+        "fingers": "out+contra",
+        "location": "neutral-space",
+        "offset": {
+          "up": 4
+        },
+        "movement": [
+          {
+            "type": "arc",
+            "direction": "down+ipsi"
+          }
+        ]
+      },
+      "library": {
+        "handshape": "D",
+        "location": "neutral-space"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "the palm pointing somewhat down ... the index finger pointing somewhat forward and to the left ... shoving the hand quickly down and to the right in an arc",
+        "asl-lex": "damn (F_01_098): D, neutral space, one straight movement, no contact"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article and ASL-LEX's coding; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "Shoved down and to the signing hand's side, condemning to hell; HELL is the same with H (SignPuddle's)."
+      }
+    },
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/dick",
+      "language": "ase",
+      "gloss": "DICK",
+      "spoken": [
+        "dick"
+      ],
+      "meanings": [
+        {
+          "text": "dick",
+          "pos": "noun"
+        }
+      ],
+      "handed": "1h",
+      "lexicalClass": "Noun",
+      "dominant": {
+        "handshape": "D",
+        "palm": "contra",
+        "fingers": "up",
+        "location": "nose",
+        "movement": [
+          {
+            "type": "tap",
+            "reps": 2
+          }
+        ]
+      },
+      "library": {
+        "handshape": "D",
+        "location": "nose"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "a 'd' handshape tapping the nose"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "D, its index up, tapping the nose twice."
+      }
+    },
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/bastard",
+      "language": "ase",
+      "gloss": "BASTARD",
+      "spoken": [
+        "bastard"
+      ],
+      "meanings": [
+        {
+          "text": "bastard",
+          "pos": "noun"
+        }
+      ],
+      "handed": "1h",
+      "lexicalClass": "Noun",
+      "dominant": {
+        "handshape": "B",
+        "palm": "contra",
+        "fingers": "up",
+        "location": "forehead",
+        "site": "index",
+        "movement": [
+          {
+            "type": "tap"
+          }
+        ]
+      },
+      "library": {
+        "handshape": "B",
+        "location": "forehead"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "the same sign [as BITCH, the thumb/index finger side of a b-handshape struck against the chin] but locating it on the forehead"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "BITCH (SignPuddle's: B, palm to the other side, fingers up, at the chin) moved to the forehead, struck with the index side."
+      }
+    },
+    {
+      "schema": "marionet.signdesc/v0",
+      "id": "ase/described/piss-off",
+      "language": "ase",
+      "gloss": "PISS-OFF",
+      "spoken": [
+        "piss off"
+      ],
+      "meanings": [
+        {
+          "text": "piss off",
+          "pos": "interjection"
+        }
+      ],
+      "handed": "1h",
+      "lexicalClass": "Minor",
+      "dominant": {
+        "handshape": "P",
+        "palm": "in",
+        "fingers": "down",
+        "location": "nose",
+        "movement": [
+          {
+            "type": "tap"
+          },
+          {
+            "type": "move",
+            "to": "neutral-space",
+            "handshape": "F",
+            "palm": "out+contra",
+            "fingers": "up"
+          }
+        ]
+      },
+      "library": {
+        "handshape": "P",
+        "location": "nose"
+      },
+      "compileReady": true,
+      "source": {
+        "dataset": "described-wikipedia",
+        "reference": "https://en.wikipedia.org/wiki/Profanity_in_American_Sign_Language",
+        "quote": "Touching the p-handshape middle finger to the nose tip then bringing it out to 'F.'"
+      },
+      "review": {
+        "status": "approved",
+        "date": "2026-12-09",
+        "reviewer": "Claude (described from the article; checked by eye on the signers; not yet checked by a signer)",
+        "notes": "PISS (P, its fingers down and the palm to the face, so the middle finger meets the nose tip) and OFF as one letter, F, the hand brought out and turned up."
+      }
+    }
+  ]
+}

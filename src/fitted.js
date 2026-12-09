@@ -34724,6 +34724,11 @@ export const FITTED = {
     { UpperArm: [0, 0, 0], LowerArm: [0, 0, 0], Hand: [-0.793, 0.014, 0.007] },
     { UpperArm: [0, 0, 0], LowerArm: [0, 0, 0], Hand: [-0.053, 0.204, -0.379] },
   ],
+  // worst point 0.02 cm off, palm 1.7°, fingers 7.7°, a joint 10.2° past its range
+  "path|neutral-space|down:out+contra+up4|1h|arc:down+ipsi": [
+    { UpperArm: [-0.042, -0.052, 0.001], LowerArm: [0, -0.199, 0], Hand: [0.066, 0.114, -0.114] },
+    { UpperArm: [0.07, -0.2, -0.005], LowerArm: [0, -0.114, 0], Hand: [0.151, 0.121, -0.131] },
+  ],
   // worst point 0.01 cm off, palm 1.4°, fingers 1.5°
   "path|neutral-space|down:out+contra4|1h|linear:ipsi": [
     { UpperArm: [0.048, -0.617, 0.034], LowerArm: [0, 0.081, 0], Hand: [0.352, 0.47, 0.177] },
@@ -41650,6 +41655,10 @@ export const FITTED = {
   "path|nose|contra:up|1h|linear:up": [
     { UpperArm: [-0.624, -0.162, 0.226], LowerArm: [0, -0.258, 0], Hand: [-0.052, -0.31, 0.167] },
   ],
+  // worst point 0 cm off, palm 0.2°, fingers 0.3°
+  "path|nose|contra:up|1h|tap": [
+    { UpperArm: [-0.035, -0.056, -0.023], LowerArm: [0, -0.101, 0], Hand: [-0.052, 0.068, -0.018] },
+  ],
   // worst point 0 cm off, palm 0.1°, fingers 0°, a joint 1.7° past its range
   "path|nose|contra:up|1h|twist": [
     { UpperArm: [0, 0, 0], LowerArm: [0, 0, 0], Hand: [-0.798, 0, 0.001] },
@@ -41757,6 +41766,10 @@ export const FITTED = {
   // worst point 0 cm off, palm 0.6°, fingers 0.2°, a joint 8.3° past its range
   "path|nose|in:down|1h|linear:down": [
     { UpperArm: [0.332, -0.058, -0.011], LowerArm: [0, 0.063, 0], Hand: [0.158, 0.16, 0.214] },
+  ],
+  // worst point 0.01 cm off, palm 0.9°, fingers 1.4°, a joint 10° past its range
+  "path|nose|in:down|1h|tap": [
+    { UpperArm: [0.01, 0.01, 0.023], LowerArm: [0, -0.114, 0], Hand: [0.066, 0.059, 0.086] },
   ],
   // worst point 0.01 cm off, palm 0.8°, fingers 1.2°
   "path|nose|in:up+down3|1h|linear:up": [
@@ -51521,6 +51534,10 @@ export const FITTED = {
   "site|forehead|contra:up|B|fingertips|1h": [
     { UpperArm: [-0.018, 0.058, 0.018], LowerArm: [0, 0.015, 0], Hand: [0.077, -0.025, -0.057] },
   ],
+  // point 0 cm off, palm 0.2°, fingers 0.3°
+  "site|forehead|contra:up|B|index|1h": [
+    { UpperArm: [0.007, 0.037, -0.004], LowerArm: [0, -0.031, 0], Hand: [0.069, 0.044, -0.053] },
+  ],
   // point 0 cm off, palm 0.6°, fingers 0.6°
   "site|forehead|contra:up|C|fingertips|2h": [
     { UpperArm: [-0.282, -0.296, 0.024], LowerArm: [0, -0.116, 0], Hand: [-0.12, -0.044, 0.214] },
@@ -52424,6 +52441,10 @@ export const FITTED = {
   // point 0 cm off, palm 0°, fingers 0.1°
   "site|weak-hand|down:out+contra+down2|H|pinky-side|1h": [
     { UpperArm: [-0.027, 0.039, 0.046], LowerArm: [0, 0.014, 0], Hand: [0.004, -0.04, 0.002] },
+  ],
+  // point 0 cm off, palm 0.1°, fingers 0°
+  "site|weak-hand|down:out+contra+down2|V|palm|1h": [
+    { UpperArm: [-0.02, -0.008, -0.012], LowerArm: [0, 0.032, 0], Hand: [-0.019, 0.002, 0.029] },
   ],
   // point 0.01 cm off, palm 1.9°, fingers 1.4°
   "site|weak-hand|down:out+contra+down3|1|index|1h": [
@@ -58593,6 +58614,10 @@ export const FITTED = {
   "turn|neutral-space|down:ipsi|2h": [
     { UpperArm: [0.203, -0.412, 0.551], LowerArm: [0, -0.089, 0], Hand: [1.605, -0.698, -0.652] },
   ],
+  // point 0.01 cm off, palm 3°, fingers 0.3°, a joint 4.4° past its range
+  "turn|neutral-space|down:out+contra+up4|1h": [
+    { UpperArm: [-0.142, 0.257, -0.242], LowerArm: [0, 0.089, 0], Hand: [1.034, 0.318, 0.222] },
+  ],
   // point 0.02 cm off, palm 4.9°, fingers 4.7°, a joint 10.1° past its range
   "turn|neutral-space|down:out+contra+up6|2h": [
     { UpperArm: [-0.162, 0.121, -0.148], LowerArm: [0, 0.127, 0], Hand: [1.091, 0.388, 0.279] },
@@ -58700,6 +58725,10 @@ export const FITTED = {
   // point 0.05 cm off, palm 13.8°, fingers 7.9°, a joint 10.3° past its range
   "turn|neutral-space|in+ipsi:contra+up|2h": [
     { UpperArm: [-0.145, 0.269, -0.143], LowerArm: [0, -0.322, 0], Hand: [-1.059, -0.313, 1.102] },
+  ],
+  // point 0.21 cm off, palm 6.3°, fingers 6.6°
+  "turn|neutral-space|in+up:up+out+out8|1h": [
+    { UpperArm: [-0.296, -1.015, 0.367], LowerArm: [0, -1.12, 0], Hand: [-0.431, -0.02, 0.852] },
   ],
   // point 0.01 cm off, palm 1.8°, fingers 1.8°
   "turn|neutral-space|in:contra+contra2+in6|2h": [
@@ -59081,6 +59110,10 @@ export const FITTED = {
   "turn|neutral-space|out+contra:ipsi+out|2h": [
     { UpperArm: [0.133, -0.3, 0.414], LowerArm: [0, -0.037, 0], Hand: [0.497, -0.184, -0.9] },
   ],
+  // point 0.12 cm off, palm 19.2°, fingers 22.9°, a joint 10.3° past its range
+  "turn|neutral-space|out+contra:up|1h": [
+    { UpperArm: [-0.123, 0.418, -0.152], LowerArm: [0, -0.271, 0], Hand: [0.966, 0.143, -1.405] },
+  ],
   // point 0.12 cm off, palm 19.8°, fingers 26.7°, a joint 10.4° past its range
   "turn|neutral-space|out:contra+down+down6|2h": [
     { UpperArm: [0.032, -0.496, 0.345], LowerArm: [0, -0.248, 0], Hand: [-1.484, -0.094, -1.613] },
@@ -59288,6 +59321,10 @@ export const FITTED = {
   // point 0.06 cm off, palm 9.9°, fingers 9.8°, a joint 3.2° past its range
   "turn|neutral-space|out:up+up6|2h": [
     { UpperArm: [-0.176, 0.225, -0.078], LowerArm: [0, -0.128, 0], Hand: [1.442, -0.173, -1.428] },
+  ],
+  // point 0.04 cm off, palm 6.9°, fingers 6.8°, a joint 6.3° past its range
+  "turn|neutral-space|out:up+up8+ipsi4|1h": [
+    { UpperArm: [-0.239, 0.234, -0.224], LowerArm: [0, -0.08, 0], Hand: [1.3, -0.246, -1.341] },
   ],
   // point 0.04 cm off, palm 6.9°, fingers 7°
   "turn|neutral-space|out:up+up8|1h": [
@@ -68953,6 +68990,7 @@ export const FITTED_NOTES = {
   "path|neutral-space|down:ipsi|2h|nod": "worst point 0 cm off, palm 14.6°, fingers 5°, a joint 10.2° past its range",
   "path|neutral-space|down:ipsi|2h|tap": "worst point 0 cm off, palm 0.5°, fingers 0.9°, a joint 10° past its range",
   "path|neutral-space|down:ipsi|2h|twist": "worst point 0 cm off, palm 40°, fingers 14.3°, a joint 11.2° past its range",
+  "path|neutral-space|down:out+contra+up4|1h|arc:down+ipsi": "worst point 0.02 cm off, palm 1.7°, fingers 7.7°, a joint 10.2° past its range",
   "path|neutral-space|down:out+contra4|1h|linear:ipsi": "worst point 0.01 cm off, palm 1.4°, fingers 1.5°",
   "path|neutral-space|down:out+contra4|2h|linear:down+ipsi": "worst point 0 cm off, palm 0.3°, fingers 0.9°",
   "path|neutral-space|down:out+contra4|2h|linear:ipsi": "worst point 0.01 cm off, palm 0.8°, fingers 1.4°",
@@ -70556,6 +70594,7 @@ export const FITTED_NOTES = {
   "path|nose|contra:up|1h|linear:out+down": "worst point 0 cm off, palm 0.4°, fingers 0.9°, a joint 0.4° past its range",
   "path|nose|contra:up|1h|linear:out+ipsi": "worst point 0.01 cm off, palm 1.6°, fingers 0.9°",
   "path|nose|contra:up|1h|linear:up": "worst point 0 cm off, palm 0.5°, fingers 1.5°",
+  "path|nose|contra:up|1h|tap": "worst point 0 cm off, palm 0.2°, fingers 0.3°",
   "path|nose|contra:up|1h|twist": "worst point 0 cm off, palm 0.1°, fingers 0°, a joint 1.7° past its range",
   "path|nose|contra:up|2h|linear:down": "worst point 0.18 cm off, palm 16.9°, fingers 18°, a joint 10.3° past its range",
   "path|nose|contra:up|2h|linear:up": "worst point 0.01 cm off, palm 0.5°, fingers 1.5°",
@@ -70582,6 +70621,7 @@ export const FITTED_NOTES = {
   "path|nose|in:contra|1h|linear:ipsi": "worst point 0.15 cm off, palm 21.1°, fingers 19.1°, a joint 11.4° past its range",
   "path|nose|in:contra|1h|linear:out": "worst point 0.01 cm off, palm 3.1°, fingers 1.6°, a joint 8.1° past its range",
   "path|nose|in:down|1h|linear:down": "worst point 0 cm off, palm 0.6°, fingers 0.2°, a joint 8.3° past its range",
+  "path|nose|in:down|1h|tap": "worst point 0.01 cm off, palm 0.9°, fingers 1.4°, a joint 10° past its range",
   "path|nose|in:up+down3|1h|linear:up": "worst point 0.01 cm off, palm 0.8°, fingers 1.2°",
   "path|nose|in:up+out4|1h|linear:out": "worst point 0 cm off, palm 0.6°, fingers 0.6°",
   "path|nose|in:up+out6|2h|linear:down": "worst point 0 cm off, palm 0.5°, fingers 2.1°",
@@ -72873,6 +72913,7 @@ export const FITTED_NOTES = {
   "site|forehead|contra:up|5|thumb|1h": "point 0 cm off, palm 0.8°, fingers 1°",
   "site|forehead|contra:up|A|thumb|1h": "point 0 cm off, palm 0.3°, fingers 0.2°",
   "site|forehead|contra:up|B|fingertips|1h": "point 0 cm off, palm 0.3°, fingers 0.2°, a joint 3.2° past its range",
+  "site|forehead|contra:up|B|index|1h": "point 0 cm off, palm 0.2°, fingers 0.3°",
   "site|forehead|contra:up|C|fingertips|2h": "point 0 cm off, palm 0.6°, fingers 0.6°",
   "site|forehead|contra:up|F|fingertips|1h": "point 0 cm off, palm 0.1°, fingers 0.3°, a joint 1.9° past its range",
   "site|forehead|contra:up|F|fingertips|2h": "point 0 cm off, palm 0.1°, fingers 0.2°",
@@ -73099,6 +73140,7 @@ export const FITTED_NOTES = {
   "site|weak-hand|down:contra|bent_b|fingertips|1h": "point 0.01 cm off, palm 1.3°, fingers 1.1°",
   "site|weak-hand|down:contra|open_b|palm|1h": "point 0 cm off, palm 0.2°, fingers 0.1°",
   "site|weak-hand|down:out+contra+down2|H|pinky-side|1h": "point 0 cm off, palm 0°, fingers 0.1°",
+  "site|weak-hand|down:out+contra+down2|V|palm|1h": "point 0 cm off, palm 0.1°, fingers 0°",
   "site|weak-hand|down:out+contra+down3|1|index|1h": "point 0.01 cm off, palm 1.9°, fingers 1.4°",
   "site|weak-hand|down:out+contra+down4|1|index|1h": "point 0.01 cm off, palm 1.9°, fingers 1.4°",
   "site|weak-hand|down:out+contra|1|index|1h": "point 0.01 cm off, palm 2°, fingers 1.2°",
@@ -74641,6 +74683,7 @@ export const FITTED_NOTES = {
   "turn|neutral-space|down:ipsi+out|2h": "point 0.03 cm off, palm 6.4°, fingers 8.4°",
   "turn|neutral-space|down:ipsi|1h": "point 0.1 cm off, palm 30.4°, fingers 44.2°, a joint 11.3° past its range",
   "turn|neutral-space|down:ipsi|2h": "point 0.13 cm off, palm 31.6°, fingers 36.7°, a joint 10.8° past its range",
+  "turn|neutral-space|down:out+contra+up4|1h": "point 0.01 cm off, palm 3°, fingers 0.3°, a joint 4.4° past its range",
   "turn|neutral-space|down:out+contra+up6|2h": "point 0.02 cm off, palm 4.9°, fingers 4.7°, a joint 10.1° past its range",
   "turn|neutral-space|down:out+contra4|1h": "point 0.02 cm off, palm 3.2°, fingers 1.9°",
   "turn|neutral-space|down:out+contra4|2h": "point 0.01 cm off, palm 3.7°, fingers 1.8°",
@@ -74668,6 +74711,7 @@ export const FITTED_NOTES = {
   "turn|neutral-space|in+ipsi:contra+in|1h": "point 0.1 cm off, palm 13.7°, fingers 14°",
   "turn|neutral-space|in+ipsi:contra+in|2h": "point 0.24 cm off, palm 36.8°, fingers 36.5°, a joint 12° past its range",
   "turn|neutral-space|in+ipsi:contra+up|2h": "point 0.05 cm off, palm 13.8°, fingers 7.9°, a joint 10.3° past its range",
+  "turn|neutral-space|in+up:up+out+out8|1h": "point 0.21 cm off, palm 6.3°, fingers 6.6°",
   "turn|neutral-space|in:contra+contra2+in6|2h": "point 0.01 cm off, palm 1.8°, fingers 1.8°",
   "turn|neutral-space|in:contra+contra3|2h": "point 0.01 cm off, palm 1.7°, fingers 1.6°",
   "turn|neutral-space|in:contra+contra4|1h": "point 0.01 cm off, palm 1.7°, fingers 1.7°",
@@ -74763,6 +74807,7 @@ export const FITTED_NOTES = {
   "turn|neutral-space|out+contra:ipsi+out+down6|2h": "point 0.01 cm off, palm 1.9°, fingers 1.8°",
   "turn|neutral-space|out+contra:ipsi+out|1h": "point 0.01 cm off, palm 1.8°, fingers 1.4°",
   "turn|neutral-space|out+contra:ipsi+out|2h": "point 0.01 cm off, palm 1.8°, fingers 1.4°",
+  "turn|neutral-space|out+contra:up|1h": "point 0.12 cm off, palm 19.2°, fingers 22.9°, a joint 10.3° past its range",
   "turn|neutral-space|out:contra+down+down6|2h": "point 0.12 cm off, palm 19.8°, fingers 26.7°, a joint 10.4° past its range",
   "turn|neutral-space|out:contra+down+up8|2h": "point 0.3 cm off, palm 45.3°, fingers 46.8°, a joint 11.7° past its range",
   "turn|neutral-space|out:contra+down10|2h": "point 0.63 cm off, palm 25.7°, fingers 8.2°, a joint 10.9° past its range",
@@ -74815,6 +74860,7 @@ export const FITTED_NOTES = {
   "turn|neutral-space|out:up+up4|1h": "point 0.06 cm off, palm 9.8°, fingers 10°",
   "turn|neutral-space|out:up+up6|1h": "point 0.05 cm off, palm 8.3°, fingers 8.4°",
   "turn|neutral-space|out:up+up6|2h": "point 0.06 cm off, palm 9.9°, fingers 9.8°, a joint 3.2° past its range",
+  "turn|neutral-space|out:up+up8+ipsi4|1h": "point 0.04 cm off, palm 6.9°, fingers 6.8°, a joint 6.3° past its range",
   "turn|neutral-space|out:up+up8|1h": "point 0.04 cm off, palm 6.9°, fingers 7°",
   "turn|neutral-space|out:up+up8|2h": "point 0.05 cm off, palm 8.5°, fingers 8.4°",
   "turn|neutral-space|out:up|1h": "point 0.09 cm off, palm 13.3°, fingers 13.6°",

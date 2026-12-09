@@ -154,7 +154,7 @@ When the player changes, and not only a clip, redraw the videos and sync the emb
 | `src/compile.js` | SignDesc → MarionetClip |
 | `src/library.js` | Handshapes, locations, orientations and movements as bone rotations |
 | `src/ir.js`, `src/lexicon.js` | Validators; loading and searching sign packs |
-| `data/signs/` | Sign packs: `ase/fingerspelling.json`, `ase/i-love-you.json`, `gsm/gato.json`, `ase/core.json` (ASL-LEX signs filled out by hand), `ase/asllex_signdesc.json` |
+| `data/signs/` | Sign packs: `ase/fingerspelling.json`, `ase/i-love-you.json`, `gsm/gato.json`, `ase/core.json` (ASL-LEX signs filled out by hand), `ase/described.json` (signs no dictionary has, described by hand from a written description), `ase/asllex_signdesc.json` |
 | `src/fitted.js` | Turns, contact sites and paths fitted for the filled-out signs (written by `scripts/fit_arm.mjs jobs`) |
 | `clips/` | Baked clips for the finished signs, plus `index.json` |
 | `schemas/` | JSON Schemas for SignDesc, clips and pose files |

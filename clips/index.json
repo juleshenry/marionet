@@ -3052,6 +3052,55 @@
       "gloss": "COCACOLA",
       "duration": 1.67,
       "path": "ase/asllex/cocacola.json"
+    },
+    {
+      "id": "ase/described/fuck-you",
+      "language": "ase",
+      "gloss": "FUCK-YOU",
+      "duration": 1.19,
+      "path": "ase/described/fuck-you.json"
+    },
+    {
+      "id": "ase/described/fuck",
+      "language": "ase",
+      "gloss": "FUCK",
+      "duration": 1.19,
+      "path": "ase/described/fuck.json"
+    },
+    {
+      "id": "ase/described/fuck-sex",
+      "language": "ase",
+      "gloss": "FUCK",
+      "duration": 1.47,
+      "path": "ase/described/fuck-sex.json"
+    },
+    {
+      "id": "ase/described/damn",
+      "language": "ase",
+      "gloss": "DAMN",
+      "duration": 1.57,
+      "path": "ase/described/damn.json"
+    },
+    {
+      "id": "ase/described/dick",
+      "language": "ase",
+      "gloss": "DICK",
+      "duration": 1.47,
+      "path": "ase/described/dick.json"
+    },
+    {
+      "id": "ase/described/bastard",
+      "language": "ase",
+      "gloss": "BASTARD",
+      "duration": 1.21,
+      "path": "ase/described/bastard.json"
+    },
+    {
+      "id": "ase/described/piss-off",
+      "language": "ase",
+      "gloss": "PISS-OFF",
+      "duration": 1.63,
+      "path": "ase/described/piss-off.json"
     }
   ]
 }

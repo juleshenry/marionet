@@ -243,9 +243,16 @@ export const HANDSHAPES = {
     thumb: { curl: 0.35, opposition: 0.55, abduction: 0.05 },
     profile: "hook",
   },
+  // The middle finger up alone, the others curled under the thumb as in S (FUCK-YOU): no letter of the
+  // manual alphabet, so no ASL-LEX code; named for what it is.
+  middle_finger: {
+    id: "middle_finger",
+    fingers: { index: 1, middle: 0, ring: 1, little: 1, spread: 0 },
+    thumb: { curl: 0.35, opposition: 0.55, abduction: 0.05 },
+  },
 };
 
-const euler = (x = 0, y = 0, z = 0) => ({ x, y, z });
+const euler =(x = 0, y = 0, z = 0) => ({ x, y, z });
 
 /**
  * Thumb eulers (metacarpal, proximal, distal) fitted on the sample VRM so the tip
@@ -273,7 +280,8 @@ const THUMB_POSES = {
   P: [[0.725, -0.492, -0.455], [0.832, 0, 0.081], [0.651, 0, 0.385]],
   R: [[0.596, -0.586, 0.165], [0.843, 0, 0.593], [0.383, 0, 0.359]],
   S: [[0.632, -0.024, 0.049], [0.963, 0, 0.659], [0.53, 0, 0.495]],
-  T: [[0.776, -0.127, -0.025], [1.007, 0, 0.04], [1.408, 0, 0.809]],
+  middle_finger: [[0.632, -0.024, 0.049], [0.963, 0, 0.659], [0.53, 0, 0.495]], // S's, across the curled fingers
+  T:[[0.776, -0.127, -0.025], [1.007, 0, 0.04], [1.408, 0, 0.809]],
   U: [[0.595, -0.587, 0.164], [0.843, 0, 0.594], [0.382, 0, 0.358]],
   V: [[0.609, -0.574, 0.169], [0.843, 0, 0.586], [0.39, 0, 0.363]],
   bent_v: [[0.609, -0.574, 0.169], [0.843, 0, 0.586], [0.39, 0, 0.363]], // V's thumb, over the ring and little

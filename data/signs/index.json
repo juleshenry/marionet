@@ -34,6 +34,11 @@
     },
     {
       "language": "ase",
+      "path": "./data/signs/ase/described.json",
+      "kind": "lemma"
+    },
+    {
+      "language": "ase",
       "path": "./data/signs/ase/asllex_signdesc.json",
       "kind": "lexicon",
       "defer": true
