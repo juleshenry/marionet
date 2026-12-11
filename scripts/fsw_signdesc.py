@@ -70,6 +70,35 @@ ENTRY_RE = re.compile(r"<entry\b[^>]*>(.*?)</entry>", re.S)
 TERM_RE = re.compile(r"<term>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</term>", re.S)
 SIGN_RE = re.compile(r"(?:A(?:S[0-9a-f]{5})+)?[BLMR]\d{3}x\d{3}(?:S[0-9a-f]{5}\d{3}x\d{3})*")
 SYM_RE = re.compile(r"(S[0-9a-f]{5})(\d{3})x(\d{3})")
+# ASL's sgn105 sets a sign's looser English in italics, "woman, women", "<i>lady</i>, <i>ladies</i>"
+# (glottosphere's TASKS.md SGN-9). Until 2026-12-11 the markup was read as words ("<i>lady<", "i>") and
+# shown in two signs' names ("YOU, <I>HE</I>, <I>HIM</I>…"). An italic word is now one of the sign's
+# words after its own, where the sign has English of its own, but never its name, its meaning or what
+# approves it; and the sign keeps the id its first gloss gave it, markup and all, so that no
+# published sign is renamed or merged with another. An entry all in italics stays as it was, a draft.
+ITALIC = re.compile(r"<i>(.*?)</i>", re.S)
+# The italic words that do not mean their sign, read entry by entry (2026-12-11): another person's
+# pronoun (the YOU sign's he and him, YOUR's his), the auxiliaries of the question marker (am, is,
+# did), what a phrase's sign is not alone (TURN-ON's on, BECOME's into, the age signs' numbers, "and
+# I"), an affix (C's -hundred), an abbreviation of two letters (Dr Pepper's DP), a word with a sign of
+# its own (SPANISH's Mexico, DINING-ROOM's restaurant, IF's when), and a word whose sense here is not
+# its first (EQUAL's draw and just, CEILING-FAN's fan, SLIPPER's put on, ONE-DOLLAR's single).
+ITALIC_DROPPED = {
+    "he", "him", "she", "her", "they", "them", "it", "you", "your", "yours", "his", "hers", "its", "their", "theirs",
+    "himself", "herself", "itself", "themselves", "yourself",
+    "am", "is", "are", "was", "were", "do", "does", "did", "have", "has", "had", "to be", "do do", "for for",
+    "on", "off", "into", "then", "and then", "across", "and i", "and me", "when", "more", "-er", "-est", "-hundred",
+    "dp", "pb", "fb", "ot", "oh", "single", "singles", "just", "draw", "draws", "got", "get", "gets", "getting", "gotten",
+    "run", "runs", "running", "ran", "place", "places", "placing", "placed", "put on", "puts on", "putting on",
+    "water", "fan", "fans", "range", "ranges", "garden", "gardens", "resource", "resources", "equipment", "equipments",
+    "mexico", "mexican", "spain", "spaniard", "restaurant", "pa system", "pa systems", "baby", "steady", "showing",
+    "minus", "minuses", "minusing", "minused", "treatment", "treatments", "therapy", "therapies", "therapist",
+    "therapists", "delegate", "delegates", "delegating", "delegated", "story", "playa", "playas", "share", "shares",
+    "sharing", "shared",
+    *(f"{n}" for n in range(1, 26)),
+    *"one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+     "eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five".split(),
+}
 
 # ISWA 2010 ranges (sutton-signwriting/core, fsw-structure.js)
 HAND = (0x100, 0x204)
@@ -135,6 +164,33 @@ def parse_sign(fsw: str) -> dict | None:
     return {"symbols": syms, "spelled": bool(order)}
 
 
+def singulars(word: str) -> set[str]:
+    """An English word and what it is the plural of, if it is one (ladies: lady; classes: class),
+    for ITALIC's words; not a verb's forms, whose stems mislead (striped is not strip)."""
+    w = word.casefold()
+    out = {w}
+    if w.endswith("ies") and len(w) > 4:
+        out.add(w[:-3] + "y")
+    elif w.endswith("es") and len(w) > 4:
+        out |= {w[:-2], w[:-1]}
+    elif w.endswith("s") and not w.endswith("ss") and len(w) > 3:
+        out.add(w[:-1])
+    return out
+
+
+def unitalic(glosses: list[str]) -> dict:
+    """An entry's glosses without their italic words, the id's gloss as written (`key`), and the italic
+    words (`italic`); as written where every gloss is in italics (ITALIC)."""
+    italic = [w.strip() for g in glosses for w in ITALIC.findall(g) if w.strip()]
+    if not italic:
+        return {"glosses": glosses}
+    own = [re.sub(r"\s*,\s*$|^\s*,\s*", "", re.sub(r"(?:,\s*)?<i>.*?</i>", "", g)).strip() for g in glosses]
+    own = [g for g in own if g]
+    if not own:
+        return {"glosses": glosses}
+    return {"glosses": own, "key": glosses[0], "italic": italic}
+
+
 def read_spml(path: Path) -> list[dict]:
     out = []
     for body in ENTRY_RE.findall(path.read_text(encoding="utf-8", errors="replace")):
@@ -142,7 +198,7 @@ def read_spml(path: Path) -> list[dict]:
         fsw = next((t for t in terms if re.match(r"(?:AS[0-9a-f]{5}|[BLMR]\d{3}x\d{3})", t)), None)
         glosses = [t for t in terms if t is not fsw]
         if fsw and glosses:
-            out.append({"fsw": fsw, "glosses": glosses})
+            out.append({"fsw": fsw, **unitalic(glosses)})
     return out
 
 
@@ -1710,7 +1766,8 @@ EXAMPLE_SIGN = re.compile(r"[^\W\d_]\d+[_-]\d+[_-]\d+$")
 
 def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, dataset: str | None, learnt: dict,
                    tables: list[tuple[str, dict, dict, dict]] | None = None, reach: dict | None = None,
-                   entries: list[dict] | None = None, to_desc=None, pack: str = "signpuddle") -> list[dict]:
+                   entries: list[dict] | None = None, to_desc=None, pack: str = "signpuddle",
+                   authored: set[str] | None = None) -> list[dict]:
     """One SignDesc per headword (an entry's first gloss): of its variants, the one most like the others.
     A language with several dictionaries (ASL's five, Libras' two) reads them in order, the first's
     signs keeping their ids; each sign names the dictionary its SignWriting is from.
@@ -1747,7 +1804,7 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
     numbers = number_words(gloss_lang) if tables else {}
     digits = set()  # the signs named by a numeral alone, read since 2026-11-30
     for e in entries:
-        head = clean_gloss(e["glosses"][0])
+        head = clean_gloss(e.get("key", e["glosses"][0]))
         if not head and numeral(e["glosses"][0]) is not None:  # "3": clean_gloss takes numbering off
             head = f"#{numeral(e['glosses'][0])}"  # a group of its own: NSL's "1000 000" is "1000" too
             digits.add(head)
@@ -1757,6 +1814,7 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
             continue
         groups[head.lower()].append(e)
     signs, seen = [], set()
+    italic = []  # (the sign's place, its italic words, [word, English] of them): ITALIC
     # after the others, so that no sign takes the id of one published before: ASL's "1/", one fourth, is ase/signpuddle/1
     for key, es in sorted(groups.items(), key=lambda group: group[0] in digits):
         pairs = [(c, e) for c, e in ((to_desc(e, clean_gloss(e["glosses"][0]) or key.lstrip("#")), e) for e in es) if c]
@@ -1811,6 +1869,16 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
                    "reviewer": "scripts/fsw_signdesc.py: converted from SignWriting; not checked by a signer"
                                + ("" if meaning else f"; named in {gloss_lang} only, with no English")}
                   if meaning or named else {"status": "draft", "reviewer_kind": "converter"})
+        # A word a sign filled out by hand already shows (ASL's core) is not given a converted one too:
+        # judged by the sign's own words, before its italic ones (MILK is the core's milk, lactose or not)
+        if authored and named and all(w.casefold() in authored for w, _ in named):
+            review = {"status": "draft", "reviewer_kind": "converter", "note": "a sign filled out by hand has this word"}
+        # the italic words that mean the sign, where it has English of its own (ITALIC): added below,
+        # once every sign's own words are known
+        looser = [w for w in entry.get("italic", []) if w.casefold() not in ITALIC_DROPPED]
+        if looser and meaning and tables and not letter and number is None:
+            more, _ = gloss_words(looser)
+            italic.append((len(signs), more, sign_words(more, [], tables, gloss_lang)))
         signs.append({"schema": chosen["schema"], "id": sid, "language": language, "gloss": chosen["gloss"],
                       "gloss_lang": gloss_lang, "spoken": words,
                       **({"meanings": [{"text": meaning}]} if meaning else {}),
@@ -1819,6 +1887,21 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
                       "review": review, "source": {"dataset": entry["dataset"],
                                                    **{k: entry[k] for k in ("fsw", "hamnosys") if k in entry}, "variants": len(pairs),
                                                    **({"reach": reach.get(meaning, 0)} if meaning and reach else {})}})
+    # An italic word goes after the sign's own, and only where no sign has it as one of its own words:
+    # GRASS's hay is HAY's, WOMAN's lady LADY's, IRAN's Persia PERSIA's; CAT's kitty and CHECK's verify
+    # are theirs. Otherwise the word's entry would list the looser sign first, in the order of the pack.
+    own = {w.casefold() for sign in signs for w, _ in sign.get("words") or []} | (authored or set())
+    for at, more, pairs in italic:
+        sign = signs[at]
+        theirs = lambda w: bool((singulars(w) if gloss_lang == "eng" else {w.casefold()}) & own)
+        taken = [w for w, _ in pairs if not theirs(w)]
+        if not taken:
+            continue
+        kept = {w.casefold() for w, _ in sign.get("words") or []}
+        sign["words"] = (sign.get("words") or []) + [[w, m] for w, m in pairs if w in taken and w.casefold() not in kept]
+        # and the forms beside them, as the dictionary lists them (kitty, kitties), but no other sign's word
+        sign["spoken"] = sign["spoken"] + [w for w in more if w not in sign["spoken"] and (w in taken or (
+            not theirs(w) and any(inflected(t, w) for t in taken)))]
     return signs
 
 
@@ -1902,13 +1985,8 @@ def convert_all(registry: Path, at_least: int, only: set[str] | None, also: list
             continue
         gloss_lang = lang["gloss_language"]
         tables = meaning_tables(gloss_lang, [a for a in also if a != gloss_lang], reach)
-        signs = convert_puddle(spmls, iso, gloss_lang, None, learnt, tables, reach)
         # A word a sign filled out by hand already shows (ASL's core) is not given a converted one too
-        authored = authored_words(iso, index)
-        if authored:
-            for x in signs:
-                if x["review"]["status"] == "approved" and all(w.casefold() in authored for w, _ in x.get("words") or [["", None]]):
-                    x["review"] = {"status": "draft", "reviewer_kind": "converter", "note": "a sign filled out by hand has this word"}
+        signs = convert_puddle(spmls, iso, gloss_lang, None, learnt, tables, reach, authored=authored_words(iso, index))
         out = ROOT / "data/signs" / iso / "signpuddle.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         pack = {"dataset": "+".join(f"signpuddle-{p.stem}" for p in spmls),
