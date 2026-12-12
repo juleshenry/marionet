@@ -191,14 +191,25 @@ def unitalic(glosses: list[str]) -> dict:
     return {"glosses": own, "key": glosses[0], "italic": italic}
 
 
+# A dictionary's slips, by puddle, where the word meant is plain: ASL's attention-getter "Hay, Over here,
+# Look at me" is hey (it had been defined as dried grass). The id stays the slip's (`key`), so no
+# sign is renamed and none merges with the dictionary's other sign for the word (ASL's HEY)
+SLIPS = {"sgn4": {"Hay": "Hey"}}
+
+
 def read_spml(path: Path) -> list[dict]:
     out = []
+    slips = SLIPS.get(path.stem, {})
     for body in ENTRY_RE.findall(path.read_text(encoding="utf-8", errors="replace")):
         terms = [t.strip() for t in TERM_RE.findall(body) if t.strip()]
         fsw = next((t for t in terms if re.match(r"(?:AS[0-9a-f]{5}|[BLMR]\d{3}x\d{3})", t)), None)
         glosses = [t for t in terms if t is not fsw]
         if fsw and glosses:
-            out.append({"fsw": fsw, **unitalic(glosses)})
+            entry = unitalic(glosses)
+            if any(g in slips for g in entry["glosses"]):
+                entry = {**entry, "key": entry.get("key", entry["glosses"][0]),
+                         "glosses": [slips.get(g, g) for g in entry["glosses"]]}
+            out.append({"fsw": fsw, **entry})
     return out
 
 
@@ -1230,6 +1241,14 @@ def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
                     # whatever concept the word is filed under first, and "makers" "maker"; a name as English
                     # writes it (VALERIE is "Valerie")
                     word = lemma or (form if len(form) == 1 else next((h for h in hit if h.lower() == form.lower()), form.lower()))
+                    if code == "eng" and len(word) > 1 and word.isupper() and not form.isupper():
+                        # an acronym is not the dictionary's word written in lower case: ASL's "cats" is
+                        # cat's plural, not CATS, "aids" aid's, not AIDS; and "Felix" the name, not FELIX
+                        base = next((s for s in sorted(singulars(form)) if s != form.lower() and s in english), None)
+                        if base:
+                            word, hit = base, english[base]
+                        elif form[:1].isupper():
+                            word = form
                     return code, ([word, *hit] if code == "eng" else hit)
             for pronoun in REFLEXIVE.get(code, ()):
                 if reading.lower().endswith(pronoun):
