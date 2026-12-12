@@ -197,13 +197,19 @@ def unitalic(glosses: list[str]) -> dict:
 SLIPS = {"sgn4": {"Hay": "Hey"}}
 
 
+# A tag of the SIL workshops whose signs were added (2007, 2009), written as a gloss: ASL's ['SIL2007',
+# 'lonely'], Swedish Sign Language's ['SIL2007', 'Ont (=hurt)'], whose ten such signs had been one sign "SIL"
+SIL_TAG = re.compile(r"SIL20\d\d")
+
+
 def read_spml(path: Path) -> list[dict]:
     out = []
     slips = SLIPS.get(path.stem, {})
     for body in ENTRY_RE.findall(path.read_text(encoding="utf-8", errors="replace")):
         terms = [t.strip() for t in TERM_RE.findall(body) if t.strip()]
         fsw = next((t for t in terms if re.match(r"(?:AS[0-9a-f]{5}|[BLMR]\d{3}x\d{3})", t)), None)
-        glosses = [t for t in terms if t is not fsw]
+        glosses = [t for n, t in enumerate(t for t in terms if t is not fsw)
+                   if not SIL_TAG.fullmatch(t) and not (n and t == "SIL")]  # a later "SIL" too: pys's ['agua', 'SIL']
         if fsw and glosses:
             entry = unitalic(glosses)
             if any(g in slips for g in entry["glosses"]):
@@ -1146,6 +1152,14 @@ def meaning_tables(gloss_lang: str, also: list[str], reach: dict | None = None) 
             if fold(form) != form and len(form) > 3:  # three letters fold to too much: mea, "medium-sized"
                 unmarked.setdefault(fold(form), set()).add(lemma)
         forms = Forms(forms)
+        lesser_path = GLOSSES / f"{code}.lesser.json"  # export_gloss_meanings.py's lesser_twins(): rather_marked()
+        forms.lesser = json.loads(lesser_path.read_text()) if kind != "also" and lesser_path.exists() else {}
+        cased_path = GLOSSES / f"{code}.cased.json"  # export_gloss_meanings.py's cased_names(): names_capitalised()
+        forms.cased = json.loads(cased_path.read_text()) if kind != "also" and cased_path.exists() else {}
+        names_path = GLOSSES / "eng.names.json"  # English's names that are a word in lower case too: China, china
+        if code == "eng" and kind != "also" and names_path.exists():
+            for lower, names in json.loads(names_path.read_text()).items():
+                forms.cased[lower] = list(dict.fromkeys(forms.cased.get(lower, []) + names))
         forms.unmarked = {f: next(iter(lemmas)) for f, lemmas in unmarked.items()
                           if len(lemmas) == 1 and f not in english and f not in folded
                           and (english.get(next(iter(lemmas))) or ["-"])[0].startswith("to ")}
@@ -1216,18 +1230,49 @@ def readings(word: str, code: str | None = None) -> list[str]:
     return [r for r in dict.fromkeys(out) if r]
 
 
+# English's translation tables give another language's familiar "you" as "thou" (Spanish tú, Albanian ti),
+# and its "who" as the object's "whom" first (Spanish quien): a sign's English is the word as English cites it
+ARCHAIC = {"thou": "you", "thee": "you", "ye": "you", "thy": "your", "thine": "yours", "whom": "who"}
+
+
 def look_up(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
+    """look_up_as_written()'s English as English writes it today: the pronoun I in its capital (the
+    concepts' gloss is "i", and Spanish yo had been "i"), "you" for "thou", and a name with its capitals
+    (eng.cased.json, the words English writes only so), whatever the gloss file's date."""
+    found = look_up_as_written(word, tables, only)
+    if not found:
+        return None
+    code, english = found
+    if not _ENGLISH_CASED:
+        path = GLOSSES / "eng.cased.json"
+        _ENGLISH_CASED.update(json.loads(path.read_text()) if path.exists() else {"": []})
+    shown = []
+    for e in english:
+        e = "I" if e == "i" else (e if code == "eng" else ARCHAIC.get(e, e))
+        if e.islower():  # a name as English writes it: Icelandic Ísland "Iceland", not "iceland"
+            e = (_ENGLISH_CASED.get(e) or [e])[0]
+        if e not in shown:
+            shown.append(e)
+    return code, shown
+
+
+def look_up_as_written(word: str, tables: list, only=None) -> tuple[str, list[str]] | None:
     """(language, English) of one word, in the gloss language before any other: as written, by its
     folded spelling, as a form of its entry, without a reflexive pronoun (Czech mýt se: mýt). `only`
     names the tables to look in: a code, or a set of kinds ("own", "sibling", "also")."""
     for code, kind, english, folded, forms in tables:
         if only and code != only and not (isinstance(only, (set, frozenset)) and kind in only):
             continue
+        if kind in OWN and script_of(word) == "LATIN" and not_in_latin(code, english):
+            continue  # Taiwan Sign Language's DOG and HOPE are English: Chinese's own "dog" is slang, "unreasonably"
         rs = readings(word, code)
         for reading in rs:
             for form in (reading,):
-                hit = english.get(form.lower())
-                lemma = None
+                named = name_of(form, getattr(forms, "cased", {}))
+                if named:  # Chilean Sign Language's "Chile" is the country, its table's chile the pepper
+                    return code, named
+                lemma = rather_marked(form.lower(), english, forms, code) if form.lower() in english else None
+                hit = english[lemma] if lemma else english.get(form.lower())
                 if not hit:
                     # a form of two letters is too often another word's: Slovene "ok" is a form of oko, "eye", and OK is okay
                     lemma = forms.get(form.lower()) if len(form) > 2 and forms.get(form.lower()) in english else None
@@ -1269,11 +1314,19 @@ TONAL = frozenset({"vie"})
 
 
 def no_word(w: str) -> bool:
-    """A piece of a gloss that is no word of the sign's: an ending ("-SE", "-á"), or a letter or a mark
-    however it is written ("D-B", '"P"', Thai ไม้เอก's ่)."""
+    """A piece of a gloss that is no word of the sign's: an ending ("-SE", "-á"), a letter or a mark
+    however it is written ("D-B", '"P"', Thai ไม้เอก's ่), or letters spelled one by one."""
     if w.strip().startswith("-"):
         return True
-    return all(is_letter(r) or not any(ch.isalpha() for ch in r) for r in readings(w) or [w.strip(" -")])
+    return all(is_letter(r) or spelled_out(r) or not any(ch.isalpha() for ch in r) for r in readings(w) or [w.strip(" -")])
+
+
+def spelled_out(reading: str) -> bool:
+    """Letters joined by hyphens or spaces, fingerspelled one by one: Ethiopian "A-A-" and Philippine "R-R"
+    are no word of English (they had been "air-to-air" and "rolls-royce"). An abbreviation written with
+    full stops is one: Libras "D.C.", depois de Cristo, is AD."""
+    pieces = [p for p in re.split(r"[\s-]+", reading.strip()) if p]
+    return len(pieces) > 1 and all(is_letter(p) for p in pieces)
 
 
 # English of one letter is a letter's (fingerspelled signs mean their letter, alphabet_letter()), save
@@ -1284,6 +1337,124 @@ ONE_LETTER_WORDS = {"a", "i", "o"}  # the article, the pronoun, the vocative (Ar
 def english_words(english: list[str]) -> list[str]:
     """A word's English as a sign's meaning: without a lone letter (a digit is a number's)."""
     return [e for e in english if not (len(e.strip()) == 1 and e.strip().isalpha()) or e.strip().lower() in ONE_LETTER_WORDS]
+
+
+# The English a dictionary gives its word itself, after an equals sign in brackets: "Suomi (= Finland)"
+EQUALS = re.compile(r"^=\s*([^,;]+)")
+_ENGLISH_CASED: dict = {}
+
+
+def said_in_english(notes: list[str]) -> str | None:
+    """The English a dictionary gives its word itself, in brackets after an equals sign, where it is English
+    a concept is named by (reach.json): Finnish Sign Language's "Suomi (= Finland)" is Finland, not suomi's
+    "Finnish", and "viittoa ( = to sign)" "to sign", not "to beckon". A name as English writes it
+    (eng.cased.json), or as the dictionary does where it is one word ("=America"). Korean Sign Language's notes after an equals sign are Korean, and give none."""
+    for note in notes:
+        m = EQUALS.match(note.strip())
+        said = m[1].strip().lower() if m else ""
+        if said and said in REACH:
+            if not _ENGLISH_CASED:
+                path = GLOSSES / "eng.cased.json"
+                _ENGLISH_CASED.update(json.loads(path.read_text()) if path.exists() else {"": []})
+            written = m[1].strip()  # one word written as a name, "=America", keeps its capital
+            return (_ENGLISH_CASED.get(said) or [written if re.fullmatch(r"[A-Z][a-z]+", written) else said])[0]
+    return None
+
+
+# A dictionary that writes English beside this share of its entries or more gives each sign its own English
+# (written_beside()): Albanian's ['shurdhër', 'deaf'], Hungarian's ['Isten', 'God'], Romanian's ['luni', 'Monday']
+WRITES_ENGLISH = 0.3
+# English's months and days, written only with a capital in that sense (August, May, March)
+CALENDAR = frozenset("January February March April May June July August September October November December "
+                     "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split())
+WRITES_BESIDE = False
+
+
+def english_beside(glosses: list[str], tables: list, code: str) -> str | None:
+    """The English a dictionary writes after its word, as other glosses of the entry: of those, one the
+    language's table gives the word too, as the table writes it (Albanian ['lexoj', 'read'] is "to read",
+    ['Unë', 'unë', 'me', 'I', 'im', 'my'] "I", ['pse', 'reason', 'why'] "why"); else the first English word
+    a concept is named by (reach.json) that is no word of the language's (Albanian "me" is "with"); never a
+    letter alone (['mal', 'x', 'times'] is "times")."""
+    if not glosses:
+        return None
+    first, note = headword(glosses[0])
+    hit = look_up(first, tables, only=code)
+    table = hit[1] if hit else []
+    # and in brackets after it: Venezuelan Sign Language's "Biblia (Bible)", "si (yes)", "buscar (to seek)",
+    # which is English by its place, though the language has the word too (Spanish's tables list "yes")
+    noted = note.strip() if note and "=" not in note else ""
+    later = [noted] if noted else []
+    later += [headword(g)[0].strip() for g in glosses[1:]]
+    later = [w for w in later if w and not w.isdigit() and (len(w) > 1 or w.lower() in ONE_LETTER_WORDS)]
+    for word in later:
+        if word in CALENDAR:  # Romanian ['August', 'August']: the month, not august, "venerable"
+            return word
+        if word.capitalize() in CALENDAR and word.capitalize() in {t.capitalize() for t in table[:1]}:
+            return word.capitalize()  # "mayo (may)", whose table's first is "may": the month
+    for word in later:
+        low = word.lower()
+        bare = low[3:] if low.startswith("to ") else low
+        same = [t for t in table if t.lower() in (bare, f"to {bare}")]
+        if same:  # as the dictionary writes it where the table has it so: Romanian ['august', 'August'] is August
+            if low != bare:  # a verb the dictionary cites with its "to": buscar's "(to seek)", whose table has "seek"
+                return low
+            return next((t for t in same if t in (word, f"to {word}")), same[0])
+    for word in later:
+        low = word.lower()
+        if low.startswith("to ") and low[3:] in REACH and not look_up(word[3:], tables, only=code):
+            return low
+        if low in REACH and (word == noted or not look_up(word, tables, only=code)):
+            if not _ENGLISH_CASED:
+                path = GLOSSES / "eng.cased.json"
+                _ENGLISH_CASED.update(json.loads(path.read_text()) if path.exists() else {"": []})
+            # a name as English writes it; not as the dictionary does, which writes "Familia (Family)" as well
+            return (_ENGLISH_CASED.get(low) or [low])[0]
+    return None
+
+
+def english_before(glosses: list[str], tables: list, code: str) -> tuple[str, str] | None:
+    """(word, English) where a dictionary of a language not written in Latin letters (not_in_latin()) writes
+    English before the word: Taiwan Sign Language's ['hope', '望'] is 望, "hope", not its table's "locality",
+    ['faith', '信'] 信, "faith", not "verifiable". The English the word's table gives too comes as the table
+    writes it, else an English word a concept is named by (reach.json); else none."""
+    own = next((t[2] for t in tables if t[0] == code and t[1] == "own"), None)
+    if not glosses or own is None or not not_in_latin(code, own):
+        return None
+    english = []
+    for gloss in glosses:
+        written = headword(gloss)[0].strip()
+        if script_of(written) != "LATIN":
+            break
+        english += [w.strip() for w in written.split(",") if w.strip()]
+    else:
+        return None
+    # of the words after it ("逝 殂 身亡"), the first the language's table has
+    found = next(((w, hit) for w in written.split() if not no_word(w) for hit in [look_up(w, tables, only=code)] if hit), None)
+    if not english or not found:
+        return None
+    word, (_, table) = found
+    for said in english:
+        low = said.lower()
+        same = [t for t in table if t.lower() in (low, f"to {low}")]
+        if same:
+            return word, same[0]
+    for said in english:
+        low = said.lower()
+        if low in REACH:
+            if not _ENGLISH_CASED:
+                path = GLOSSES / "eng.cased.json"
+                _ENGLISH_CASED.update(json.loads(path.read_text()) if path.exists() else {"": []})
+            return word, (_ENGLISH_CASED.get(low) or [low])[0]
+    return None
+
+
+def written_beside(entries: list[dict], tables: list, code: str) -> float:
+    """The share of a dictionary's entries with English beside the word (english_beside()): Hungarian's 93%,
+    Romanian's 78%, Albanian's 64%, Maltese 41%; Libras 1%, LSF-CH's ("bonjour", "VROOM") 0.6%."""
+    if not entries:
+        return 0.0
+    return sum(1 for e in entries if english_beside(e["glosses"], tables, code)) / len(entries)
 
 
 def english_of(words: list[str], tables: list) -> str | None:
@@ -1494,6 +1665,59 @@ RARELY_MARKED = False
 SWISS = {"sgg"}
 NO_ESZETT = False
 WRITES_MARKS = 0.95
+# A dictionary that writes fewer of its marked words with their marks than this drops them more often than
+# not: a word it writes without marks is read as its marked twin where that is the usual word (rather_marked())
+DROPS = 0.6
+DROPS_MARKS = False
+# A dictionary that writes its words in lower case writes a name with a capital: there a capitalised word
+# the language's tables have as a name (export_gloss_meanings.py's {iso}.cased.json) is the name, Chile and
+# not chile, "chili pepper"; not in one that capitalises every word (Swedish "Vodka") or every noun (German)
+CAPITALISED = 0.35
+CAPITAL_NAMES = False
+NOUNS_CAPITALISED = frozenset({"deu", "ltz", "gsw", "bar"})
+NAME_REACH = 40
+LOWER_WRITTEN: set[str] = set()  # the words the dictionary writes in lower case as well: its "uno" beside "Uno"
+
+
+def spelled_alike(name: str, word: str) -> bool:
+    """A name spelled as the word is, but for its marks and a letter (Perú Peru, Brasil Brazil, Corea Korea):
+    the cased table also gives a word names that are not it (Spanish hola, "Coptic"; rayo, "Blitzen")."""
+    a, b = fold(name.lower()), fold(word.lower())
+    if a == b:
+        return True
+    if len(a) < 4 or abs(len(a) - len(b)) > 1:
+        return False
+    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
+    return a[i + 1:] == b[i + 1:] or a[i + 1:] == b[i:] or a[i:] == b[i + 1:]
+
+
+def name_of(form: str, cased: dict) -> list[str] | None:
+    """The names a capitalised word is, in a dictionary that capitalises only names (CAPITAL_NAMES), where
+    it does not write the word in lower case too and the name is spelled like it: Chile, Jesús Jesus (not
+    "gesundheit"), Moisés Moses (not "bassinet"), Granada and not Grenada; never Uno or Pan, which
+    Chilean and Spanish Sign Language write both ways, nor a name few languages have (NAME_REACH)."""
+    if not (CAPITAL_NAMES and form[:1].isupper() and not form.isupper()) or form.lower() in LOWER_WRITTEN:
+        return None
+    # and a name the concepts have in 40 languages at least (reach.json): Chile 154, Lima 70, Granada 46;
+    # not Como, Lake Como's town (25), nor Magyar (29), which Hungarian Sign Language means as Hungarian
+    names = [n for n in cased.get(form.lower(), ()) if spelled_alike(n, form) and REACH.get(n.lower(), 0) >= NAME_REACH]
+    names.sort(key=lambda n: fold(n.lower()) != fold(form.lower()))
+    return names or None
+
+
+BESIDE_WORDS = 30  # English words beside a dictionary's own it takes to tell how it writes them
+
+
+def capitalised(entries: list[dict], beside=False) -> float:
+    """The share of a dictionary's words written in mixed case that start with a capital: its first glosses,
+    or, `beside`, the English it writes after them (Egypt's "الصين, صيني, China, Chinese", "أب, father"). A
+    dictionary glossed in English that names each sign by one English word writes it as a title (Ethiopia's
+    "Truth", South Africa's "Happen"), and says nothing of names: it has too few words beside to count."""
+    words = [headword(g)[0].strip() for e in entries for g in (e.get("glosses") or [])[slice(1, None) if beside else slice(1)]]
+    mixed = [w for w in words if any(ch.islower() for ch in w)]
+    if beside and len(mixed) < BESIDE_WORDS:
+        return 1.0
+    return sum(1 for w in mixed if w[:1].isupper()) / len(mixed) if mixed else 1.0
 REACH: dict = {}  # {English: languages}, reach.json: how common a meaning is
 COMMONER = 4  # how much commoner the other word's meaning must be to go against the dictionary's order
 
@@ -1528,6 +1752,23 @@ def ended(rs: list[str], english: dict, forms: dict, code: str) -> tuple[str, li
     # and of two spellings of one word, the one printed with its hats (reĝino, not the h-system's reghino)
     word = max(found, key=lambda w: (REACH.get((english[w] or [""])[0].lower(), 0), -found[w], with_hats(w) == w))
     return word, english[word]
+
+
+def rather_marked(low: str, english: dict, forms, code: str) -> str | None:
+    """In a dictionary that drops most of its marks (DROPS_MARKS), the marked twin of a word as written
+    where the word is no concept's usual word and its twin is (the export's {iso}.lesser.json) and means a
+    thing as common or commoner (reach.json): Finnish Sign Language's MIKA, MINA and TANAAN are mikä "what",
+    minä "I" and tänään "today", not Mika, mina "minute" and tanaan "erect"; Spanish NINO and RAPIDO niño and
+    rápido, not "boykin" and "expeditious"; LSF's ANE and SOEUR âne and sœur. The word stays itself where
+    its own meaning is the commoner (Spanish MAS "but", not más), and in a dictionary that writes most of
+    its marks, where a word without them is another (Norwegian SKAL is skal, "shall", not skål); and in
+    Esperanto, whose hats are letters (si is "oneself", ŝi "she")."""
+    if not DROPS_MARKS or code in ENDINGS:
+        return None
+    twin = getattr(forms, "lesser", {}).get(low)
+    if twin and twin in english and written(twin, code) and reach_of(english[twin]) >= reach_of(english[low]):
+        return twin
+    return None
 
 
 def lemma_rather(word: str, lemma_english: list[str], folded_english: list[str], english: dict, code: str) -> bool:
@@ -1599,6 +1840,21 @@ def unmarked(word: str, english: dict, code: str) -> bool:
     return any(unwritten_off(twin, code) == low for twin in spellings(english).get(fold(low), []))
 
 
+_NOT_IN_LATIN: dict[str, bool] = {}
+
+
+def not_in_latin(code: str, english: dict) -> bool:
+    """Whether a language's table is all but wholly in another script than Latin: Chinese's has 675 words
+    in Latin letters of its 237,460 (who: "WHO", look: "physical appearance"), which are not what a sign
+    language glossed in Chinese means by its English glosses."""
+    if code not in _NOT_IN_LATIN:
+        words = list(english)
+        words = words[:: max(1, len(words) // 20000)]  # across the table, which is sorted: Latin first
+        latin = sum(1 for w in words if script_of(w) == "LATIN")
+        _NOT_IN_LATIN[code] = bool(words) and latin / len(words) < 0.05
+    return _NOT_IN_LATIN[code]
+
+
 def script_of(word: str) -> str:
     import unicodedata
 
@@ -1643,6 +1899,9 @@ def spelled_as(word: str, tables: list, code: str) -> str:
         hatted = with_hats(low) if code == "epo" else low
         if hatted != low and hatted in english:
             return recase(word, hatted)  # IS's REGH_IN, BALDAU: reĝino, baldaŭ, not the h-system's reghino
+        twin = rather_marked(low, english, forms, code) if low in english else None
+        if twin:  # Finnish MINA is minä where the dictionary drops most of its marks
+            return recase(word, twin)
         if low in english or code in TONAL:  # a Vietnamese word as written: con bò is not con bọ
             return word
         twins = spellings(english).get(fold(low), [])
@@ -1812,11 +2071,25 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         known = (set(tables[0][2]), set(tables[0][4]))
         entries = [dict(e, glosses=[restore_gloss(g, letters, known) for g in e["glosses"]]) for e in entries]
         print(f"  {language}: glosses with {', '.join(letters)} put back where one way gives a word", flush=True)
-    global FORMS_FIRST, NO_ESZETT, RARELY_MARKED
+    global FORMS_FIRST, NO_ESZETT, RARELY_MARKED, DROPS_MARKS, WRITES_BESIDE, CAPITAL_NAMES
+    # a dictionary glossed in English writes its English beside its own words (Egypt's Arabic), if at all
+    beside = gloss_lang == "eng"
+    capitals = capitalised(entries, beside)
+    LOWER_WRITTEN.clear()
+    LOWER_WRITTEN.update(w.lower() for e in entries for g in e["glosses"][slice(1, None) if beside else slice(1)]
+                         for w in [headword(g)[0].strip()] if w[:1].islower())
+    CAPITAL_NAMES = bool(tables) and gloss_lang not in NOUNS_CAPITALISED and capitals < CAPITALISED
+    if CAPITAL_NAMES:
+        print(f"  {language}: {capitals:.0%} of its words capitalised, a capital taken for a name's", flush=True)
     NO_ESZETT = language in SWISS
     share = writes_marks(entries, tables, gloss_lang) if tables else None
     FORMS_FIRST = share is not None and share >= WRITES_MARKS
     RARELY_MARKED = share is not None and share < RARELY and gloss_lang != "eng"  # English has next to no marks
+    DROPS_MARKS = share is not None and share < DROPS and gloss_lang != "eng"
+    beside = written_beside(entries, tables, gloss_lang) if tables and gloss_lang != "eng" else 0.0
+    WRITES_BESIDE = beside >= WRITES_ENGLISH
+    if WRITES_BESIDE:
+        print(f"  {language}: English beside {beside:.0%} of its entries, taken as each sign's own", flush=True)
     if share is not None:
         print(f"  {language}: {share:.0%} of marked words written with their marks; "
               f"{'a form before a folded spelling' if FORMS_FIRST else 'a folded spelling before a form'}", flush=True)
@@ -1878,6 +2151,37 @@ def convert_puddle(spml: Path | list[Path], language: str, gloss_lang: str, data
         else:
             meaning = english_of(words + notes, tables) if tables else None
             named = sign_words(words, notes, tables, gloss_lang) if tables else []
+            # the dictionary's own English, each gloss's for its word: "Suomi (= Finland)"
+            # (the first gloss's where two are one word: "Suomi (= Finland)", "suomi (= Finnish)")
+            said = {}
+            for g in entry["glosses"] if tables and gloss_lang != "eng" else []:
+                word, note = headword(g)
+                english = said_in_english([note or ""])
+                if english:
+                    said.setdefault(word.casefold(), english)
+            # or written beside it, in a dictionary that does so (WRITES_BESIDE): Albanian ['shurdhër', 'deaf'] is
+            # deaf, not "muffled"; ['dre', '3', 'three'] three, not "deer"
+            beside = english_beside(entry["glosses"], tables, gloss_lang) if WRITES_BESIDE and not said else None
+            # or before it, in a dictionary not written in Latin letters: Taiwan's ['hope', '望'] is 望, "hope"
+            before = english_before(entry["glosses"], tables, gloss_lang) if tables and not said and not beside else None
+            if before:
+                said[before[0].casefold()] = before[1]
+                if not any(w.casefold() == before[0].casefold() for w, _ in named):
+                    named = [list(before)] + named
+            if beside:
+                said[headword(entry["glosses"][0])[0].casefold()] = beside
+                # and the English beside the word is no word of the language's: Albanian ['bëj', 'make'] is not makë, "scum"
+                own_table = next((t[2] for t in tables if t[0] == gloss_lang and t[1] == "own"), {})
+                english_glosses = {fold(w.lower()) for w in (headword(g)[0].strip() for g in entry["glosses"][1:])
+                                   if w.lower() in REACH and w.lower() not in own_table}
+                first = headword(entry["glosses"][0])[0].casefold()
+                named = [[w, e] for w, e in named if w.casefold() == first or fold(w.lower()) not in english_glosses]
+            if said:
+                meaning = next(iter(said.values()))
+                named = [[w, said.get(w.casefold(), english)] for w, english in named]
+                first = headword(entry["glosses"][0])[0].strip()
+                if not named and first and not no_word(first):  # a word the table lacks, with the dictionary's English
+                    named = [[shown_as(first, tables, gloss_lang) or first, meaning]]
         if tables and not meaning and not letter and number is None:
             phrase = named_phrase(words, tables, gloss_lang)
             if phrase and gloss_lang == "eng":
