@@ -577,7 +577,7 @@ DATASETS = {
 }
 
 
-def convert_dataset(name: str, path, language: str) -> tuple[list[dict], collections.Counter]:
+def convert_dataset(name: str, path, language: str, out=None) -> tuple[list[dict], collections.Counter]:
     import json
     import fsw_signdesc as fsw
     spec = DATASETS[name]
@@ -592,13 +592,14 @@ def convert_dataset(name: str, path, language: str) -> tuple[list[dict], collect
     else:
         entries, why = ishara_entries(path)
     signs = fsw.convert_puddle(None, language, spec["gloss_lang"], spec["dataset"], {}, tables, reach,
-                               entries=entries, to_desc=to_desc(language), pack=spec["pack"])
+                               entries=entries, to_desc=to_desc(language), pack=spec["pack"],
+                               kept=fsw.pack_variants(out) if out else None)  # a sign keeps the variant it was converted from
     if name == "isharakotha":
-        authors_first(signs, [t for t in tables if t[0] == "eng"], reach)
+        authors_first(signs, [t for t in tables if t[0] == "eng"], reach, tables)
     return signs, why
 
 
-def authors_first(signs: list[dict], english: list, reach: dict) -> None:
+def authors_first(signs: list[dict], english: list, reach: dict, tables: list | None = None) -> None:
     """IsharaKotha names each sign in Bangla and in English: the authors' English is what the sign means
     where English has the word, before the Bangla word's first sense in the dictionaries (খুন, MURDER, is
     not "worried"). Where it is not an English headword, the dictionaries' sense stands only if it is the
@@ -606,18 +607,30 @@ def authors_first(signs: list[dict], english: list, reach: dict) -> None:
     stands if its words are English (WAVE A HAND, where the dictionaries give হাত মারা a vulgar sense),
     and the sign is left a draft if not (BHOLA, a district, is not ভোলা "to forget"). A letter keeps its letter."""
     import difflib
+    import json
     import fsw_signdesc as fsw
+    path = fsw.GLOSSES / "eng.cased.json"  # the words English writes only with capitals: AIDS, not aids, "aid"
+    cased = json.loads(path.read_text()) if path.exists() else {}
     for sign in signs:
         m = re.search(r"\(([^()]*)\)\s*$", sign["gloss"])
         word = next(iter(sign.get("spoken") or []), None)
         if not m or not word or fsw.alphabet_letter([word]) or sign["review"]["status"] != "approved":
             continue
         note = m.group(1).lower().strip()
-        meaning = fsw.english_of([note], english)
+        acronym = next((c for c in cased.get(note, ()) if c.isupper() and len(c) > 1), None)
+        meaning = fsw.english_of([acronym or note], english)
         if not meaning:
             theirs = (sign.get("meanings") or [{}])[0].get("text") or ""
             plain = re.sub(r"[-_]+", " ", note)
-            if theirs and difflib.SequenceMatcher(None, plain.replace(" ", ""), theirs.lower().replace(" ", "")).ratio() >= 0.7:
+            alike = lambda e: difflib.SequenceMatcher(None, plain.replace(" ", ""), e.lower().replace(" ", "")).ratio() >= 0.7
+            if theirs and alike(theirs):
+                continue
+            # or another of the word's senses (ডাব, GREEN COCOANUT, whose entry gives "green" first: coconut)
+            hit = fsw.look_up(word, tables or english)
+            other = next((e for e in fsw.english_words(hit[1]) if alike(e)), None) if hit else None
+            if other:
+                sign["meanings"] = [{"text": other}]
+                sign["words"] = [[word, other]]
                 continue
             if all(w in reach for w in plain.split() if len(w) >= 3):
                 meaning = plain
@@ -688,7 +701,7 @@ def main() -> None:
         self_test()
         return
     if args.command == "convert":
-        signs, why = convert_dataset(args.dataset, args.source, args.language)
+        signs, why = convert_dataset(args.dataset, args.source, args.language, args.out)
         spec = DATASETS[args.dataset]
         published = [s for s in signs if s["review"]["status"] == "approved"]
         print(f"{args.dataset}: {dict(why)}; {len(signs)} signs, {len(published)} published, "

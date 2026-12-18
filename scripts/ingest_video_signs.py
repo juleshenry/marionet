@@ -162,7 +162,9 @@ def plain_case(word: str, names: dict) -> str:
                     for t in word.split(" "))
 
 
-SYNONYMS = 5  # foreign words two English words must share to be taken as one meaning
+# foreign words two English words must share to be taken as one meaning (5 until 2026-12-12, when the tables came
+# to hold three meanings a word ranked by its entry: branch and subdivision share 4, reflect and reflection 4)
+SYNONYMS = 4
 
 
 def segments(tokens: list[str], known) -> list[str] | None:
@@ -182,12 +184,17 @@ def synonym_list(word: str, known, shared) -> list[str] | None:
     and some signs by a phrase ("Change_Clothes", "Disposable_Cup"). A name that is no English phrase, made of
     English words of which two or more each share SYNONYMS translations or more in the gloss tables with another
     of them, is a list of those words (cheap and inexpensive share 78; change and clothes none); a word that
-    shares none with the others ("potty" in "Excrement_Faeces_Potty") is left out."""
+    shares none with the others ("potty" in "Excrement_Faeces_Potty") is left out; a word written twice makes
+    no list (phrases that share it, "…_Athletic_Shoes")."""
     tokens = word.split(" ")
     if len(tokens) < 2 or known(word.lower()):
         return None
     parts = segments([t.lower() for t in tokens], known)
     if not parts or len(parts) < 2:
+        return None
+    if len(set(parts)) < len(parts):
+        # a word twice is phrases that share it, which the tables do not know: "Sports_Shoes_Sneakers_Trainers_
+        # Athletic_Shoes" is no "sports, athletic"
         return None
     kept = [parts[0]]
     grew = True
@@ -527,7 +534,13 @@ def authors_english(signs: list[dict], tables: list, reach: dict, english: dict 
             first = tokens[0]
             meaning = f"to {note}" if f"to {first}" in reach and first not in reach and first not in ("the", "a", "an") else note
         if meaning and theirs and theirs.lower() == meaning.lower():
-            meaning = theirs  # the dictionaries' capitals: Berlin, Chengdu
+            other = None
+            if theirs != meaning and theirs[:1].isupper():
+                # a name given to the dataset's common word may be another sense's spelling: 馕's NANG is naan,
+                # though a concept named "nang" (Nang County's) gives its English beside it as "Nang"
+                hit = fsw.look_up(word, tables)
+                other = next((t for t in (fsw.english_words(hit[1]) if hit else []) if spelt_otherwise(meaning, t, reach)), None)
+            meaning = other or theirs  # else the dictionaries' capitals: Berlin, Chengdu
         elif meaning and theirs and spelt_otherwise(meaning, theirs, reach):
             meaning = theirs
         meaning = meaning or theirs
@@ -589,8 +602,16 @@ def ingest(name: str, source: Path, landmarks: Path, reuse: Path | None = None) 
     # a sign whose words a run with --reuse leaves as they were keeps its review, and its date
     before = {b["id"]: b for b in json.loads(reuse.read_text())["signs"]} if reuse else {}
     out = []
+    # and its id: a take keeps the id it was published under where the gloss it is read as changes (the gloss
+    # tables changed ISLRTC's "Back_Go_Back_Reverse" from BACK, REVERSE to BACK, GO BACK, REVERSE: one video)
+    was_id = {b["source"]["take"]: b["id"] for b in before.values()}
+    ids = {s["id"] for s in signs}
     for s in signs:
         key = s.pop("dominant")["take"]
+        if was_id.get(key, s["id"]) != s["id"] and was_id[key] not in ids:
+            ids.discard(s["id"])
+            s["id"] = was_id[key]
+            ids.add(s["id"])
         approved = s["review"]["status"] == "approved" and (s.get("meanings") or s.get("words"))
         s["review"] = ({"status": "approved", "reviewer_kind": "converter", "date": fsw.TODAY,
                         "reviewer": "scripts/ingest_video_signs.py: measured from video by scripts/solve_video.py; "

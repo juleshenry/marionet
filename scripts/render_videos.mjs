@@ -8,7 +8,8 @@
  *   node scripts/bake_clips.mjs
  *   node scripts/render_videos.mjs [--ids ase/fs/A,ase/ily] [--language ase] [--out dist/signs] [--force] [--reassign]
  *     [--clips data/clips/converted]   the baked clips to draw (a pack's own "clips" folder; default clips/)
- *     [--videos 1000]   a video for that many signs only, the ones whose meaning the most languages share
+ *     [--videos 1000]   a video for that many signs only: the ones that had one, then those whose meaning
+ *                       the most languages share
  *                       (source.reach, scripts/fsw_signdesc.py); the others get their clip, for the 3D player
  *
  * Writes {out}/{language}/{slug}.mp4 (H.264, faststart), {slug}.jpg (the held pose, the poster),
@@ -122,9 +123,13 @@ const asked = new Set(todo.map((c) => c.id));
 const kept = new Map(previous.signs.filter((s) => !(reassign && asked.has(s.id))).map((s) => [s.id, s.avatar]));
 const signers = assignAvatars([...asked], roster, weights, kept);
 
-// The signs that get a video: the commonest meanings first, then by id
+// The signs that get a video: those that had one keep it, since it is published and the reach of the
+// meanings moves with every export (ASL's 570 and Algerian's 85 would have lost theirs, 2026-12-13); then
+// the commonest meanings first, then by id, until --videos signs have one
 const reachOf = (id) => descs.get(id)?.source?.reach ?? 0;
-const filmed = new Set([...todo].sort((a, b) => reachOf(b.id) - reachOf(a.id) || a.id.localeCompare(b.id)).slice(0, videos).map((c) => c.id));
+const hadVideo = (id) => (before.has(id) && before.get(id).video !== false ? 1 : 0);
+const ranked = [...todo].sort((a, b) => hadVideo(b.id) - hadVideo(a.id) || reachOf(b.id) - reachOf(a.id) || a.id.localeCompare(b.id));
+const filmed = new Set(ranked.slice(0, Math.max(videos, ranked.filter((c) => hadVideo(c.id)).length)).map((c) => c.id));
 
 // Slugs two of the language's signs would share (German Arm and arm)
 const plain = new Map();
